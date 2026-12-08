@@ -20,7 +20,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
-    margin:0;height:100%;overflow:hidden;overscroll-behavior:none;
+    margin:0;height:100%;width:100%;overflow:hidden;overflow:clip;overscroll-behavior:none;position:fixed;inset:0;
     font-family:'Fredoka',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     color:#fff;
     user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
@@ -55,7 +55,7 @@
   /* ---------- menu ---------- */
   #menu{
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:clamp(8px,1.8vh,18px);padding:14px 16px;text-align:center;overflow:auto;
+    gap:clamp(8px,1.8vh,18px);padding:14px 16px;text-align:center;overflow:hidden;overflow:clip;
   }
   .brandRow{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.4vw,18px);max-width:96vw}
   .brandRow img{height:clamp(84px,17vh,150px);width:auto;max-width:42vw;object-fit:contain;
@@ -406,7 +406,7 @@ document.getElementById('imgModern').src = ASSETS.modernLogo;
 /* ===== SETTINGS START (all the numbers you may want to change are here) ===== */
 const CONFIG = {
   INDIVIDUAL_SECONDS: 20,
-  TEAM_SECONDS: 30,
+  TEAM_SECONDS: 20,
   RED_TIMER_LAST_SECONDS: 10,
 
   // Anti-cheat: a human cannot tap faster than this. Faster taps are ignored.
@@ -419,18 +419,18 @@ const CONFIG = {
     { name: 'S',  min: 100, diamonds: 300, color: '#f0a800' },
     { name: 'A',  min: 80,  diamonds: 200, color: '#2f8bff' },
     { name: 'B',  min: 60,  diamonds: 120, color: '#2fc46f' },
-    { name: 'C',  min: 50,  diamonds: 80,  color: '#8a6bdc' },
-    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 49 kicks
+    { name: 'C',  min: 40,  diamonds: 80,  color: '#8a6bdc' },
+    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 39 kicks
   ],
 
   // Individual series tapping rules. Same tempo as the green zone of the Team series, no stamina.
   // Taps are never thrown away because of timing, so fast uneven tapping with 4 or 5 fingers is fine.
-  // The ONLY speed limit is MAX_KICKS_PER_SEC (so a round can never go above 6 x 20 = 120 kicks).
-  //   2 taps/s -> 2 kicks   4 -> 3.2   6 -> 4.4   7 -> 5.0   8 -> 5.6   9 or more -> 6
+  // The ONLY speed limit is MAX_KICKS_PER_SEC (so a round can never go above 8 x 20 = 160 kicks). Test 7, 8 or 10 here.
+  //   2 taps/s -> 2 kicks   4 -> 3.5   6 -> 5   8 -> 6.5   10 or more -> 8
   INDIVIDUAL: {
-    MAX_KICKS_PER_SEC: 6,
+    MAX_KICKS_PER_SEC: 8,
     ONE_TO_ONE_UNTIL: 2,
-    EXTRA_KICK_PER_TAP: 0.6,
+    EXTRA_KICK_PER_TAP: 0.75,
     TAP_WINDOW_MS: 800,       // tapping speed is measured over this time, so uneven bursts even out
     CREDIT_MAX: 2.5           // how many "saved" kicks a short burst may keep
   },

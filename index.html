@@ -487,9 +487,51 @@
   #pfSide .warn{margin-top:0}
   .pline .ps small{display:block;font-size:12px;opacity:.85}
   @media (min-width:900px){
-    .pfgrid{grid-template-columns:1fr 1fr;grid-template-areas:"stu side" "par side" "inst cont"}
-    #pfStudent{grid-area:stu}#pfParent{grid-area:par}#pfSide{grid-area:side}#pfInstall{grid-area:inst}#moreContact{grid-area:cont}
+    .pfgrid{grid-template-columns:1fr 1fr;grid-template-areas:"stu side" "par side" "ev ev" "inst cont"}
+    #pfStudent{grid-area:stu}#pfParent{grid-area:par}#pfSide{grid-area:side}#pfEvents{grid-area:ev}#pfInstall{grid-area:inst}#moreContact{grid-area:cont}
   }
+
+  /* ----- v12: tags, pick list, events, announcements design ----- */
+  .arow .who .rtag{display:inline-block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin:0 0 5px;font-weight:600}
+  .arow .who .rtag.a{color:#1a1403;background:var(--gold)}
+  .arow .who .rtag.b{color:#fff;background:#3b6bff}
+  .pklist{overflow:auto;flex:1;min-height:180px;max-height:52vh;border:1.5px solid var(--line);border-radius:10px;background:#0c0c0d;padding:4px 10px}
+  .pkh{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#0c0c0d;padding:9px 0 5px;border-bottom:1px solid var(--line);margin-top:4px}
+  .pkh b{font-weight:600;color:var(--gold);font-size:14.5px;flex:1}
+  .pkh span{font-size:12.5px;color:var(--muted)}
+  .pkr{display:flex;align-items:center;gap:10px;padding:8px 2px;cursor:pointer;font-size:15.5px}
+  .pkr input{width:20px;height:20px;accent-color:var(--gold);flex:0 0 auto}
+  .pkr small{margin-left:auto;color:var(--muted);font-size:12px}
+  .chk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+  .chk .tog{border:1.5px solid #3a3320;border-radius:999px;padding:6px 14px;margin:0;background:#0c0c0d;font-size:14px}
+  .chk .tog:has(input:checked){border-color:var(--gold);background:#2a2208}
+  .tagok{font-size:12.5px;color:#9be7b5;border:1.5px solid rgba(53,208,127,.5);border-radius:10px;padding:4px 9px}
+  .tagmiss{font-size:12.5px;color:#ffb4b4;border:1.5px solid rgba(229,72,77,.5);border-radius:10px;padding:4px 9px}
+  .tagnone{font-size:12.5px;color:var(--muted);border:1.5px solid var(--line);border-radius:10px;padding:4px 9px}
+  .gpanel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px 12px;margin:6px 0 10px}
+  .gpanel .rowd{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
+  .evcard h3{margin-top:0}
+  .evscroll{max-height:300px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+  .evrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .evrow b{font-weight:500;font-size:15.5px;display:block}
+  .evrow small{color:var(--muted);font-size:12.5px}
+  .evt{font-size:12px;border-radius:999px;padding:3px 11px;white-space:nowrap;border:1.5px solid var(--line);color:var(--muted);text-align:center}
+  .evt.j{color:#9be7b5;border-color:rgba(53,208,127,.55);background:rgba(53,208,127,.08)}
+  .evt.n{color:#ffb4b4;border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.06)}
+  #ap-announcements .ed{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:18px;padding:6px 20px 20px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  #ap-announcements .ed>label:not(.tog),#ap-announcements .ed>.hint{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}
+  #ap-announcements .ed input[type=text],#ap-announcements .ed textarea,#ap-announcements .ed select,#ap-announcements .ed input[type=date]{border-radius:12px;padding:12px 14px;background-color:#0c0c0d;border:1.5px solid #3a3320}
+  #ap-announcements .ed select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffc928' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}
+  #ap-announcements .ed>label.tog{display:inline-flex;border:1.5px solid #3a3320;border-radius:999px;padding:8px 16px;margin:4px 8px 4px 0;background:#0c0c0d}
+  #ap-announcements .ed>label.tog:has(input:checked){border-color:var(--gold);background:#2a2208}
+  #anSchools,#anClasses{display:flex;flex-wrap:wrap;gap:8px;padding-left:0!important;margin:4px 0 8px}
+  #anSchools .tog,#anClasses .tog{border:1.5px solid #3a3320;border-radius:999px;padding:7px 14px;margin:0;background:#0c0c0d;font-size:14.5px}
+  #anSchools .tog:has(input:checked),#anClasses .tog:has(input:checked){border-color:var(--gold);background:#2a2208}
+  #ap-announcements .ed .hint[style*="padding-left"]{padding-left:0!important}
+  #ap-announcements .edbar .btn{padding:11px 22px;font-size:15px}
+  .ed .tog input,.f2 .tog input,.chk .tog input,.pkr input{width:20px!important;height:20px;flex:0 0 auto;padding:0;margin:0;accent-color:var(--gold)}
+  #ap-announcements .ed select{color:var(--text)}
+  #ap-announcements .ed #anUntilTxt{text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;margin:8px 0 0}
   .busy{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 70% -10%,#2b2006 0%,#0f0c04 50%,#070707 100%)}
   .busy .box{text-align:center;max-width:460px}
   .busy .acts{justify-content:center;margin-top:14px;flex-wrap:wrap}
@@ -551,15 +593,14 @@
     <button class="nav" data-go="admin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg> Admin<span class="bdg" id="bdg" hidden>0</span></button>
     <button class="tgl" id="grpTgl" aria-label="Show or hide the admin list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="sub">
-      <button class="nav s" data-go="admin/members">Members</button>
-      <button class="nav s" data-go="admin/requests">Requests</button>
+      <button class="nav s" data-go="admin/members">Members Info</button>
+      <button class="nav s" data-go="admin/attendance">Attendance</button>
+      <button class="nav s" data-go="admin/fees">Fees</button>
       <button class="nav s" data-go="admin/announcements">Announcements</button>
       <button class="nav s" data-go="admin/website">Website</button>
+      <button class="nav s" data-go="admin/classes">Members Settings</button>
       <button class="nav s" data-go="admin/security">Security</button>
-      <button class="nav s" data-go="admin/fees">Fees</button>
-      <button class="nav s" data-go="admin/classes">Class types</button>
       <button class="nav s" data-go="admin/shop">MT Shop</button>
-      <button class="nav s" data-go="admin/attendance">Attendance</button>
       <button class="nav s" data-go="admin/games">Games</button>
     </div>
   </div>
@@ -620,11 +661,6 @@
           <a class="btn play" href="speed-kicks.html">Play now</a>
         </div>
       </div>
-      <div class="chips">
-        <div class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M12 10l-5 3M12 10l5-2M12 14l-4 6M12 14l5 5"/></svg>Patterns<em>Coming soon</em></div>
-        <div class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6M14 4l6 6M9 9l6 6M3 21l3-1M18 4l2 2"/></svg>Kyorugi sparring<em>Coming soon</em></div>
-        <div class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Virtual drawing<em>Coming soon</em></div>
-      </div>
     </div>
   </section>
 
@@ -645,11 +681,6 @@
         <p>Tap as fast as you can. Reach S+ in the Individual series, or beat the ghost team in the Team series.</p>
         <a class="btn play" href="speed-kicks.html">Play now</a>
       </div>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M12 10l-5 3M12 10l5-2M12 14l-4 6M12 14l5 5"/></svg></div><h3>Patterns</h3><p>Follow the pattern and react in time.</p><span class="soon">Coming soon</span></div>
-      <div class="card"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6M14 4l6 6M9 9l6 6M3 21l3-1M18 4l2 2"/></svg></div><h3>Kyorugi sparring</h3><p>Two fighters, real tactics, higher kicks win.</p><span class="soon">Coming soon</span></div>
-      <div class="card"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></div><h3>Virtual drawing</h3><p>Draw the kick and watch it happen.</p><span class="soon">Coming soon</span></div>
     </div>
   </section>
 
@@ -685,6 +716,7 @@
       <div id="pfStudent"></div>
       <div id="pfParent"></div>
       <div id="pfSide"><div id="pfWarn"></div><div class="plines" id="pfLines"></div></div>
+      <div id="pfEvents"></div>
       <div class="card instsec" id="pfInstall" hidden><h3 style="margin-top:0">Install the app</h3><p>Put Modern Taekwondo on your phone like a normal app.</p><button class="btn gold" id="pfInstallBtn" style="margin-top:12px">Install app</button></div>
       <div class="card" id="moreContact" hidden><h3 style="margin-top:0">Contact coach</h3><p>Message the coach on WhatsApp.</p><a class="btn gold" id="moreWa" target="_blank" rel="noopener" style="margin-top:12px">Open WhatsApp</a></div>
     </div>
@@ -707,15 +739,14 @@
 
     <div class="apane" id="ap-hub">
       <div class="hub">
-      <button class="cat" data-go="admin/members"><span class="bdg" id="catBdgM" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.6a3.3 3.3 0 0 1 0 5.8M18 14.3a6.2 6.2 0 0 1 3.2 5.7"/></svg></span><b>Members</b><span>Students by school / training center, approvals and details.</span></button>
-      <button class="cat" data-go="admin/requests"><span class="bdg" id="catBdgR" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><b>Requests</b><span>Profile changes students asked for.</span></button>
+      <button class="cat" data-go="admin/members"><span class="bdg" id="catBdgM" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.6a3.3 3.3 0 0 1 0 5.8M18 14.3a6.2 6.2 0 0 1 3.2 5.7"/></svg></span><b>Members Info</b><span>Students by school / training center, requests and details.</span></button>
+      <button class="cat" data-go="admin/attendance"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><b>Attendance</b><span>Take attendance and view records.</span><em>Coming soon</em></button>
+      <button class="cat" data-go="admin/fees"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Fees</b><span>Registration and monthly fees.</span></button>
       <button class="cat" data-go="admin/announcements"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></span><b>Announcements</b><span>Send news to everyone, to training centers or to class types.</span></button>
       <button class="cat" data-go="admin/website"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M13.5 17.5l.4-2.2 4.6-4.6 1.8 1.8-4.6 4.6z"/></svg></span><b>Website</b><span>Edit the home page exactly as visitors see it.</span></button>
+      <button class="cat" data-go="admin/classes"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11.5v4.5c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg></span><b>Members Settings</b><span>Class types and club events.</span></button>
       <button class="cat" data-go="admin/security"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M12 8.5v4M12 15.5v.1"/></svg></span><b>Security</b><span>Locked password resets and alerts.</span><span class="bdg" id="catBdg" hidden>0</span></button>
-      <button class="cat" data-go="admin/fees"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Fees</b><span>Registration and monthly fees.</span></button>
-      <button class="cat" data-go="admin/classes"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11.5v4.5c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg></span><b>Class types</b><span>Basic class, Development class, BAKAT and more. You can rename them.</span></button>
       <button class="cat" data-go="admin/shop"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><b>MT Shop</b><span>Products, prices and orders.</span><em>Coming soon</em></button>
-      <button class="cat" data-go="admin/attendance"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><b>Attendance</b><span>Take attendance and view records.</span><em>Coming soon</em></button>
       <button class="cat" data-go="admin/games"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg></span><b>Games</b><span>Top 50 scores of members and visitors.</span></button>
       </div>
     </div>
@@ -725,6 +756,7 @@
       <div id="memTop">
         <h3 class="ah">Requests <span class="cnt" id="cntReq">0</span></h3>
         <div class="list" id="admReq"></div>
+        <div class="list" id="rqList" style="margin-top:8px"></div>
       </div>
       <h3 class="ah" id="memHead">Members by school / training center <span class="cnt" id="cntMem">0</span></h3>
       <div id="admMem"></div>
@@ -782,15 +814,18 @@
       <div id="secList"></div>
     </div>
 
-    <div class="apane" id="ap-requests" hidden>
-      <p class="hint">Students ask to change their name, username, training center or parent details. The old details stay until you decide. The student gets a message in the bell either way.</p>
-      <div id="rqList"></div>
-    </div>
-
     <div class="apane" id="ap-classes" hidden>
+      <div class="tabs"><button class="fc on" data-ms="cls" type="button">Class types</button><button class="fc" data-ms="ev" type="button">Events</button></div>
+      <div id="msCls">
       <p class="hint">Each student belongs to ONE class type: the highest one they are in. Rename a class here and every student, card, filter and announcement follows by itself. The order is lowest to highest.</p>
       <div id="clsList"></div>
       <div class="edbar"><button class="btn ghost" id="clsAdd" type="button">Add class type</button><button class="btn gold" id="clsSave" type="button">Save class types</button><span class="amsg" id="clsMsg"></span></div>
+      </div>
+      <div id="msEv" hidden>
+        <p class="hint">Record every club event (Virtual Speed Kicks Challenge, Sparring Camp, Friendly Match and so on): the date, which training centers it was open to, and which students joined. Students see their events in My profile. In Members Info, use Grading check to see who can go for the next belt grading.</p>
+        <div class="edbar" style="margin:0 0 12px"><button class="btn gold" id="evAdd" type="button">Add event</button><span class="amsg" id="evListMsg"></span></div>
+        <div class="list" id="evList"></div>
+      </div>
     </div>
 
     <div class="apane" id="ap-games" hidden>
@@ -993,6 +1028,39 @@
   </div>
 </div>
 
+<!-- ================= PICK STUDENTS ================= -->
+<div class="modal" id="mPick" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="box" style="width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column">
+    <h2 id="pkTitle">Choose students</h2>
+    <p class="lead" id="pkNote" style="margin-bottom:8px"></p>
+    <input type="search" id="pkSearch" placeholder="Search student" autocomplete="off" style="width:100%;font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:9px 12px;outline:none;margin-bottom:8px">
+    <div id="pkList" class="pklist"></div>
+    <div class="hint" id="pkCount" style="margin:8px 0 0"></div>
+    <div class="acts" style="gap:10px;margin-top:10px"><button class="btn ghost full" id="pkNo" type="button">Cancel</button><button class="btn gold full" id="pkOk" type="button">Done</button></div>
+  </div>
+</div>
+
+<!-- ================= EVENT ================= -->
+<div class="modal" id="mEvent" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <div class="box" style="width:min(520px,100%);max-height:92vh;overflow:auto">
+    <h2 id="evTitle">New event</h2>
+    <div class="f2">
+      <label for="evName">Event name</label><input type="text" id="evName" maxlength="80" placeholder="For example: Sparring Camp" autocomplete="off">
+      <label for="evDate">Date held</label><input type="date" id="evDate">
+      <label class="tog" style="margin-top:12px"><input type="checkbox" id="evGrade"> Counts for grading</label>
+      <label>Open to</label>
+      <label class="tog"><input type="radio" name="evOpen" value="all" checked> All schools / training centers</label>
+      <label class="tog"><input type="radio" name="evOpen" value="sel"> Selected schools / training centers only</label>
+      <div id="evSchools" class="chk"></div>
+      <label>Students who joined</label>
+      <div class="hint" id="evCount" style="margin:0 0 6px"></div>
+      <button class="btn ghost" id="evPick" type="button">Choose students</button>
+    </div>
+    <div class="amsg" id="evMsg" style="margin-top:8px"></div>
+    <div class="acts" style="gap:10px;margin-top:12px"><button class="btn ghost" id="evDel" type="button" hidden>Delete</button><button class="btn ghost full" id="evNo" type="button">Cancel</button><button class="btn gold full" id="evSave" type="button">Save event</button></div>
+  </div>
+</div>
+
 <!-- ================= ARE YOU SURE ================= -->
 <div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box" style="width:min(400px,100%)">
@@ -1133,9 +1201,8 @@
   /* ---------- navigation (each page has its own address, so the Back button works) ---------- */
   var VIEWS = ['home', 'games', 'shop', 'announcements', 'profile', 'admin'];
   var ADMIN_PAGES = {
-    members: ['Members', 'Students by school / training center, approvals and details.'],
-    requests: ['Requests', 'Profile changes waiting for your approval.'],
-    classes: ['Class types', 'The class types a student can belong to.'],
+    members: ['Members Info', 'Students by school / training center, requests and details.'],
+    classes: ['Members Settings', 'Class types and club events.'],
     announcements: ['Announcements', 'Send news to everyone, to training centers or to class types.'],
     security: ['Security', 'Locked password resets and alerts.'],
     fees: ['Fees', 'Registration and monthly fees.'],
@@ -1250,7 +1317,7 @@
   applyContent({}); restart();
 
   /* ---------- dialogs ---------- */
-  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mExchange', 'mPay', 'mInstall', 'mConfirm', 'mReason', 'mFee', 'mProf'];
+  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mExchange', 'mPay', 'mInstall', 'mConfirm', 'mReason', 'mFee', 'mProf', 'mPick', 'mEvent'];
   var lastFocus = null;
 
   /* ---------- Cloudflare Turnstile check box (shown in the sign up, sign in and forgot password boxes) ---------- */
@@ -1450,7 +1517,11 @@
     $('inBody').innerHTML = h; openModal('mInstall');
   }
   function doInstall(){
-    if (deferredInstall) { var d = deferredInstall; deferredInstall = null; d.prompt(); if (d.userChoice && d.userChoice.then) d.userChoice.then(paintInstall, paintInstall); }
+    if (deferredInstall) {
+      $('inBody').innerHTML = '<p class="lead">Install Modern Taekwondo on this device like a normal app?</p><button class="btn gold full" id="inGo" type="button">Install now</button>';
+      openModal('mInstall');
+      $('inGo').addEventListener('click', function(){ var d = deferredInstall; deferredInstall = null; closeModals(); if (d) { d.prompt(); if (d.userChoice && d.userChoice.then) d.userChoice.then(paintInstall, paintInstall); } });
+    }
     else installGuide();
     document.body.classList.remove('menu');
   }
@@ -1511,7 +1582,9 @@ $('busyX').addEventListener('click', function(){ $('busy').hidden = true; });
 
 /* ---------------- one modal question at a time (are you sure, reason, fee month) ---------------- */
 let pend = null;
-function ask(id, setup){ return new Promise(function(res){ if (pend) { const r = pend.res; pend = null; r(null); } pend = { id: id, res: res }; setup(); window.MTUI.openModal(id); }); }
+function ask(id, setup){ return new Promise(function(res){ if (pend) { const r = pend.res; pend = null; r(null); } pend = { id: id, res: res }; if (id === 'mConfirm') { $('cfNo').hidden = false; $('cfOk').textContent = 'Yes'; } setup(); window.MTUI.openModal(id); }); }
+function sure(title, text, okLabel){ return ask('mConfirm', function(){ $('cfTitle').textContent = title || 'Are you sure?'; $('cfText').textContent = text; if (okLabel) $('cfOk').textContent = okLabel; }); }
+function tell(text, title){ return ask('mConfirm', function(){ $('cfTitle').textContent = title || 'Please note'; $('cfText').textContent = text; $('cfNo').hidden = true; $('cfOk').textContent = 'OK'; }); }
 function answer(v){ if (!pend) return; const r = pend.res; pend = null; window.MTUI.closeModals(); r(v); }
 document.addEventListener('mt:closed', function(){ if (pend) { const r = pend.res; pend = null; r(null); } });
 $('cfOk').addEventListener('click', function(){ answer(true); });
@@ -1757,6 +1830,7 @@ async function unlinkRecord(m){
 }
 function reqRow(m){
   const r = el('div', 'arow req'), w = el('div', 'who');
+  w.appendChild(el('span', 'rtag a', 'New sign-up'));
   w.appendChild(el('b', '', m.fullName || m.username));
   w.appendChild(el('span', '', ['@' + m.username, m.school, m.parentName ? 'Parent: ' + m.parentName : '', m.ic ? 'IC ' + m.ic : '', m.isMember ? 'Club member' : 'Not a member yet'].filter(Boolean).join('  ·  ')));
   const sg = suggest(m);
@@ -1806,15 +1880,16 @@ async function purgeOld(){            // students removed more than 7 days ago a
 function fill(id, cntId, list, make, emptyText){
   const box = $(id); box.textContent = '';
   $(cntId).textContent = String(list.length);
-  if (!list.length) { box.appendChild(el('div', 'empty', emptyText)); return; }
+  if (!list.length) { if (emptyText) box.appendChild(el('div', 'empty', emptyText)); return; }
   list.forEach(function(m){ box.appendChild(make(m)); });
 }
 function renderAdmin(){
   const by = function(s){ return members.filter(function(m){ return m.status === s; }); };
-  fill('admReq', 'cntReq', by('pending'), reqRow, 'No new requests.');
+  fill('admReq', 'cntReq', by('pending'), reqRow, reqs.length ? '' : 'No new requests.');
   fill('admRej', 'cntRej', by('rejected'), rejRow, 'Nobody here.');
   renderSchools();
   if (typeof renderRequests === 'function') renderRequests();
+  $('cntReq').textContent = String(by('pending').length + reqs.length);
   paintAlertBadge(); memSave();
 }
 function setHead(text, n){ $('memHead').childNodes[0].nodeValue = text + ' '; $('cntMem').textContent = String(n); }
@@ -1881,15 +1956,21 @@ function schoolDetail(box, g){
     c.addEventListener('click', function(){ showF[f[0]] = !showF[f[0]]; try { localStorage.setItem('mt_fields', JSON.stringify(showF)); } catch (_) {} renderSchools(); }); fc.appendChild(c);
   });
   box.appendChild(fc);
+  const gp = el('div', 'fchips'); gp.appendChild(el('b', '', 'Grading check'));
+  const gb = el('button', 'fc' + (gradeOn ? ' on' : ''), gradeOn ? 'On' : 'Off'); gb.type = 'button';
+  gb.addEventListener('click', function(){ gradeOn = !gradeOn; if (gradeOn && !eventsAt) loadEvents(false).then(renderSchools); renderSchools(); });
+  gp.appendChild(gb); box.appendChild(gp);
+  if (gradeOn) box.appendChild(gradePanel());
   const q = $('admSearch').value.trim().toLowerCase();
   const list = g.list.filter(function(m){
+    if (gradeOn && gShow !== 'all') { const gi = gradeInfo(m); if (gShow === 'ok' ? (gi.miss.length || !gi.need.length) : !gi.miss.length) return false; }
     if (belFilter !== 'all' && parseBelt(m.belt).col !== belFilter) return false;
     if (clsFilter === 'none' ? !!(m.classId && className(m.classId)) : (clsFilter !== 'all' && m.classId !== clsFilter)) return false;
     return !q || [m.fullName, m.username, m.parentName, m.tm, m.ic].join(' ').toLowerCase().indexOf(q) >= 0;
   }).sort(function(a, b){ return String(a.fullName || '').localeCompare(String(b.fullName || '')); });
   if (selMode) box.appendChild(el('div', 'hint', 'Tick the students you want to remove, then press "Remove selected" at the top.'));
   if (!list.length) { box.appendChild(el('div', 'empty', 'No student found.')); return; }
-  const cards = el('div', 'scards'); list.forEach(function(m){ cards.appendChild(studentCard(m, { pick: selMode })); }); box.appendChild(cards);
+  const cards = el('div', 'scards'); list.forEach(function(m){ cards.appendChild(studentCard(m, { pick: selMode, grade: gradeOn })); }); box.appendChild(cards);
 }
 function studentCard(m, o){
   o = o || {};
@@ -1913,6 +1994,7 @@ function studentCard(m, o){
     const v = fieldVal(m, f[0]), r = el('div', 'dl'); r.appendChild(el('span', '', f[1])); r.appendChild(el('b', '', (v === undefined || v === null || v === '') ? '-' : String(v))); c.appendChild(r);
   });
   if (m.status === 'approved' && !(m.tmHash || m.icHash || m.tm || m.ic)) c.appendChild(el('div', 'tagw', 'No TM or IC saved. Forgot password will not work for this student.'));
+  if (o.grade) c.appendChild(gradeChip(m));
   if (!o.pick) {
     const a = el('div', 'acts');
     a.appendChild(mkBtn('Edit', 'gold', function(){ openStudent(m); return Promise.resolve(); }));
@@ -1977,7 +2059,6 @@ document.addEventListener('mt:view', function(ev){
     if (k !== openSch) { $('admSearch').value = ''; belFilter = 'all'; clsFilter = 'all'; }
     openSch = k; selMode = false; selSet.clear(); loadAdmin(false);
   }
-  if (adm && d.sub === 'requests') loadAdmin(false);
   if (adm && d.sub === 'classes') loadAdmin(false).then(drawClassEditor);
   if (adm && d.sub === 'announcements') loadAnAdm();
   if (adm && d.sub === 'website') startEditor();
@@ -2021,7 +2102,8 @@ function renderMatch(){
     row.appendChild(w);
     const b = el('button', 'btn gold', 'Link and approve');
     b.addEventListener('click', async function(){
-      if (!confirm('Link ' + (matchReq.fullName || matchReq.username) + ' to the record of ' + (r.fullName || '') + ', and approve?')) return;
+      const okL = await sure('Link and approve?', 'Link ' + (matchReq.fullName || matchReq.username) + ' to the record of ' + (r.fullName || '') + ', and approve?', 'Link');
+      $('mMatch').classList.add('on'); if (!okL) return;
       b.disabled = true;
       try { await linkRecord(matchReq, r); $('mMatch').classList.remove('on'); } catch (e) { b.disabled = false; $('mmWho').textContent = explain(e).text; }
     });
@@ -2072,11 +2154,15 @@ function openStudent(m){
   $('stMsg').textContent = ''; $('mStudent').classList.add('on');
 }
 $('stUnlink').addEventListener('click', async function(){
-  if (!editing || !confirm('Unlink the paper record? The record becomes separate again. The student account keeps the details it has now.')) return;
+  if (!editing) return;
+  const okU = await sure('Unlink the paper record?', 'The record becomes separate again. The student account keeps the details it has now.', 'Unlink');
+  $('mStudent').classList.add('on'); if (!okU) return;
   try { await unlinkRecord(editing); $('stLink').hidden = true; } catch (e) { $('stMsg').textContent = explain(e).text; }
 });
 $('stDel').addEventListener('click', async function(){
-  if (!editing || editing.status !== 'record' || !confirm('Delete this record for good?')) return;
+  if (!editing || editing.status !== 'record') return;
+  const okD = await sure('Delete this record?', 'It will be deleted for good.', 'Delete');
+  $('mStudent').classList.add('on'); if (!okD) return;
   try { await deleteDoc(doc(db, 'users', editing.uid)); members = members.filter(function(m){ return m !== editing; }); $('mStudent').classList.remove('on'); renderAdmin(); }
   catch (e) { $('stMsg').textContent = explain(e).text; }
 });
@@ -2386,7 +2472,7 @@ async function loadAnAdm(){
       again.addEventListener('click', function(){ $('anTitle').value = a.title || ''; $('anText').value = a.text || ''; document.querySelector('input[name=anTo][value=all]').checked = true; $('anUntil').value = 'none'; paintUntil(); $('anMsg').textContent = 'Filled in below. Change it if you like, then press Send.'; $('anTitle').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       const del = el('button', 'btn ghost', 'Delete');
       del.addEventListener('click', async function(){
-        if (!confirm('Delete this announcement?')) return;
+        if (!(await sure('Delete this announcement?', 'Students will no longer see it.', 'Delete'))) return;
         del.disabled = true;
         try { await deleteDoc(doc(db, 'announcements', a.id)); loadAnAdm(); } catch (e) { del.disabled = false; $('anMsg').textContent = explain(e).text; }
       });
@@ -2464,6 +2550,7 @@ async function loadProfile(force){
   const c = el('div', 'pline'); c.appendChild(numLine(ICON_COIN(26), p.coins || 0)); L.appendChild(c);
   const d = el('div', 'pline'); d.appendChild(numLine(ICON_DIA(26), p.diamonds || 0)); L.appendChild(d);
   paintContact();
+  paintEventsCard(p);
 }
 async function openPay(){
   const box = $('payBody'); box.textContent = ''; box.appendChild(el('p', 'lead', 'Loading...')); window.MTUI.openModal('mPay');
@@ -2547,7 +2634,7 @@ function helpLink(user){
 let alerts = [];
 function paintAlertBadge(){
   const n = alerts.length, pend = members.filter(function(m){ return m.status === 'pending'; }).length, rq = reqs.length;
-  [['bdg', n + pend + rq], ['catBdg', n], ['catBdgM', pend], ['catBdgR', rq]].forEach(function(x){ $(x[0]).hidden = !x[1]; $(x[0]).textContent = String(x[1]); });
+  [['bdg', n + pend + rq], ['catBdg', n], ['catBdgM', pend + rq]].forEach(function(x){ $(x[0]).hidden = !x[1]; $(x[0]).textContent = String(x[1]); });
   if (typeof refreshNotifs === 'function' && current) refreshNotifs(false);
 }
 async function loadAlerts(){
@@ -2584,12 +2671,12 @@ function renderAlerts(){
     un.addEventListener('click', async function(){
       un.disabled = true;
       try { await updateDoc(doc(db, 'users', a.uid), { locked: false, resetFails: 0 }); await updateDoc(doc(db, 'alerts', a.id), { status: 'resolved' }); await loadAlerts(); renderAlerts(); }
-      catch (e) { un.disabled = false; alert(explain(e).text); }
+      catch (e) { un.disabled = false; tell(explain(e).text); }
     });
     const ds = el('button', 'btn ghost', 'Keep locked');
     ds.addEventListener('click', async function(){
       ds.disabled = true;
-      try { await updateDoc(doc(db, 'alerts', a.id), { status: 'resolved' }); await loadAlerts(); renderAlerts(); } catch (e) { ds.disabled = false; alert(explain(e).text); }
+      try { await updateDoc(doc(db, 'alerts', a.id), { status: 'resolved' }); await loadAlerts(); renderAlerts(); } catch (e) { ds.disabled = false; tell(explain(e).text); }
     });
     acts.appendChild(un); acts.appendChild(ds); r.appendChild(acts); box.appendChild(r);
   });
@@ -2787,7 +2874,7 @@ async function bankForMe(){          // the student sees ONLY the bank detail of
 /* ---------------- admin: class types (renamable, stored by a hidden id) ---------------- */
 let clsWork = [];
 function drawClassEditor(){
-  clsWork = copy(classes.length ? classes : CLS_DEFAULT); $('clsMsg').textContent = ''; renderClassEditor();
+  clsWork = copy(classes.length ? classes : CLS_DEFAULT); $('clsMsg').textContent = ''; renderClassEditor(); msTab('cls');
 }
 function renderClassEditor(){
   const box = $('clsList'); box.textContent = '';
@@ -2798,9 +2885,10 @@ function renderClassEditor(){
     inp.addEventListener('input', function(){ c.name = inp.value; });
     r.appendChild(inp); r.appendChild(el('span', 'n', n + (n === 1 ? ' student' : ' students')));
     const mk = function(label, fn, dis){ const b = el('button', 'btn ghost', label); b.type = 'button'; b.disabled = !!dis; b.style.cssText = 'padding:6px 12px;font-size:13.5px'; b.addEventListener('click', fn); r.appendChild(b); };
+    mk('Choose students', function(){ assignClass(c); }, false);
     mk('Up', function(){ clsWork.splice(i - 1, 0, clsWork.splice(i, 1)[0]); renderClassEditor(); }, i === 0);
     mk('Down', function(){ clsWork.splice(i + 1, 0, clsWork.splice(i, 1)[0]); renderClassEditor(); }, i === clsWork.length - 1);
-    mk('Remove', function(){ if (n) { $('clsMsg').textContent = 'Move the ' + n + ' student(s) to another class type first (Members, Edit).'; return; } clsWork.splice(i, 1); renderClassEditor(); }, false);
+    mk('Remove', function(){ if (n) { $('clsMsg').textContent = 'Move the ' + n + ' student(s) to another class type first (Choose students).'; return; } clsWork.splice(i, 1); renderClassEditor(); }, false);
     box.appendChild(r);
   });
   if (!clsWork.length) box.appendChild(el('div', 'empty', 'No class types. Press "Add class type".'));
@@ -2815,12 +2903,237 @@ $('clsSave').addEventListener('click', async function(){
   $('clsSave').disabled = false;
 });
 
+
+/* ---------------- pick students (one tick-box list, grouped by school / training center) ---------------- */
+let pk = null;
+function drawPick(){
+  const q = $('pkSearch').value.trim().toLowerCase(), box = $('pkList'); box.textContent = '';
+  const groups = {};
+  pk.o.pool.forEach(function(m){
+    if (q && String(m.fullName || '').toLowerCase().indexOf(q) < 0 && String(m.username || '').toLowerCase().indexOf(q) < 0) return;
+    const k = schoolKey(m.school); (groups[k] = groups[k] || { name: (m.school || '').trim() || 'No school', list: [] }).list.push(m);
+  });
+  const keys = Object.keys(groups).sort();
+  if (!keys.length) box.appendChild(el('div', 'empty', 'No student found.'));
+  keys.forEach(function(k){
+    const g = groups[k], nOn = g.list.filter(function(m){ return pk.sel.has(m.uid); }).length;
+    const h = el('div', 'pkh'); h.appendChild(el('b', '', g.name)); h.appendChild(el('span', '', nOn + ' / ' + g.list.length));
+    const all = el('button', 'link', nOn === g.list.length ? 'Clear' : 'Tick all'); all.type = 'button';
+    all.addEventListener('click', function(){ g.list.forEach(function(m){ if (nOn === g.list.length) pk.sel.delete(m.uid); else pk.sel.add(m.uid); }); drawPick(); });
+    h.appendChild(all); box.appendChild(h);
+    g.list.sort(function(a, b){ return String(a.fullName || '').localeCompare(String(b.fullName || '')); }).forEach(function(m){
+      const l = el('label', 'pkr'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = pk.sel.has(m.uid);
+      cb.addEventListener('change', function(){ if (cb.checked) pk.sel.add(m.uid); else pk.sel.delete(m.uid); $('pkCount').textContent = pk.sel.size + ' selected'; });
+      l.appendChild(cb); l.appendChild(el('span', '', m.fullName || m.username));
+      const t = pk.o.tag ? pk.o.tag(m) : ''; if (t) l.appendChild(el('small', '', t)); box.appendChild(l);
+    });
+  });
+  $('pkCount').textContent = pk.sel.size + ' selected';
+}
+$('pkSearch').addEventListener('input', function(){ if (pk) drawPick(); });
+function pickStudents(o){
+  return ask('mPick', function(){
+    pk = { o: o, sel: new Set(o.selected) };
+    $('pkTitle').textContent = o.title; $('pkNote').textContent = o.note || ''; $('pkSearch').value = '';
+    drawPick();
+    $('pkOk').onclick = function(){ answer(true); };
+    $('pkNo').onclick = function(){ answer(false); };
+  }).then(function(ok){ if (o.back) $(o.back).classList.add('on'); return ok ? pk.sel : null; });
+}
+const realPool = () => members.filter(function(m){ return (m.status === 'approved' || m.status === 'record') && m.role !== 'admin'; });
+
+/* ---------------- Members Settings: tabs ---------------- */
+function msTab(t){
+  $('msCls').hidden = t !== 'cls'; $('msEv').hidden = t !== 'ev';
+  document.querySelectorAll('[data-ms]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ms') === t); });
+  if (t === 'ev') loadEvents(false).then(renderEventList);
+}
+document.querySelectorAll('[data-ms]').forEach(function(b){ b.addEventListener('click', function(){ msTab(b.getAttribute('data-ms')); }); });
+
+/* ---------------- admin: choose the students of a class type ---------------- */
+async function assignClass(c){
+  if (!classes.some(function(x){ return x.id === c.id; })) { tell('Please press "Save class types" first, then choose the students.'); return; }
+  const pool = realPool();
+  const sel = await pickStudents({ title: 'Students in ' + c.name, note: 'Tick the students for this class type. A student has only ONE class type, so a ticked student moves here from the class type shown on the right.', pool: pool,
+    selected: new Set(pool.filter(function(m){ return m.classId === c.id; }).map(function(m){ return m.uid; })),
+    tag: function(m){ return (m.classId && m.classId !== c.id && className(m.classId)) ? 'now: ' + className(m.classId) : ''; } });
+  if (!sel) return;
+  $('clsMsg').textContent = 'Saving...';
+  try {
+    for (const m of pool) {
+      const on = sel.has(m.uid);
+      if (on && m.classId !== c.id) { await updateDoc(doc(db, 'users', m.uid), { classId: c.id }); m.classId = c.id; }
+      else if (!on && m.classId === c.id) { await updateDoc(doc(db, 'users', m.uid), { classId: DEL }); delete m.classId; }
+    }
+    $('clsMsg').textContent = 'Saved.'; memSave(); renderClassEditor();
+  } catch (e) { qchk(e); $('clsMsg').textContent = explain(e).text; renderClassEditor(); }
+}
+
+/* ---------------- events (what the club held, who could join, who joined) ---------------- */
+let events = [], eventsAt = 0, evEdit = null, evWork = null;
+async function loadEvents(force){
+  if (!force && eventsAt && Date.now() - eventsAt < 5 * 60 * 1000) return events;
+  try {
+    const g = await getDocs(collection(db, 'events'));
+    events = g.docs.map(function(d){ const x = d.data(); x.id = d.id; return x; }); eventsAt = Date.now();
+  } catch (e) { qchk(e); }
+  return events;
+}
+const evSorted = () => events.slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+const evOpenTo = (ev, school) => !(ev.schools && ev.schools.length) || ev.schools.indexOf(schoolKey(school)) >= 0;
+function schoolOptions(){
+  const sch = {}; realPool().forEach(function(m){ sch[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
+  return Object.keys(sch).sort().map(function(k){ return { key: k, name: sch[k] }; });
+}
+function renderEventList(){
+  const box = $('evList'); if (!box) return; box.textContent = '';
+  const L = evSorted();
+  if (!L.length) { box.appendChild(el('div', 'empty', 'No events yet. Press "Add event".')); return; }
+  L.forEach(function(ev){
+    const r = el('div', 'arow'), w = el('div', 'who'), b = el('b', '', ev.name || 'Event');
+    if (ev.grading) b.appendChild(el('span', 'tag2', 'Counts for grading'));
+    w.appendChild(b);
+    const n = (ev.schools || []).length;
+    w.appendChild(el('span', '', fmtYMD(ev.date) + '  ·  ' + (n ? 'Open to ' + n + (n === 1 ? ' training center' : ' training centers') : 'Open to all schools / training centers') + '  ·  ' + (ev.participants || []).length + ' joined'));
+    r.appendChild(w);
+    const a = el('div', 'acts'), eb = el('button', 'btn gold', 'Open'); eb.type = 'button'; eb.addEventListener('click', function(){ openEvent(ev); });
+    a.appendChild(eb); r.appendChild(a); box.appendChild(r);
+  });
+}
+function evCollect(){
+  evWork.name = $('evName').value; evWork.date = $('evDate').value; evWork.grading = $('evGrade').checked;
+  evWork.open = document.querySelector('input[name=evOpen]:checked').value;
+  evWork.schools = Array.prototype.map.call($('evSchools').querySelectorAll('input:checked'), function(c){ return c.value; });
+}
+function evPaint(){
+  $('evName').value = evWork.name; $('evDate').value = evWork.date; $('evGrade').checked = !!evWork.grading;
+  document.querySelector('input[name=evOpen][value=' + evWork.open + ']').checked = true;
+  const box = $('evSchools'); box.textContent = '';
+  schoolOptions().forEach(function(o){
+    const l = el('label', 'tog'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.key; cb.checked = evWork.schools.indexOf(o.key) >= 0;
+    cb.addEventListener('change', function(){ document.querySelector('input[name=evOpen][value=sel]').checked = true; });
+    l.appendChild(cb); l.appendChild(document.createTextNode(' ' + o.name)); box.appendChild(l);
+  });
+  $('evCount').textContent = evWork.sel.size + (evWork.sel.size === 1 ? ' student joined' : ' students joined');
+}
+function evPool(){
+  const pool = realPool();
+  return evWork.open === 'sel' ? pool.filter(function(m){ return evWork.schools.indexOf(schoolKey(m.school)) >= 0; }) : pool;
+}
+function openEvent(ev){
+  evEdit = ev || null; $('evMsg').textContent = '';
+  const t = new Date(), today = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  evWork = ev ? { name: ev.name || '', date: ev.date || today, grading: !!ev.grading, open: (ev.schools && ev.schools.length) ? 'sel' : 'all', schools: (ev.schools || []).slice(), sel: new Set(ev.participants || []) }
+              : { name: '', date: today, grading: false, open: 'all', schools: [], sel: new Set() };
+  $('evTitle').textContent = ev ? 'Event' : 'New event'; $('evDel').hidden = !ev;
+  evPaint(); window.MTUI.openModal('mEvent');
+}
+$('evAdd').addEventListener('click', function(){ openEvent(null); });
+$('evNo').addEventListener('click', function(){ window.MTUI.closeModals(); });
+$('evPick').addEventListener('click', async function(){
+  evCollect();
+  if (evWork.open === 'sel' && !evWork.schools.length) { $('evMsg').textContent = 'Tick at least one training center first, or choose "All schools / training centers".'; return; }
+  $('evMsg').textContent = '';
+  const pool = evPool();
+  const sel = await pickStudents({ title: 'Who joined: ' + (evWork.name.trim() || 'this event'), note: evWork.open === 'sel' ? 'Only students of the training centers this event is open to are shown.' : 'Tick the students who joined.', pool: pool,
+    selected: new Set(pool.filter(function(m){ return evWork.sel.has(m.uid); }).map(function(m){ return m.uid; })), back: 'mEvent' });
+  if (sel) evWork.sel = sel;
+  evPaint();
+});
+document.querySelectorAll('input[name=evOpen]').forEach(function(r){ r.addEventListener('change', function(){ evCollect(); evWork.sel = new Set(evPool().filter(function(m){ return evWork.sel.has(m.uid); }).map(function(m){ return m.uid; })); evPaint(); }); });
+$('evSave').addEventListener('click', async function(){
+  evCollect();
+  if (!evWork.name.trim()) { $('evMsg').textContent = 'Please type the event name.'; return; }
+  if (!evWork.date) { $('evMsg').textContent = 'Please choose the date.'; return; }
+  if (evWork.open === 'sel' && !evWork.schools.length) { $('evMsg').textContent = 'Tick at least one training center, or choose "All schools / training centers".'; return; }
+  const keep = new Set(evPool().map(function(m){ return m.uid; }));
+  const data = { name: evWork.name.trim(), date: evWork.date, grading: !!evWork.grading, schools: evWork.open === 'sel' ? evWork.schools : [], participants: Array.from(evWork.sel).filter(function(u){ return keep.has(u); }), updatedAt: serverTimestamp() };
+  const id = evEdit ? evEdit.id : 'e' + Date.now().toString(36);
+  $('evSave').disabled = true; $('evMsg').textContent = 'Saving...';
+  try {
+    await setDoc(doc(db, 'events', id), evEdit ? data : Object.assign({ createdAt: serverTimestamp() }, data));
+    const row = Object.assign({ id: id }, data); delete row.updatedAt;
+    events = events.filter(function(x){ return x.id !== id; }); events.push(row); eventsAt = Date.now();
+    window.MTUI.closeModals(); renderEventList(); renderSchools();
+  } catch (e) { qchk(e); $('evMsg').textContent = explain(e).text; }
+  $('evSave').disabled = false;
+});
+$('evDel').addEventListener('click', async function(){
+  if (!evEdit) return;
+  const ok = await sure('Delete this event?', '"' + (evEdit.name || 'Event') + '" will be deleted for good. Students will no longer see it in My profile.', 'Delete');
+  if (!ok) { $('mEvent').classList.add('on'); return; }
+  try { await deleteDoc(doc(db, 'events', evEdit.id)); events = events.filter(function(x){ return x.id !== evEdit.id; }); renderEventList(); renderSchools(); }
+  catch (e) { qchk(e); tell(explain(e).text); $('mEvent').classList.add('on'); }
+});
+
+/* ---------------- admin: grading check (who joined the events needed for the next grading) ---------------- */
+let gradeOn = false, gFrom = '', gTo = '', gOff = new Set(), gShow = 'all';
+function gradeEvents(){ return evSorted().filter(function(ev){ return ev.grading && (!gFrom || ev.date >= gFrom) && (!gTo || ev.date <= gTo); }); }
+function gradeInfo(m){
+  const need = gradeEvents().filter(function(ev){ return !gOff.has(ev.id) && evOpenTo(ev, m.school); });
+  return { need: need, miss: need.filter(function(ev){ return (ev.participants || []).indexOf(m.uid) < 0; }) };
+}
+function gradeChip(m){
+  const i = gradeInfo(m);
+  if (!i.need.length) return el('div', 'tagnone', 'No grading event for this training center');
+  if (!i.miss.length) return el('div', 'tagok', 'Joined all (' + i.need.length + ')');
+  return el('div', 'tagmiss', 'Missing: ' + i.miss.map(function(e){ return e.name; }).join(', '));
+}
+function gradePanel(){
+  const p = el('div', 'gpanel');
+  const d = el('div', 'rowd'); d.appendChild(document.createTextNode('Events from'));
+  const f = el('input', 'datein'); f.type = 'date'; f.value = gFrom; f.addEventListener('change', function(){ gFrom = f.value; renderSchools(); }); d.appendChild(f);
+  d.appendChild(document.createTextNode('to'));
+  const t = el('input', 'datein'); t.type = 'date'; t.value = gTo; t.addEventListener('change', function(){ gTo = t.value; renderSchools(); }); d.appendChild(t);
+  p.appendChild(d);
+  const L = gradeEvents();
+  if (!L.length) p.appendChild(el('div', 'hint', 'No events marked "Counts for grading" in this date range. Add them in Members Settings, Events.'));
+  else {
+    p.appendChild(el('div', 'hint', 'Untick an event if it is not needed for this grading:'));
+    const box = el('div', 'chk');
+    L.forEach(function(ev){
+      const l = el('label', 'tog'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !gOff.has(ev.id);
+      cb.addEventListener('change', function(){ if (cb.checked) gOff.delete(ev.id); else gOff.add(ev.id); renderSchools(); });
+      l.appendChild(cb); l.appendChild(document.createTextNode(' ' + ev.name + '  (' + fmtYMD(ev.date) + ')')); box.appendChild(l);
+    });
+    p.appendChild(box);
+  }
+  const sc = el('div', 'fchips'); sc.appendChild(el('b', '', 'Show'));
+  [['all', 'Everyone'], ['ok', 'Joined all'], ['miss', 'Missing events']].forEach(function(x){
+    const c = el('button', 'fc' + (gShow === x[0] ? ' on' : ''), x[1]); c.type = 'button'; c.addEventListener('click', function(){ gShow = x[0]; renderSchools(); }); sc.appendChild(c);
+  });
+  p.appendChild(sc); return p;
+}
+
+/* ---------------- student: My profile, Events card ---------------- */
+async function paintEventsCard(p){
+  const box = $('pfEvents'); box.textContent = '';
+  const c = el('div', 'card evcard'); c.appendChild(el('h3', '', 'Events'));
+  c.appendChild(el('p', '', 'Events our club held. Joining events is part of the belt grading requirements.'));
+  const sc = el('div', 'evscroll'); c.appendChild(sc); box.appendChild(c);
+  sc.appendChild(el('div', 'empty', 'Loading...'));
+  await loadEvents(false); const list = evSorted();
+  sc.textContent = '';
+  if (!list.length) { sc.appendChild(el('div', 'empty', 'No events yet.')); return; }
+  const me = current.uid;
+  list.forEach(function(ev){
+    const r = el('div', 'evrow'), w = el('div');
+    w.appendChild(el('b', '', ev.name || 'Event')); w.appendChild(el('small', '', fmtYMD(ev.date)));
+    r.appendChild(w);
+    let t;
+    if (!evOpenTo(ev, p.school)) t = el('span', 'evt', 'Not open to your school / training center');
+    else if ((ev.participants || []).indexOf(me) >= 0) t = el('span', 'evt j', 'Joined');
+    else t = el('span', 'evt n', 'Did not join');
+    r.appendChild(t); sc.appendChild(r);
+  });
+}
+
 /* ---------------- admin: profile change requests ---------------- */
 function renderRequests(){
   const box = $('rqList'); if (!box) return; box.textContent = '';
-  if (!reqs.length) { box.appendChild(el('div', 'empty', 'No requests waiting.')); return; }
   reqs.slice().sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function(r){
     const row = el('div', 'arow rq'), w = el('div', 'who');
+    w.appendChild(el('span', 'rtag b', 'Profile change'));
     w.appendChild(el('b', '', r.fullName || r.username));
     w.appendChild(el('span', '', '@' + (r.username || '') + '  ·  sent ' + (fmtDate(r.createdAt) || 'just now')));
     row.appendChild(w);
@@ -2832,13 +3145,13 @@ function renderRequests(){
     row.appendChild(df);
     const a = el('div', 'acts'); a.style.flexWrap = 'wrap';
     const ok = el('button', 'btn gold', 'Approve'), no = el('button', 'btn ghost', 'Decline');
-    ok.addEventListener('click', async function(){ ok.disabled = no.disabled = true; try { await approveReq(r); } catch (e) { qchk(e); alert(explain(e).text); } ok.disabled = no.disabled = false; });
+    ok.addEventListener('click', async function(){ ok.disabled = no.disabled = true; try { await approveReq(r); } catch (e) { qchk(e); tell(explain(e).text); } ok.disabled = no.disabled = false; });
     no.addEventListener('click', async function(){
       const why = await ask('mReason', function(){ $('rsInput').value = ''; $('rsText').textContent = 'Type a short reason for ' + (r.fullName || r.username) + '. They will see it in the bell.'; $('rsOk').onclick = function(){ answer($('rsInput').value.trim() || ' '); }; $('rsNo').onclick = function(){ answer(null); }; });
       if (why === null) return;
       ok.disabled = no.disabled = true;
       try { await deleteDoc(doc(db, 'requests', r.uid)); reqs = reqs.filter(function(x){ return x !== r; }); notify(r.uid, 'Your profile changes were declined.' + (why.trim() ? ' Reason: ' + why.trim() : ''), 'profile'); renderAdmin(); }
-      catch (e) { qchk(e); alert(explain(e).text); }
+      catch (e) { qchk(e); tell(explain(e).text); }
       ok.disabled = no.disabled = false;
     });
     a.appendChild(ok); a.appendChild(no); row.appendChild(a); box.appendChild(row);
@@ -2852,7 +3165,7 @@ async function approveReq(r){
   if (ch.username && ch.username !== m.username) {
     const t = await auth.currentUser.getIdToken();
     const res = await callReset('/rename', { idToken: t, uid: m.uid, username: ch.username });
-    if (!res || !res.ok) { alert(res && res.error === 'taken' ? 'That username is already taken by someone else. Please decline this request and tell the student.' : 'Could not change the username. Please check that the Cloudflare Worker was updated (see the update steps). Nothing was changed.'); return; }
+    if (!res || !res.ok) { tell(res && res.error === 'taken' ? 'That username is already taken by someone else. Please decline this request and tell the student.' : 'Could not change the username. Please check that the Cloudflare Worker was updated (see the update steps). Nothing was changed.'); return; }
     data.username = ch.username;
   }
   await updateDoc(doc(db, 'users', m.uid), data); Object.assign(m, data);
@@ -2955,7 +3268,7 @@ async function refreshNotifs(force){            // messages and announcements ar
   if (p.role !== 'admin') feeNotes(p, now, list);
   else {
     members.filter(function(m){ return m.status === 'pending'; }).forEach(function(m){ list.push({ key: 'req-' + m.uid, text: 'New sign-up request: ' + (m.fullName || m.username), route: 'admin/members', time: tsMs(m.createdAt) || now }); });
-    reqs.forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/requests', time: r.createdAt || now }); });
+    reqs.forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/members', time: r.createdAt || now }); });
     alerts.forEach(function(a){ list.push({ key: 'alert-' + a.id, text: 'Password reset locked: ' + (a.fullName || a.username), route: 'admin/security', time: tsMs(a.createdAt) || now }); });
   }
   notifBusy = false;
