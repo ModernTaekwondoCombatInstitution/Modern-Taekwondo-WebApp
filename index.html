@@ -464,6 +464,50 @@
     .arrow{display:none}
   }
   @media (max-width:440px){.brand b{display:none}.hero{gap:12px}.hero img{height:86px}.hero .hi{letter-spacing:.24em}.hero h1 .l2{letter-spacing:.12em}}
+
+  /* ===== v11 ===== */
+  .trow .tsearch{flex:1 1 240px;max-width:380px;margin:0 auto}
+  @media (max-width:760px){.trow .tsearch{order:3;flex-basis:100%;max-width:none;margin:0}}
+  .tpick{position:absolute;top:10px;left:10px;width:22px;height:22px;accent-color:var(--gold)}
+  .scard{position:relative}.scard.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,201,40,.35)}
+  .scard.pk{cursor:pointer}.scard.pk .stop{padding-left:30px}
+  .ctag{font-size:12px;color:var(--ink);background:var(--gold);border-radius:999px;padding:1px 9px;font-weight:600;white-space:nowrap}
+  .schline{color:var(--gold2);font-size:15px;margin:2px 0 4px;font-weight:600}
+  .bsel{position:relative}
+  .bsb,.bopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:8px 12px;cursor:pointer}
+  .bsb:focus,.bsb.open{border-color:var(--gold)}
+  .bsb .bn,.bopt .bn{flex:1;text-align:right;color:var(--text)}
+  .bsb::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 0 0 4px}
+  .bsl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:250px;overflow:auto;background:#121212;border:1.5px solid var(--gold);border-radius:10px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  .bopt{border:0;border-radius:8px;background:transparent}
+  .bopt:hover,.bopt.on{background:rgba(255,201,40,.14)}
+  .pfgrid{display:grid;gap:16px;grid-template-columns:1fr;align-items:start}
+  .pfgrid .card{margin:0}
+  #pfSide .plines{max-width:none;margin-top:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:6px 18px}
+  #pfSide .warn{margin-top:0}
+  .pline .ps small{display:block;font-size:12px;opacity:.85}
+  @media (min-width:900px){
+    .pfgrid{grid-template-columns:1fr 1fr;grid-template-areas:"stu side" "par side" "inst cont"}
+    #pfStudent{grid-area:stu}#pfParent{grid-area:par}#pfSide{grid-area:side}#pfInstall{grid-area:inst}#moreContact{grid-area:cont}
+  }
+  .busy{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 70% -10%,#2b2006 0%,#0f0c04 50%,#070707 100%)}
+  .busy .box{text-align:center;max-width:460px}
+  .busy .acts{justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .rq .df{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14.5px;margin:6px 0 2px}
+  .rq .df span{color:var(--muted)}.rq .df s{color:#ffb4b4;opacity:.8}.rq .df b{color:var(--gold2);font-weight:500}
+  .rq{flex-direction:column;align-items:stretch}
+  .tabs{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+  .lbrow{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+  .lbrow .rk{width:34px;text-align:center;color:var(--gold);font-weight:700;font-size:17px}
+  .lbrow .who{flex:1;min-width:0}.lbrow .who b{display:block;font-weight:500;font-size:16.5px;overflow-wrap:anywhere}
+  .lbrow .who span{display:block;color:var(--muted);font-size:13px}
+  .lbrow .sc{font-size:22px;font-weight:700;color:var(--gold2);min-width:48px;text-align:right}
+  .lbrow .dg{display:flex;align-items:center;gap:5px;color:var(--text);min-width:64px;justify-content:flex-end}
+  .clrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .clrow input{flex:1 1 180px}
+  .clrow .n{color:var(--muted);font-size:13px;min-width:80px}
+  .hint.qrh{margin:4px 0 0}
+  .tkl{max-height:220px;overflow:auto;border:1.5px solid #3a3320;border-radius:8px;padding:6px 10px;background:#0c0c0d}
 </style>
 </head>
 <body class="authwait">
@@ -508,10 +552,12 @@
     <button class="tgl" id="grpTgl" aria-label="Show or hide the admin list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="sub">
       <button class="nav s" data-go="admin/members">Members</button>
+      <button class="nav s" data-go="admin/requests">Requests</button>
       <button class="nav s" data-go="admin/announcements">Announcements</button>
       <button class="nav s" data-go="admin/website">Website</button>
       <button class="nav s" data-go="admin/security">Security</button>
       <button class="nav s" data-go="admin/fees">Fees</button>
+      <button class="nav s" data-go="admin/classes">Class types</button>
       <button class="nav s" data-go="admin/shop">MT Shop</button>
       <button class="nav s" data-go="admin/attendance">Attendance</button>
       <button class="nav s" data-go="admin/games">Games</button>
@@ -633,20 +679,26 @@
 
   <!-- ================= MY PROFILE (members) ================= -->
   <section class="view page" id="v-profile">
-    <h2 class="t">My profile</h2>
+    <div class="trow"><h2 class="t">My profile</h2><button class="btn ghost" id="pfEdit" type="button" style="padding:7px 16px;font-size:14.5px">Edit profile</button></div>
     <p class="sub" id="pfSub"></p>
-    <div class="grid" id="pfBody"></div>
-    <div id="pfWarn"></div>
-    <div class="plines" id="pfLines"></div>
-    <div class="card instsec" id="pfInstall" style="margin-top:16px;max-width:420px" hidden><h3 style="margin-top:0">Install the app</h3><p>Put Modern Taekwondo on your phone like a normal app.</p><button class="btn gold" id="pfInstallBtn" style="margin-top:12px">Install app</button></div>
-    <div class="card" id="moreContact" hidden style="margin-top:16px;max-width:420px"><h3 style="margin-top:0">Contact coach</h3><p>Message the coach on WhatsApp.</p><a class="btn gold" id="moreWa" target="_blank" rel="noopener" style="margin-top:12px">Open WhatsApp</a></div>
+    <div class="pfgrid">
+      <div id="pfStudent"></div>
+      <div id="pfParent"></div>
+      <div id="pfSide"><div id="pfWarn"></div><div class="plines" id="pfLines"></div></div>
+      <div class="card instsec" id="pfInstall" hidden><h3 style="margin-top:0">Install the app</h3><p>Put Modern Taekwondo on your phone like a normal app.</p><button class="btn gold" id="pfInstallBtn" style="margin-top:12px">Install app</button></div>
+      <div class="card" id="moreContact" hidden><h3 style="margin-top:0">Contact coach</h3><p>Message the coach on WhatsApp.</p><a class="btn gold" id="moreWa" target="_blank" rel="noopener" style="margin-top:12px">Open WhatsApp</a></div>
+    </div>
   </section>
 
   <section class="view page" id="v-admin">
     <div class="ahead"><button class="link" id="aBack" data-go="admin" hidden>&larr; All categories</button></div>
     <div class="trow"><h2 class="t" id="aTitle">Admin</h2>
+      <input class="asearch tsearch" id="admSearch" type="search" placeholder="Search all students" autocomplete="off" hidden>
+      <input class="asearch tsearch" id="feeSearch" type="search" placeholder="Search training center" autocomplete="off" hidden>
       <div class="tright" id="aTools" hidden>
         <button class="btn gold" id="admAdd">Add student</button>
+        <button class="btn ghost" id="admRemove" hidden>Remove</button>
+        <button class="btn ghost" id="admRemoveCancel" hidden>Cancel</button>
         <button class="btn ghost" id="admRefresh">Refresh</button>
         <button class="btn ghost" id="admExport">Export (CSV)</button>
       </div>
@@ -655,26 +707,31 @@
 
     <div class="apane" id="ap-hub">
       <div class="hub">
-      <button class="cat" data-go="admin/members"><span class="bdg" id="catBdgM" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.6a3.3 3.3 0 0 1 0 5.8M18 14.3a6.2 6.2 0 0 1 3.2 5.7"/></svg></span><b>Members</b><span>Students by school, approvals and student details.</span></button>
-      <button class="cat" data-go="admin/announcements"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></span><b>Announcements</b><span>Send news to everyone or to selected schools.</span></button>
+      <button class="cat" data-go="admin/members"><span class="bdg" id="catBdgM" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.6a3.3 3.3 0 0 1 0 5.8M18 14.3a6.2 6.2 0 0 1 3.2 5.7"/></svg></span><b>Members</b><span>Students by school / training center, approvals and details.</span></button>
+      <button class="cat" data-go="admin/requests"><span class="bdg" id="catBdgR" hidden>0</span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><b>Requests</b><span>Profile changes students asked for.</span></button>
+      <button class="cat" data-go="admin/announcements"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></span><b>Announcements</b><span>Send news to everyone, to training centers or to class types.</span></button>
       <button class="cat" data-go="admin/website"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M13.5 17.5l.4-2.2 4.6-4.6 1.8 1.8-4.6 4.6z"/></svg></span><b>Website</b><span>Edit the home page exactly as visitors see it.</span></button>
       <button class="cat" data-go="admin/security"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M12 8.5v4M12 15.5v.1"/></svg></span><b>Security</b><span>Locked password resets and alerts.</span><span class="bdg" id="catBdg" hidden>0</span></button>
       <button class="cat" data-go="admin/fees"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Fees</b><span>Registration and monthly fees.</span></button>
+      <button class="cat" data-go="admin/classes"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11.5v4.5c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg></span><b>Class types</b><span>Basic class, Development class, BAKAT and more. You can rename them.</span></button>
       <button class="cat" data-go="admin/shop"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><b>MT Shop</b><span>Products, prices and orders.</span><em>Coming soon</em></button>
       <button class="cat" data-go="admin/attendance"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><b>Attendance</b><span>Take attendance and view records.</span><em>Coming soon</em></button>
-      <button class="cat" data-go="admin/games"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg></span><b>Games</b><span>Scores of members and visitors.</span><em>Coming soon</em></button>
+      <button class="cat" data-go="admin/games"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg></span><b>Games</b><span>Top 50 scores of members and visitors.</span></button>
       </div>
     </div>
 
     <div class="apane" id="ap-members" hidden>
       <span class="amsg" id="admMsg"></span>
-      <h3 class="ah">Requests <span class="cnt" id="cntReq">0</span></h3>
-      <div class="list" id="admReq"></div>
-      <h3 class="ah">Members by school <span class="cnt" id="cntMem">0</span></h3>
-      <input class="asearch" id="admSearch" type="search" placeholder="Search school" autocomplete="off">
+      <div id="memTop">
+        <h3 class="ah">Requests <span class="cnt" id="cntReq">0</span></h3>
+        <div class="list" id="admReq"></div>
+      </div>
+      <h3 class="ah" id="memHead">Members by school / training center <span class="cnt" id="cntMem">0</span></h3>
       <div id="admMem"></div>
-      <h3 class="ah">Declined or blocked <span class="cnt" id="cntRej">0</span></h3>
-      <div class="list" id="admRej"></div>
+      <div id="memBot">
+        <h3 class="ah">Declined or blocked <span class="cnt" id="cntRej">0</span></h3>
+        <div class="list" id="admRej"></div>
+      </div>
     </div>
 
     <div class="apane" id="ap-announcements" hidden>
@@ -683,8 +740,9 @@
         <label for="anText">Message</label><textarea id="anText" placeholder="For example: Grading is on Saturday 9am at the main hall."></textarea>
         <label>Send to</label>
         <label class="tog"><input type="radio" name="anTo" value="all" checked> Everyone</label>
-        <label class="tog"><input type="radio" name="anTo" value="sel"> Selected schools</label>
-        <div id="anSchools" style="padding-left:30px"></div>
+        <label class="tog"><input type="radio" name="anTo" value="sel"> Selected training centers or class types</label>
+        <div class="hint" style="padding-left:30px;margin:2px 0">Training centers</div><div id="anSchools" style="padding-left:30px"></div>
+        <div class="hint" style="padding-left:30px;margin:8px 0 2px">Class types</div><div id="anClasses" style="padding-left:30px"></div>
         <label for="anUntil">Show until</label>
         <select id="anUntil"><option value="none">No end date</option><option value="1">1 day</option><option value="7">1 week</option><option value="30">1 month</option><option value="custom">Custom date</option></select>
         <input type="date" id="anDate" class="datein" hidden style="margin-top:8px">
@@ -697,35 +755,55 @@
 
     <div class="apane" id="ap-fees" hidden>
       <div id="feeHub"><div class="hub">
-        <button class="cat" data-fee="reg"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Registration fee</b><span>Paid and active, or not.</span></button>
-        <button class="cat" data-fee="month"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h2M13.5 14.5h2"/></svg></span><b>Monthly fee</b><span>Active or inactive, and the due date.</span></button>
-        <button class="cat" data-fee="bank"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><b>Bank details</b><span>Account and QR code students pay to.</span></button>
+        <button class="cat" data-fee="reg"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Registration fee</b><span>Paid for one year, then inactive by itself.</span></button>
+        <button class="cat" data-fee="month"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h2M13.5 14.5h2"/></svg></span><b>Monthly fee</b><span>Paid for a calendar month, then inactive by itself.</span></button>
+        <button class="cat" data-fee="bank"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><b>Bank details</b><span>Account and QR code for each training center.</span></button>
       </div></div>
+      <div id="feeSchools" hidden>
+        <div class="shead"><button class="link" id="feeBack0">&larr; Fees</button><h3 id="feeTitle0"></h3></div>
+        <div class="hint" id="feeSum0"></div>
+        <div id="feeGrid"></div>
+      </div>
       <div id="feeView" hidden>
-        <div class="shead"><button class="link" id="feeBack">&larr; Fees</button><h3 id="feeTitle"></h3></div>
-        <input class="asearch" id="feeSearch" type="search" placeholder="Search student or school" autocomplete="off">
+        <div class="shead"><button class="link" id="feeBack">&larr; Training centers</button><h3 id="feeTitle"></h3></div>
         <div class="hint" id="feeSum"></div>
         <div class="list" id="feeList"></div>
       </div>
       <div id="feeBankBox" hidden>
         <div class="shead"><button class="link" id="bankBack">&larr; Fees</button><h3>Bank details</h3></div>
-        <p class="hint">Students see this when they tap Pay now in My profile.</p>
-        <div class="ed">
-          <label for="bkBank">Bank name</label><input type="text" id="bkBank">
-          <label for="bkNo">Account number</label><input type="text" id="bkNo" inputmode="numeric">
-          <label for="bkName">Account holder name</label><input type="text" id="bkName">
-          <label for="bkNote">Note for students <em>(optional)</em></label><textarea id="bkNote" placeholder="For example: Please send the receipt to the coach on WhatsApp."></textarea>
-          <label>QR code photo <em>(optional)</em></label>
-          <div class="upl"><button class="btn ghost" id="bkUp" type="button">Upload QR photo</button><input type="file" id="bkFile" accept="image/*" hidden><small id="bkSt"></small></div>
-          <img class="thumb" id="bkThumb" alt="" hidden>
-          <div class="edbar"><button class="btn gold" id="bkSave">Save bank details</button><span class="amsg" id="bkMsg"></span></div>
-        </div>
+        <p class="hint">Each training center uses one bank detail. One bank detail can be shared by several training centers. Students see only the one for their own training center when they tap Pay now.</p>
+        <div id="bankList"></div>
+        <div class="edbar"><button class="btn ghost" id="bkAdd" type="button">Add bank details</button><button class="btn gold" id="bkSave" type="button">Save all bank details</button><span class="amsg" id="bkMsg"></span></div>
       </div>
     </div>
 
     <div class="apane" id="ap-security" hidden>
       <p class="hint">When someone types the wrong number three times in Forgot password, their reset is locked and it shows here. Ask the parent or student if it was really them, then tap Unlock.</p>
       <div id="secList"></div>
+    </div>
+
+    <div class="apane" id="ap-requests" hidden>
+      <p class="hint">Students ask to change their name, username, training center or parent details. The old details stay until you decide. The student gets a message in the bell either way.</p>
+      <div id="rqList"></div>
+    </div>
+
+    <div class="apane" id="ap-classes" hidden>
+      <p class="hint">Each student belongs to ONE class type: the highest one they are in. Rename a class here and every student, card, filter and announcement follows by itself. The order is lowest to highest.</p>
+      <div id="clsList"></div>
+      <div class="edbar"><button class="btn ghost" id="clsAdd" type="button">Add class type</button><button class="btn gold" id="clsSave" type="button">Save class types</button><span class="amsg" id="clsMsg"></span></div>
+    </div>
+
+    <div class="apane" id="ap-games" hidden>
+      <div id="gmHub"><div class="hub">
+        <button class="cat" data-game="sk"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg></span><b>Virtual Speed Kicks</b><span>Individual and Team series. Top 50.</span></button>
+        <div class="cat" style="opacity:.6;cursor:default"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M12 10l-5 3M12 10l5-2M12 14l-4 6M12 14l5 5"/></svg></span><b>Patterns</b><em>Coming soon</em></div>
+      </div></div>
+      <div id="gmView" hidden>
+        <div class="shead"><button class="link" id="gmBack">&larr; Games</button><h3 id="gmTitle">Virtual Speed Kicks</h3></div>
+        <div class="tabs"><button class="fc on" data-gs="ind" type="button">Individual series</button><button class="fc" data-gs="team" type="button">Team series</button><button class="btn ghost" id="gmRefresh" type="button" style="padding:5px 14px;font-size:14px">Refresh</button><button class="btn ghost" id="gmClear" type="button" style="padding:5px 14px;font-size:14px">Clear guests</button></div>
+        <div class="hint" id="gmSum"></div>
+        <div class="list" id="gmList"></div>
+      </div>
     </div>
 
     <div class="apane" id="ap-soon" hidden>
@@ -749,7 +827,7 @@
         <div class="f"><label for="suPass">Password</label><div class="pw"><input type="password" id="suPass" autocomplete="new-password"><button type="button" data-show="suPass">Show</button></div><div class="err"></div></div>
         <div class="f"><label for="suIC">Student's IC number <em>(12 digits, no dash)</em></label><input type="text" id="suIC" inputmode="numeric" autocomplete="off" maxlength="14"><div class="err"></div></div>
         <div class="f"><label for="suParent">Parent's name <em>(optional)</em></label><input type="text" id="suParent"></div>
-        <div class="f"><label for="suSchool">School name</label><input type="text" id="suSchool"><div class="err"></div></div>
+        <div class="f"><label for="suSchool">School / Training center</label><input type="text" id="suSchool"><div class="err"></div></div>
         <div class="f"><label>Are you a member of Modern Taekwondo?</label>
           <div class="yn" id="suMemberYN" role="radiogroup" aria-label="Are you a member of Modern Taekwondo?"><button type="button" class="yes" data-v="yes" role="radio" aria-checked="false">Yes</button><button type="button" class="no" data-v="no" role="radio" aria-checked="false">No</button></div><div class="err"></div></div>
         <div class="cfbox" id="capSu"></div>
@@ -806,7 +884,7 @@
       <form id="fgForm" novalidate>
         <div class="f"><label for="fgUser">Username</label><input type="text" id="fgUser" autocapitalize="none" spellcheck="false"><div class="err"></div></div>
         <div class="f"><label for="fgNum">TM number or IC number</label><input type="text" id="fgNum" inputmode="numeric" autocomplete="off" maxlength="14"><div class="err"></div></div>
-        <p class="hint">TM number: the 6 digits on your grading certificate. IC number: 12 digits, no dash. New white belt without a TM number? Use your IC number.</p>
+        <p class="hint">TM number: the 8 digits on your grading certificate. IC number: 12 digits, no dash. New white belt without a TM number? Use your IC number.</p>
         <div class="cfbox" id="capFg"></div>
         <button class="btn gold lg full" type="submit">Continue</button>
         <div class="err" id="fgMsg" style="margin-top:8px;text-align:center"></div>
@@ -847,18 +925,19 @@
     <div class="note" id="stLink" hidden style="margin-bottom:14px"><span id="stLinkTx" style="flex:1"></span><button class="link" type="button" id="stUnlink">Unlink</button></div>
     <form id="stForm" novalidate>
       <div class="f"><label for="stName">Full name</label><input type="text" id="stName"></div>
-      <div class="f"><label for="stSchool">School</label><input type="text" id="stSchool"></div>
+      <div class="f"><label for="stSchool">School / Training center</label><input type="text" id="stSchool"></div>
       <div class="two">
-        <div class="f"><label for="stBelt">Belt</label><select id="stBelt"><option value="">Not set</option></select></div>
+        <div class="f"><label>Belt</label><input type="hidden" id="stBelt"><div class="bsel" id="stBeltPick"></div></div>
         <div class="f"><label for="stAge">Age <em>(auto from IC)</em></label><input type="number" id="stAge" min="0" max="99" inputmode="numeric"></div>
       </div>
+      <div class="f"><label for="stClass">Class type <em>(only you can change this)</em></label><select id="stClass"></select></div>
       <div class="two">
         <div class="f"><label for="stDia">Diamonds</label><input type="number" id="stDia" min="0" inputmode="numeric"></div>
         <div class="f"><label for="stCoins">Coins</label><input type="number" id="stCoins" min="0" inputmode="numeric"></div>
       </div>
       <div class="two">
         <div class="f"><label for="stIC">IC number (12 digits)</label><input type="text" id="stIC" inputmode="numeric" autocomplete="off" maxlength="14"></div>
-        <div class="f"><label for="stTM">TM number (6 digits)</label><input type="text" id="stTM" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+        <div class="f"><label for="stTM">TM number (8 digits)</label><input type="text" id="stTM" inputmode="numeric" autocomplete="off" maxlength="8"></div>
       </div>
       <p class="hint" style="margin-top:-4px" id="stNumHint">Only you and the other coach can see these. They are also used to check a student who forgot the password.</p>
       <div class="f"><label for="stParent">Parent's name</label><input type="text" id="stParent"></div>
@@ -911,6 +990,67 @@
     <h2 id="tIn">Install the app</h2>
     <div id="inBody"></div>
     <button class="btn gold full" data-close style="margin-top:16px">Got it</button>
+  </div>
+</div>
+
+<!-- ================= ARE YOU SURE ================= -->
+<div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="box" style="width:min(400px,100%)">
+    <h2 id="cfTitle">Are you sure?</h2>
+    <p class="lead" id="cfText"></p>
+    <div class="acts" style="gap:10px"><button class="btn ghost full" id="cfNo" type="button">Cancel</button><button class="btn gold full" id="cfOk" type="button">Yes</button></div>
+  </div>
+</div>
+
+<!-- ================= TYPE A REASON ================= -->
+<div class="modal" id="mReason" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+  <div class="box" style="width:min(440px,100%)">
+    <h2 id="rsTitle">Decline this request</h2>
+    <p class="lead" id="rsText">Type a short reason. The student will see it in the bell.</p>
+    <div class="f"><textarea id="rsInput" rows="3" style="width:100%;font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:9px 12px"></textarea></div>
+    <div class="acts" style="gap:10px"><button class="btn ghost full" id="rsNo" type="button">Cancel</button><button class="btn gold full" id="rsOk" type="button">Decline</button></div>
+  </div>
+</div>
+
+<!-- ================= FEE PERIOD ================= -->
+<div class="modal" id="mFee" role="dialog" aria-modal="true" aria-labelledby="feTitle">
+  <div class="box" style="width:min(400px,100%)">
+    <h2 id="feTitle">Fee paid</h2>
+    <p class="lead" id="feText"></p>
+    <div class="f"><input type="month" id="feMonth" class="datein" style="width:100%"><input type="date" id="feDate" class="datein" style="width:100%"></div>
+    <div class="hint" id="feHint"></div>
+    <div class="acts" style="gap:10px"><button class="btn ghost full" id="feNo" type="button">Cancel</button><button class="btn gold full" id="feOk" type="button">Mark as active</button></div>
+  </div>
+</div>
+
+<!-- ================= EDIT MY PROFILE ================= -->
+<div class="modal" id="mProf" role="dialog" aria-modal="true" aria-labelledby="pfeTitle">
+  <div class="box">
+    <button class="x" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="pfeTitle">Edit profile</h2>
+    <p class="lead">Changes may take up to 7 days to be approved. Your old details stay until your coach approves.</p>
+    <div id="pfPend" hidden>
+      <div class="note"><span id="pfPendTx" style="flex:1"></span></div>
+      <button class="btn ghost full" id="pfCancelReq" type="button">Cancel my request</button>
+    </div>
+    <form id="pfForm" novalidate>
+      <div class="f"><label for="pfeName">Student name</label><input type="text" id="pfeName"><div class="err"></div></div>
+      <div class="f"><label for="pfeUser">Username</label><input type="text" id="pfeUser" autocapitalize="none" spellcheck="false"><div class="err"></div></div>
+      <div class="f"><label for="pfeSchool">School / Training center</label><input type="text" id="pfeSchool"><div class="err"></div></div>
+      <div class="f"><label for="pfeParent">Parent's name</label><input type="text" id="pfeParent"></div>
+      <div class="f"><label for="pfePhone">Parent's phone</label><input type="text" id="pfePhone" inputmode="tel"><div class="err"></div></div>
+      <p class="hint">Belt, age, club member, TM number, IC number and class type can only be changed by your coach.</p>
+      <button class="btn gold lg full" type="submit">Send request</button>
+      <div class="err" id="pfeMsg" style="margin-top:8px;text-align:center"></div>
+    </form>
+  </div>
+</div>
+
+<div class="busy" id="busy" hidden>
+  <div class="box">
+    <h2>The server is busy today</h2>
+    <p class="lead">Too many people used the club server today. Please try again tomorrow, or contact the coach on WhatsApp.</p>
+    <div class="acts"><a class="btn gold" id="busyWa" target="_blank" rel="noopener" hidden>Contact the coach</a><button class="btn ghost" id="busyX" type="button">Close</button></div>
   </div>
 </div>
 
@@ -993,27 +1133,28 @@
   /* ---------- navigation (each page has its own address, so the Back button works) ---------- */
   var VIEWS = ['home', 'games', 'shop', 'announcements', 'profile', 'admin'];
   var ADMIN_PAGES = {
-    members: ['Members', 'Students by school, approvals and student details.'],
-    announcements: ['Announcements', 'Send news to everyone or to selected schools.'],
+    members: ['Members', 'Students by school / training center, approvals and details.'],
+    requests: ['Requests', 'Profile changes waiting for your approval.'],
+    classes: ['Class types', 'The class types a student can belong to.'],
+    announcements: ['Announcements', 'Send news to everyone, to training centers or to class types.'],
     security: ['Security', 'Locked password resets and alerts.'],
     fees: ['Fees', 'Registration and monthly fees.'],
     shop: ['MT Shop', 'Products, prices and orders.'],
     attendance: ['Attendance', 'Take attendance and view records.'],
-    games: ['Games', 'Scores of members and visitors.']
+    games: ['Games', 'Top 50 scores of members and visitors.']
   };
   var SOON = {
     shop: ['Manage the MT Shop.', ['Add, edit and delete products', 'Price, photos, description and stock status', 'Orders: waiting, shipping, delivered', 'Pay with coins or bank transfer']],
-    attendance: ['Take attendance inside this web app.', ['Take attendance for each class', 'Students see their own present and absent dates']],
-    games: ['See how the games are played.', ['Scores of members and visitors (Guest 001, 002...)', 'Delete old guest records']]
+    attendance: ['Take attendance inside this web app.', ['Take attendance for each class', 'Students see their own present and absent dates']]
   };
   var curRoute = 'home';
   function go(route){
-    var parts = String(route || 'home').split('/'), name = parts[0], sub = parts[1] || '', B = document.body.classList;
+    var parts = String(route || 'home').split('/'), name = parts[0], sub = parts[1] || '', arg = parts.slice(2).join('/'), B = document.body.classList;
     if (name === 'login' || name === 'signup') { try { history.replaceState(null, '', '#home'); } catch (e) {} setTimeout(function(){ openModal(name === 'login' ? 'mLogin' : 'mSignup'); }, 60); name = 'home'; }
     if (VIEWS.indexOf(name) < 0) name = 'home';
     if ((name === 'announcements' || name === 'profile') && !B.contains('in')) name = 'home';
     if (name === 'admin' && !B.contains('is-admin')) { name = 'home'; }
-    if (name !== 'admin') sub = '';
+    if (name !== 'admin') { sub = ''; arg = ''; }
     if (name === 'admin' && sub && sub !== 'website' && !ADMIN_PAGES[sub]) sub = '';
     var editing = (name === 'admin' && sub === 'website'), view = editing ? 'home' : name;
     var wasEditing = B.contains('editing');
@@ -1039,7 +1180,7 @@
     $('burger').setAttribute('aria-expanded', 'false');
     $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false');
     window.scrollTo(0, 0);
-    document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: name, sub: sub, route: full } }));
+    document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: name, sub: sub, arg: arg, route: full } }));
   }
   function navigate(route){ if (('#' + route) === location.hash) go(route); else location.hash = '#' + route; }
   window.MTUI = { toast: toast, applyContent: function(c){ applyContent(c); }, setContentSource: function(f){ window.__content = f; }, defaults: { slides: DEFAULT_SLIDES, achievements: ACHIEVEMENTS, about: ABOUT }, slideEl: function(s, i){ return slideEl(s, i); }, go: navigate, refresh: function(){ go(location.hash.replace('#', '') || 'home'); }, closeModals: function(){ closeModals(); }, openModal: function(id){ openModal(id); } };
@@ -1109,7 +1250,7 @@
   applyContent({}); restart();
 
   /* ---------- dialogs ---------- */
-  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mExchange', 'mPay', 'mInstall'];
+  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mExchange', 'mPay', 'mInstall', 'mConfirm', 'mReason', 'mFee', 'mProf'];
   var lastFocus = null;
 
   /* ---------- Cloudflare Turnstile check box (shown in the sign up, sign in and forgot password boxes) ---------- */
@@ -1142,6 +1283,7 @@
   }
   function closeModals(){
     MODALS.forEach(function(m){ $(m).classList.remove('on'); });
+    document.dispatchEvent(new CustomEvent('mt:closed'));
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ openModal(b.getAttribute('data-open')); }); });
@@ -1175,7 +1317,7 @@
     ok = setErr($('suUser'), !/^[a-z0-9_]{3,20}$/i.test($('suUser').value.trim()) ? 'Use 3 to 20 letters, numbers or _ (no spaces).' : '') && ok;
     var icv = $('suIC').value.replace(/\D/g, '');
     ok = setErr($('suIC'), ($('suIC').value.trim() && icv.length !== 12) ? 'The IC number has 12 digits.' : '') && ok;
-    ok = setErr($('suSchool'), $('suSchool').value.trim().length < 2 ? 'Please type the school name.' : '') && ok;
+    ok = setErr($('suSchool'), $('suSchool').value.trim().length < 2 ? 'Please type the school or training center name.' : '') && ok;
     ok = setErr($('suPass'), $('suPass').value.length < 6 ? 'Use at least 6 characters.' : '') && ok;
     ok = setErr($('suMemberYN'), suMember === null ? 'Please choose Yes or No.' : '') && ok;
     if (!ok) return;
@@ -1234,7 +1376,7 @@
     ev.preventDefault();
     var user = $('fgUser').value.trim(), num = $('fgNum').value.replace(/\D/g, ''), ok = true;
     ok = setErr($('fgUser'), user.length < 3 ? 'Please type your username.' : '') && ok;
-    ok = setErr($('fgNum'), (num.length !== 6 && num.length !== 12) ? 'Type the 6-digit TM number or the 12-digit IC number.' : '') && ok;
+    ok = setErr($('fgNum'), (num.length !== 8 && num.length !== 12) ? 'Type the 8-digit TM number or the 12-digit IC number.' : '') && ok;
     if (!ok) return;
     if (!tsOk('capFg')) { $('fgMsg').textContent = 'Please tick the check box above.'; return; }
     if (!window.MT) { $('fgMsg').textContent = 'Cannot reach the club server. Check your internet and try again.'; return; }
@@ -1350,9 +1492,48 @@ let busy = false;       // true while sign up / sign in is running, so the liste
 let current = null;     // { uid, profile } of the signed-in approved member
 let contact = { number: '', message: '' };   // coach WhatsApp (members only)
 let siteContent = null;                      // website text and photos edited by the admin
+let classes = [], classesAt = 0, reqs = [], memAt = 0, profAt = 0;
+let RT = { name: '', sub: '', arg: '' };       // the page the admin is on
+const CLS_DEFAULT = [{ id: 'c1', name: 'Basic class' }, { id: 'c2', name: 'Development class' }, { id: 'c3', name: 'BAKAT' }];
+const MEM_KEY = 'mt_mem_cache', MEM_TTL = 5 * 60 * 1000;
+
+/* ---------------- busy notice (Firebase free daily limit reached) ---------------- */
+function showBusy(){
+  const b = $('busy'); if (!b || !b.hidden) return;
+  let n = (siteContent && siteContent.helpNumber) || '';
+  if (!n) { try { n = (JSON.parse(localStorage.getItem('mt_content_v1') || '{}') || {}).helpNumber || ''; } catch (_) {} }
+  let d = String(n).replace(/\D/g, ''); if (d && d[0] === '0') d = '60' + d.slice(1);
+  const a = $('busyWa'); if (d) { a.href = 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hi coach, the Modern Taekwondo website says the server is busy.'); a.hidden = false; } else a.hidden = true;
+  b.hidden = false;
+}
+function qchk(e){ if (e && (e.code === 'resource-exhausted' || /quota/i.test(String(e.message || '')))) showBusy(); }
+$('busyX').addEventListener('click', function(){ $('busy').hidden = true; });
+
+/* ---------------- one modal question at a time (are you sure, reason, fee month) ---------------- */
+let pend = null;
+function ask(id, setup){ return new Promise(function(res){ if (pend) { const r = pend.res; pend = null; r(null); } pend = { id: id, res: res }; setup(); window.MTUI.openModal(id); }); }
+function answer(v){ if (!pend) return; const r = pend.res; pend = null; window.MTUI.closeModals(); r(v); }
+document.addEventListener('mt:closed', function(){ if (pend) { const r = pend.res; pend = null; r(null); } });
+$('cfOk').addEventListener('click', function(){ answer(true); });
+$('cfNo').addEventListener('click', function(){ answer(false); });
+
+/* ---------------- class types (names are kept in ONE list; students store a hidden id) ---------------- */
+function className(id){ const c = classes.filter(function(x){ return x.id === id; })[0]; return c ? c.name : ''; }
+async function loadClasses(force){
+  if (!force && classes.length && Date.now() - classesAt < 10 * 60 * 1000) return;
+  if (!force && !classes.length) { try { const v = JSON.parse(localStorage.getItem('mt_classes') || 'null'); if (v && Date.now() - v.t < 10 * 60 * 1000 && Array.isArray(v.list) && v.list.length) { classes = v.list; classesAt = v.t; return; } } catch (_) {} }
+  try {
+    const s = await getDoc(doc(db, 'site', 'classes'));
+    classes = (s.exists() && Array.isArray(s.data().list) && s.data().list.length) ? s.data().list : CLS_DEFAULT.map(function(c){ return Object.assign({}, c); });
+    classesAt = Date.now(); try { localStorage.setItem('mt_classes', JSON.stringify({ t: classesAt, list: classes })); } catch (_) {}
+  } catch (e) { qchk(e); if (!classes.length) classes = CLS_DEFAULT.map(function(c){ return Object.assign({}, c); }); }
+}
+function memSave(){ try { sessionStorage.setItem(MEM_KEY, JSON.stringify({ t: memAt, m: members, r: reqs })); } catch (_) {} }
+function memLoad(){ try { const v = JSON.parse(sessionStorage.getItem(MEM_KEY) || 'null'); if (v && Date.now() - v.t < MEM_TTL && Array.isArray(v.m)) { members = v.m; reqs = v.r || []; memAt = v.t; return true; } } catch (_) {} return false; }
 
 function explain(e){
   const c = (e && e.code) || '';
+  if (c === 'resource-exhausted') { showBusy(); return { text: 'The server is busy today. Please try again tomorrow.' }; }
   if (c === 'auth/email-already-in-use') return { field: 'user', text: 'That username is already taken. Please choose another one.' };
   if (c === 'auth/invalid-credential' || c === 'auth/user-not-found' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') return { text: 'Wrong username or password.' };
   if (c === 'auth/too-many-requests') return { text: 'Too many tries. Please wait a few minutes and try again.' };
@@ -1405,7 +1586,9 @@ function applyUser(user, p){
   document.body.classList.toggle('is-admin', admin);
   document.body.classList.toggle('in', !!user);
   if (user) { $('meName').textContent = (p.fullName || p.username || '').split(' ')[0]; paintBalance(p); }
-  if (admin) { loadAlerts(); loadAdmin(); } else { alerts = []; members = []; paintAlertBadge(); }
+  profAt = 0; srvAt = 0; annCache.t = 0;
+  if (admin) { loadAlerts(); loadAdmin(); } else { alerts = []; members = []; reqs = []; memAt = 0; try { sessionStorage.removeItem(MEM_KEY); } catch (_) {} paintAlertBadge(); }
+  if (!user) { members = []; reqs = []; memAt = 0; try { sessionStorage.removeItem(MEM_KEY); } catch (_) {} }
   $('np').hidden = true;
   refreshNotifs(true);
   if (window.MTUI) window.MTUI.refresh();
@@ -1418,7 +1601,7 @@ onAuthStateChanged(auth, async (user) => {         // keeps members signed in af
     const s = await getDoc(doc(db, 'users', user.uid));
     const p = s.exists() ? s.data() : null;
     if (p && p.status === 'approved') applyUser(user, p); else { applyUser(null); await signOut(auth); }
-  } catch (e) { applyUser(null); }
+  } catch (e) { qchk(e); applyUser(null); }
 });
 
 
@@ -1497,6 +1680,7 @@ function tsMs(t){
   if (typeof t.toMillis === 'function') return t.toMillis();
   if (typeof t.seconds === 'number') return t.seconds * 1000;
   if (t instanceof Date) return t.getTime();
+  if (typeof t === 'number') return t;
   if (typeof t === 'string') { const v = Date.parse(t); return isFinite(v) ? v : 0; }
   return 0;
 }
@@ -1512,8 +1696,9 @@ async function hashNum(uid, digits){        // one-way scramble (PBKDF2). The Cl
 
 /* ---------------- admin: members ---------------- */
 let members = [];
-let openSch = null, belFilter = 'all';
-let showF = { tm: true, ic: true, parent: true, phone: true, notes: true };
+let openSch = null, belFilter = 'all', clsFilter = 'all', selMode = false;
+const selSet = new Set();
+let showF = { cls: true, tm: true, ic: true, parent: true, phone: true, notes: true };
 try { Object.assign(showF, JSON.parse(localStorage.getItem('mt_fields') || '{}')); } catch (_) {}
 const schoolKey = (s) => String(s || '').trim().toLowerCase() || '(no school)';
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1557,9 +1742,9 @@ async function linkRecord(req, rec){          // join a sign-up request to a pap
     fullName: pick(rec.fullName, req.fullName), school: pick(rec.school, req.school), age: pick(rec.age, ''), belt: pick(rec.belt, ''),
     diamonds: rec.diamonds || 0, coins: rec.coins || 0, parentName: pick(rec.parentName, req.parentName || ''), parentPhone: rec.parentPhone || '',
     isMember: rec.isMember !== undefined ? !!rec.isMember : !!req.isMember, notes: rec.notes || '', ic: pick(rec.ic, req.ic || ''), tm: rec.tm || '' };
-  ['regActive', 'monthActive', 'monthDue'].forEach(function(k){ if (rec[k] !== undefined) data[k] = rec[k]; });
+  ['regActive', 'monthActive', 'monthDue', 'regUntil', 'monthUntil', 'classId', 'games'].forEach(function(k){ if (rec[k] !== undefined) data[k] = rec[k]; });
   if (/^\d{12}$/.test(data.ic)) data.icHash = await hashNum(req.uid, data.ic);
-  if (/^\d{6}$/.test(data.tm)) data.tmHash = await hashNum(req.uid, data.tm);
+  if (/^\d{8}$/.test(data.tm)) data.tmHash = await hashNum(req.uid, data.tm);
   await updateDoc(doc(db, 'users', req.uid), data);
   await updateDoc(doc(db, 'users', rec.uid), { status: 'linked', linkedUid: req.uid });
   Object.assign(req, data); rec.status = 'linked'; rec.linkedUid = req.uid; $('admMsg').textContent = ''; renderAdmin();
@@ -1587,9 +1772,36 @@ function reqRow(m){
 function rejRow(m){
   const r = el('div', 'arow'), w = el('div', 'who');
   w.appendChild(el('b', '', m.fullName || m.username));
-  w.appendChild(el('span', '', ['@' + m.username, m.school].filter(Boolean).join('  ·  ')));
+  const sub = [m.status === 'record' || m.prevStatus === 'record' ? '' : '@' + m.username, m.school].filter(Boolean);
+  if (m.removedAt) { const left = Math.max(0, Math.ceil((m.removedAt + 7 * DAY - Date.now()) / DAY)); sub.push('Removed ' + fmtDate(m.removedAt) + '  ·  deleted for good in ' + left + (left === 1 ? ' day' : ' days')); }
+  w.appendChild(el('span', '', sub.join('  ·  ')));
   r.appendChild(w);
-  const a = el('div', 'acts'); a.appendChild(mkBtn('Approve', 'gold', function(){ return approveNew(m); })); r.appendChild(a); return r;
+  const a = el('div', 'acts');
+  a.appendChild(mkBtn(m.removedAt ? 'Restore' : 'Approve', 'gold', function(){ return m.removedAt ? restoreStudent(m) : approveNew(m); }));
+  r.appendChild(a); return r;
+}
+async function restoreStudent(m){
+  const st = m.prevStatus || 'approved';
+  await updateDoc(doc(db, 'users', m.uid), { status: st, removedAt: DEL, prevStatus: DEL });
+  m.status = st; delete m.removedAt; delete m.prevStatus; $('admMsg').textContent = ''; renderAdmin();
+}
+async function removeStudents(list){
+  const at = Date.now();
+  for (const m of list) {
+    await updateDoc(doc(db, 'users', m.uid), { prevStatus: m.status, status: 'rejected', removedAt: at });
+    m.prevStatus = m.status; m.status = 'rejected'; m.removedAt = at;
+  }
+  selMode = false; selSet.clear(); renderAdmin();
+}
+async function purgeOld(){            // students removed more than 7 days ago are deleted for good (runs when the Members page opens)
+  const old = members.filter(function(m){ return m.status === 'rejected' && m.removedAt && Date.now() - m.removedAt > 7 * DAY && m.role !== 'admin'; });
+  if (!old.length) return;
+  const done = [];
+  for (const m of old) { try { await deleteDoc(doc(db, 'users', m.uid)); done.push(m.uid); } catch (_) {} }
+  if (done.length) {
+    members = members.filter(function(m){ return done.indexOf(m.uid) < 0; });
+    try { const t = await auth.currentUser.getIdToken(); callReset('/purge', { idToken: t, uids: done }); } catch (_) {}
+  }
 }
 function fill(id, cntId, list, make, emptyText){
   const box = $(id); box.textContent = '';
@@ -1602,42 +1814,67 @@ function renderAdmin(){
   fill('admReq', 'cntReq', by('pending'), reqRow, 'No new requests.');
   fill('admRej', 'cntRej', by('rejected'), rejRow, 'Nobody here.');
   renderSchools();
-  paintAlertBadge();
+  if (typeof renderRequests === 'function') renderRequests();
+  paintAlertBadge(); memSave();
 }
+function setHead(text, n){ $('memHead').childNodes[0].nodeValue = text + ' '; $('cntMem').textContent = String(n); }
+const poolList = () => members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; });
 function renderSchools(){
   const box = $('admMem'); box.textContent = '';
-  const pool = members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; });
-  $('cntMem').textContent = String(pool.length);
+  const pool = poolList();
   const groups = {};
   pool.forEach(function(m){ const k = schoolKey(m.school); (groups[k] = groups[k] || { name: (m.school || '').trim() || 'No school', list: [] }).list.push(m); });
-  if (openSch && groups[openSch]) { schoolDetail(box, groups[openSch]); return; }
-  openSch = null; $('admSearch').placeholder = 'Search school';
   const q = $('admSearch').value.trim().toLowerCase();
-  const keys = Object.keys(groups).filter(function(k){ return !q || groups[k].name.toLowerCase().indexOf(q) >= 0; }).sort();
-  if (!keys.length) { box.appendChild(el('div', 'empty', pool.length ? 'No school found.' : 'No students yet. Use Add student, or approve a request.')); return; }
+  if (openSch) {                                        // a clean page for ONE school / training center
+    $('memTop').hidden = $('memBot').hidden = $('memHead').hidden = true;
+    schoolDetail(box, groups[openSch] || { name: openSch, list: [] }); paintTools(); return;
+  }
+  selMode = false; selSet.clear();
+  $('memHead').hidden = false;
+  if (q) {                                              // the main page searches ALL students
+    $('memTop').hidden = $('memBot').hidden = true;
+    const list = pool.filter(function(m){ return [m.fullName, m.username, m.school, m.parentName, m.tm, m.ic].join(' ').toLowerCase().indexOf(q) >= 0; })
+      .sort(function(a, b){ return String(a.fullName || '').localeCompare(String(b.fullName || '')); });
+    setHead('Search results', list.length);
+    if (!list.length) { box.appendChild(el('div', 'empty', 'No student found.')); paintTools(); return; }
+    const cards = el('div', 'scards'); list.forEach(function(m){ cards.appendChild(studentCard(m, { school: true })); }); box.appendChild(cards); paintTools(); return;
+  }
+  $('memTop').hidden = $('memBot').hidden = false;
+  setHead('Members by school / training center', pool.length);
+  const keys = Object.keys(groups).sort();
+  if (!keys.length) { box.appendChild(el('div', 'empty', 'No students yet. Use Add student, or approve a request.')); paintTools(); return; }
   const grid = el('div', 'sgrid');
   keys.forEach(function(k){
     const b = el('button', 'sbox'); b.type = 'button';
     b.appendChild(el('span', '', groups[k].name)); b.appendChild(el('em', '', String(groups[k].list.length)));
-    b.addEventListener('click', function(){ openSch = k; belFilter = 'all'; $('admSearch').value = ''; renderSchools(); });
+    b.addEventListener('click', function(){ window.MTUI.go('admin/members/' + encodeURIComponent(k)); });
     grid.appendChild(b);
   });
-  box.appendChild(grid);
+  box.appendChild(grid); paintTools();
 }
-const FIELD_DEFS = [['tm', 'TM number'], ['ic', 'IC number'], ['parent', 'Parent'], ['phone', 'Parent phone'], ['notes', 'Notes']];
-function fieldVal(m, k){ return { tm: m.tm, ic: m.ic, parent: m.parentName, phone: m.parentPhone, notes: m.notes }[k]; }
+const FIELD_DEFS = [['cls', 'Class type'], ['tm', 'TM number'], ['ic', 'IC number'], ['parent', 'Parent'], ['phone', 'Parent phone'], ['notes', 'Notes']];
+const tmShow = (v) => v ? 'TM ' + v : '';
+function fieldVal(m, k){ return { cls: className(m.classId), tm: tmShow(m.tm), ic: m.ic, parent: m.parentName, phone: m.parentPhone, notes: m.notes }[k]; }
 function schoolDetail(box, g){
-  $('admSearch').placeholder = 'Search student name';
   const head = el('div', 'shead');
-  const back = el('button', 'link', '← All schools'); back.type = 'button';
-  back.addEventListener('click', function(){ openSch = null; $('admSearch').value = ''; renderSchools(); });
-  head.appendChild(back); head.appendChild(el('h3', '', g.name + '  (' + g.list.length + ')')); box.appendChild(head);
+  const back = el('button', 'link', '← All schools / training centers'); back.type = 'button';
+  back.addEventListener('click', function(){ window.MTUI.go('admin/members'); });
+  head.appendChild(back); box.appendChild(head);
+  box.appendChild(el('h3', 'schline', g.name + '  (' + g.list.length + ')'));
   const bc = el('div', 'fchips'); bc.appendChild(el('b', '', 'Belt'));
   [['all', 'All'], ['white', 'White'], ['yellow', 'Yellow'], ['green', 'Green'], ['blue', 'Blue'], ['red', 'Red'], ['black', 'Black']].forEach(function(x){
     const c = el('button', 'fc' + (belFilter === x[0] ? ' on' : ''), x[1]); c.type = 'button';
     c.addEventListener('click', function(){ belFilter = x[0]; renderSchools(); }); bc.appendChild(c);
   });
   box.appendChild(bc);
+  if (classes.length) {
+    const cc = el('div', 'fchips'); cc.appendChild(el('b', '', 'Class type'));
+    [['all', 'All']].concat(classes.map(function(c){ return [c.id, c.name]; })).concat([['none', 'No class type']]).forEach(function(x){
+      const c = el('button', 'fc' + (clsFilter === x[0] ? ' on' : ''), x[1]); c.type = 'button';
+      c.addEventListener('click', function(){ clsFilter = x[0]; renderSchools(); }); cc.appendChild(c);
+    });
+    box.appendChild(cc);
+  }
   const fc = el('div', 'fchips'); fc.appendChild(el('b', '', 'Show'));
   FIELD_DEFS.forEach(function(f){
     const c = el('button', 'fc' + (showF[f[0]] ? ' on' : ''), f[1]); c.type = 'button';
@@ -1647,15 +1884,27 @@ function schoolDetail(box, g){
   const q = $('admSearch').value.trim().toLowerCase();
   const list = g.list.filter(function(m){
     if (belFilter !== 'all' && parseBelt(m.belt).col !== belFilter) return false;
+    if (clsFilter === 'none' ? !!(m.classId && className(m.classId)) : (clsFilter !== 'all' && m.classId !== clsFilter)) return false;
     return !q || [m.fullName, m.username, m.parentName, m.tm, m.ic].join(' ').toLowerCase().indexOf(q) >= 0;
   }).sort(function(a, b){ return String(a.fullName || '').localeCompare(String(b.fullName || '')); });
+  if (selMode) box.appendChild(el('div', 'hint', 'Tick the students you want to remove, then press "Remove selected" at the top.'));
   if (!list.length) { box.appendChild(el('div', 'empty', 'No student found.')); return; }
-  const cards = el('div', 'scards'); list.forEach(function(m){ cards.appendChild(studentCard(m)); }); box.appendChild(cards);
+  const cards = el('div', 'scards'); list.forEach(function(m){ cards.appendChild(studentCard(m, { pick: selMode })); }); box.appendChild(cards);
 }
-function studentCard(m){
-  const c = el('div', 'scard'), top = el('div', 'stop');
+function studentCard(m, o){
+  o = o || {};
+  const canPick = !!o.pick && m.role !== 'admin';
+  const c = el('div', 'scard' + (canPick ? ' pk' : '') + (canPick && selSet.has(m.uid) ? ' sel' : '')), top = el('div', 'stop');
+  if (canPick) {
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'tpick'; cb.checked = selSet.has(m.uid); cb.setAttribute('aria-label', 'Select ' + (m.fullName || m.username));
+    const tog = function(on){ if (on) selSet.add(m.uid); else selSet.delete(m.uid); cb.checked = on; c.classList.toggle('sel', on); paintTools(); };
+    cb.addEventListener('click', function(e){ e.stopPropagation(); tog(cb.checked); });
+    c.addEventListener('click', function(){ tog(!selSet.has(m.uid)); });
+    c.appendChild(cb);
+  }
   top.appendChild(beltIcon(m));
-  const nm = el('div', 'snm'); nm.appendChild(el('b', '', m.fullName || m.username)); nm.appendChild(el('small', '', m.status === 'record' ? 'No login yet' : '@' + m.username)); top.appendChild(nm);
+  const nm = el('div', 'snm'); nm.appendChild(el('b', '', m.fullName || m.username));
+  nm.appendChild(el('small', '', (m.status === 'record' ? 'No login yet' : '@' + m.username) + (o.school && m.school ? '  ·  ' + m.school : ''))); top.appendChild(nm);
   const age = ageOf(m); if (age !== null) top.appendChild(el('span', 'sage', age + ' yrs'));
   c.appendChild(top);
   const rew = el('div', 'rew'); rew.appendChild(numLine(ICON_DIA(20), m.diamonds || 0)); rew.appendChild(numLine(ICON_COIN(20), m.coins || 0)); c.appendChild(rew);
@@ -1664,41 +1913,88 @@ function studentCard(m){
     const v = fieldVal(m, f[0]), r = el('div', 'dl'); r.appendChild(el('span', '', f[1])); r.appendChild(el('b', '', (v === undefined || v === null || v === '') ? '-' : String(v))); c.appendChild(r);
   });
   if (m.status === 'approved' && !(m.tmHash || m.icHash || m.tm || m.ic)) c.appendChild(el('div', 'tagw', 'No TM or IC saved. Forgot password will not work for this student.'));
-  const a = el('div', 'acts');
-  a.appendChild(mkBtn('Edit', 'gold', function(){ openStudent(m); return Promise.resolve(); }));
-  if (m.status === 'approved' && m.role !== 'admin') a.appendChild(mkBtn('Block', 'ghost', function(){ return setStatus(m, 'rejected'); }));
-  c.appendChild(a); return c;
+  if (!o.pick) {
+    const a = el('div', 'acts');
+    a.appendChild(mkBtn('Edit', 'gold', function(){ openStudent(m); return Promise.resolve(); }));
+    if (m.status === 'approved' && m.role !== 'admin') a.appendChild(mkBtn('Block', 'ghost', function(){ return setStatus(m, 'rejected'); }));
+    c.appendChild(a);
+  }
+  return c;
 }
-async function loadAdmin(){
+async function loadAdmin(force){
   if (!current || current.profile.role !== 'admin') return;
+  const fresh = members.length && Date.now() - memAt < MEM_TTL;          // the list is kept for a few minutes, so moving around costs no reads
+  if (!force && !fresh && !members.length) memLoad();
+  if (!force && members.length && Date.now() - memAt < MEM_TTL) { await loadClasses(); await purgeOld(); renderAdmin(); return; }
   $('admMsg').textContent = 'Loading...';
   try {
-    const snap = await getDocs(collection(db, 'users'));
-    members = snap.docs.map(function(d){ const x = d.data(); x.uid = d.id; return x; });
+    const got = await Promise.all([getDocs(collection(db, 'users')), getDocs(collection(db, 'requests')).catch(function(){ return null; }), loadClasses(true)]);
+    members = got[0].docs.map(function(d){ const x = d.data(); x.uid = d.id; x.createdAt = tsMs(x.createdAt); return x; });
     members.sort(function(a, b){ return String(a.fullName || '').localeCompare(String(b.fullName || '')); });
+    reqs = got[1] ? got[1].docs.map(function(d){ const x = d.data(); x.uid = d.id; x.createdAt = tsMs(x.createdAt); return x; }) : [];
+    memAt = Date.now();
+    await purgeOld();
     $('admMsg').textContent = ''; renderAdmin();
-  } catch (e) { $('admMsg').textContent = explain(e).text; }
+  } catch (e) { qchk(e); $('admMsg').textContent = explain(e).text; }
 }
-$('admRefresh').addEventListener('click', loadAdmin);
+$('admRefresh').addEventListener('click', function(){ loadAdmin(true); });         // Refresh always loads the full, fresh database
 $('admSearch').addEventListener('input', renderSchools);
-$('admAdd').addEventListener('click', function(){ openStudent(null); });
+$('admAdd').addEventListener('click', function(){
+  openStudent(null);
+  if (openSch) { const g = poolList().filter(function(m){ return schoolKey(m.school) === openSch; })[0]; $('stSchool').value = g ? (g.school || '').trim() : ''; }
+});
+$('admRemove').addEventListener('click', async function(){
+  if (!openSch) return;
+  if (!selMode) { selMode = true; selSet.clear(); renderSchools(); return; }
+  if (!selSet.size) { $('admMsg').textContent = 'Tick the students you want to remove first.'; return; }
+  const list = members.filter(function(m){ return selSet.has(m.uid); }), n = list.length;
+  const ok = await ask('mConfirm', function(){ $('cfTitle').textContent = 'Are you sure?'; $('cfText').textContent = 'Remove ' + n + (n === 1 ? ' student' : ' students') + '? They move to "Declined or blocked" for 7 days and cannot sign in. You can restore them there. After 7 days they are deleted for good.'; $('cfOk').textContent = 'Remove ' + n; });
+  if (!ok) return;
+  try { $('admMsg').textContent = 'Removing...'; await removeStudents(list); $('admMsg').textContent = n + (n === 1 ? ' student' : ' students') + ' removed. Find them under Declined or blocked on the main Members page.'; }
+  catch (e) { $('admMsg').textContent = explain(e).text; }
+});
+$('admRemoveCancel').addEventListener('click', function(){ selMode = false; selSet.clear(); renderSchools(); });
+function paintTools(){
+  const onM = RT.name === 'admin' && RT.sub === 'members', onF = RT.name === 'admin' && RT.sub === 'fees';
+  $('admSearch').hidden = !onM;
+  $('feeSearch').hidden = !(onF && (feeMode === 'reg' || feeMode === 'month'));
+  if (onM) {
+    $('admSearch').placeholder = openSch ? 'Search students in this training center' : 'Search all students';
+    $('admRemove').hidden = !openSch; $('admRemoveCancel').hidden = !(openSch && selMode);
+    $('admRemove').textContent = selMode ? (selSet.size ? 'Remove selected (' + selSet.size + ')' : 'Remove selected') : 'Remove';
+    $('admRemove').classList.toggle('gold', selMode && selSet.size > 0); $('admRemove').classList.toggle('ghost', !(selMode && selSet.size > 0));
+    $('admExport').hidden = !!openSch; $('admRefresh').hidden = false;
+  }
+  $('feeSearch').placeholder = feeSch ? 'Search students in this training center' : 'Search training center';
+}
 document.addEventListener('mt:view', function(ev){
   const d = ev.detail;
-  if (d.name === 'admin' && d.sub === 'members') { openSch = null; belFilter = 'all'; $('admSearch').value = ''; loadAdmin(); }
-  if (d.name === 'admin' && d.sub === 'announcements') loadAnAdm();
-  if (d.name === 'admin' && d.sub === 'website') startEditor();
-  if (d.name === 'admin' && d.sub === 'security') openSecurity();
-  if (d.name === 'admin' && d.sub === 'fees') openFees();
+  RT = { name: d.name, sub: d.sub, arg: d.arg || '' };
+  const args = RT.arg ? RT.arg.split('/').map(function(x){ try { return decodeURIComponent(x); } catch (_) { return x; } }) : [];
+  const adm = d.name === 'admin';
+  if (adm && d.sub === 'members') {
+    const k = args[0] || null;
+    if (k !== openSch) { $('admSearch').value = ''; belFilter = 'all'; clsFilter = 'all'; }
+    openSch = k; selMode = false; selSet.clear(); loadAdmin(false);
+  }
+  if (adm && d.sub === 'requests') loadAdmin(false);
+  if (adm && d.sub === 'classes') loadAdmin(false).then(drawClassEditor);
+  if (adm && d.sub === 'announcements') loadAnAdm();
+  if (adm && d.sub === 'website') startEditor();
+  if (adm && d.sub === 'security') openSecurity();
+  if (adm && d.sub === 'fees') { feeMode = args[0] || null; feeSch = args[1] || null; $('feeSearch').value = ''; showFees(); if (!members.length) loadAdmin(false).then(showFees); }
+  if (adm && d.sub === 'games') { gmGame = args[0] || null; gmShow(); }
   if (d.name === 'announcements') loadAnnouncements();
   if (d.name === 'profile') loadProfile();
+  paintTools();
   if (current) refreshNotifs(false);
 });
 $('admExport').addEventListener('click', function(){
   const safe = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const head = ['Full name', 'Username', 'Parent', 'Parent phone', 'School', 'Age', 'Belt', 'TM number', 'IC number', 'Club member', 'Status', 'Diamonds', 'Coins', 'Notes'];
+  const head = ['Full name', 'Username', 'Parent', 'Parent phone', 'School / Training center', 'Age', 'Belt', 'Class type', 'TM number', 'IC number', 'Club member', 'Status', 'Diamonds', 'Coins', 'Notes'];
   const lines = [head.map(safe).join(',')].concat(members.filter(function(m){ return m.status !== 'linked'; }).map(function(m){
     const a = ageOf(m);
-    return [m.fullName, m.username, m.parentName, m.parentPhone, m.school, a === null ? '' : a, m.belt, m.tm, m.ic, m.isMember ? 'Yes' : 'No', m.status === 'record' ? 'no login yet' : m.status, m.diamonds || 0, m.coins || 0, m.notes].map(safe).join(',');
+    return [m.fullName, m.username, m.parentName, m.parentPhone, m.school, a === null ? '' : a, m.belt, className(m.classId), m.tm, m.ic, m.isMember ? 'Yes' : 'No', m.status === 'record' ? 'no login yet' : m.status, m.diamonds || 0, m.coins || 0, m.notes].map(safe).join(',');
   }));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'modern-taekwondo-members.csv';
@@ -1737,7 +2033,26 @@ $('mmNew').addEventListener('click', async function(){ if (!matchReq) return; tr
 
 /* ---------------- admin: add or edit one student ---------------- */
 let editing = null, adding = false;
-(function(){ const s = $('stBelt'); BELTS.forEach(function(b){ const o = document.createElement('option'); o.value = b; o.textContent = b; s.appendChild(o); }); })();
+const beltPick = (function(){            // belt list with the belt picture on the left and the name on the right
+  const box = $('stBeltPick'), btn = el('button', 'bsb'), list = el('div', 'bsl'); btn.type = 'button'; list.hidden = true;
+  function dash(){ const d = el('span', '', '–'); d.style.cssText = 'display:inline-block;width:46px;text-align:center;color:var(--muted)'; return d; }
+  function paint(){
+    const v = $('stBelt').value; btn.textContent = '';
+    btn.appendChild(v ? beltIcon({ belt: v, ic: $('stIC').value, age: $('stAge').value }) : dash());
+    btn.appendChild(el('span', 'bn', v || 'Not set'));
+    list.querySelectorAll('.bopt').forEach(function(o){ o.classList.toggle('on', o.getAttribute('data-v') === v); });
+  }
+  [''].concat(BELTS).forEach(function(v){
+    const o = el('button', 'bopt'); o.type = 'button'; o.setAttribute('data-v', v);
+    o.appendChild(v ? beltIcon({ belt: v, age: 99 }) : dash()); o.appendChild(el('span', 'bn', v || 'Not set'));
+    o.addEventListener('click', function(){ $('stBelt').value = v; list.hidden = true; btn.classList.remove('open'); paint(); });
+    list.appendChild(o);
+  });
+  btn.addEventListener('click', function(e){ e.stopPropagation(); list.hidden = !list.hidden; btn.classList.toggle('open', !list.hidden); });
+  document.addEventListener('click', function(e){ if (!box.contains(e.target)) { list.hidden = true; btn.classList.remove('open'); } });
+  $('stAge').addEventListener('input', paint); $('stIC').addEventListener('input', paint);
+  box.appendChild(btn); box.appendChild(list); return paint;
+})();
 const whole = (v) => { const n = parseInt(v, 10); return isFinite(n) && n >= 0 ? n : 0; };
 function openStudent(m){
   adding = !m; editing = m || null; const x = m || {};
@@ -1746,7 +2061,10 @@ function openStudent(m){
   $('stName').value = x.fullName || ''; $('stSchool').value = x.school || ''; $('stAge').value = (x.age === undefined || x.age === null) ? '' : x.age;
   $('stBelt').value = canonBelt(x.belt); $('stDia').value = x.diamonds || 0; $('stCoins').value = x.coins || 0;
   $('stParent').value = x.parentName || ''; $('stPhone').value = x.parentPhone || ''; $('stMember').checked = !!x.isMember; $('stNotes').value = x.notes || '';
-  $('stIC').value = x.ic || ''; $('stTM').value = x.tm || '';
+  $('stIC').value = x.ic || ''; $('stTM').value = x.tm || ''; beltPick();
+  const cs = $('stClass'); cs.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Not set'; cs.appendChild(o0);
+  classes.forEach(function(c){ const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; cs.appendChild(o); });
+  cs.value = x.classId && className(x.classId) ? x.classId : '';
   $('stIC').placeholder = (!x.ic && x.icHash) ? 'Saved scrambled. Type to replace.' : ''; $('stTM').placeholder = (!x.tm && x.tmHash) ? 'Saved scrambled. Type to replace.' : '';
   const rec = x.recordId ? members.filter(function(r){ return r.uid === x.recordId; })[0] : null;
   $('stLink').hidden = !x.recordId; if (x.recordId) $('stLinkTx').textContent = 'Linked to the paper record of ' + (rec ? (rec.fullName || '') : 'a student') + '.';
@@ -1768,11 +2086,11 @@ $('stForm').addEventListener('submit', async function(ev){
   if (name.length < 2) { $('stMsg').textContent = 'Please type the full name.'; return; }
   const ic = $('stIC').value.replace(/\D/g, ''), tm = $('stTM').value.replace(/\D/g, '');
   if ($('stIC').value.trim() && ic.length !== 12) { $('stMsg').textContent = 'The IC number must be 12 digits.'; return; }
-  if ($('stTM').value.trim() && tm.length !== 6) { $('stMsg').textContent = 'The TM number must be 6 digits.'; return; }
+  if ($('stTM').value.trim() && tm.length !== 8) { $('stMsg').textContent = 'The TM number must be 8 digits.'; return; }
   const data = {
     fullName: name, school: $('stSchool').value.trim(), age: $('stAge').value === '' ? '' : whole($('stAge').value), belt: $('stBelt').value,
     diamonds: whole($('stDia').value), coins: whole($('stCoins').value), parentName: $('stParent').value.trim(), parentPhone: $('stPhone').value.trim(),
-    isMember: $('stMember').checked, notes: $('stNotes').value.trim(), ic: ic, tm: tm
+    isMember: $('stMember').checked, notes: $('stNotes').value.trim(), ic: ic, tm: tm, classId: $('stClass').value
   };
   const btn = ev.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
@@ -1997,11 +2315,15 @@ const isLive = (a) => !a.expiresAt || tsMs(a.expiresAt) > Date.now();
 function annVisible(a){
   if (!current || !isLive(a)) return false;
   const mine = schoolKey(current.profile.school);
-  return a.audience === 'all' || (Array.isArray(a.audience) && a.audience.indexOf(mine) >= 0);
+  const cid = current.profile.classId;
+  return a.audience === 'all' || (Array.isArray(a.audience) && a.audience.indexOf(mine) >= 0) || (Array.isArray(a.classes) && !!cid && a.classes.indexOf(cid) >= 0);
 }
-async function fetchAnnouncements(){
+const annCache = { t: 0, list: [] };
+async function fetchAnnouncements(force){            // kept for 3 minutes, so the bell and the page share one read
+  if (!force && annCache.t && Date.now() - annCache.t < 3 * 60 * 1000) return annCache.list;
   const snap = await getDocs(query(collection(db, 'announcements'), orderBy('createdAt', 'desc'), limit(30)));
-  return snap.docs.map(function(d){ const x = d.data(); x.id = d.id; return x; });
+  annCache.list = snap.docs.map(function(d){ const x = d.data(); x.id = d.id; return x; }); annCache.t = Date.now();
+  return annCache.list;
 }
 async function loadAnnouncements(){
   const box = $('anList'); box.textContent = '';
@@ -2015,7 +2337,7 @@ async function loadAnnouncements(){
       const c = el('div', 'card an'); c.appendChild(el('h3', '', a.title || 'Announcement')); c.appendChild(el('small', '', fmtDate(a.createdAt)));
       if (a.text) c.appendChild(el('p', '', a.text)); box.appendChild(c);
     });
-  } catch (e) { box.textContent = ''; box.appendChild(el('div', 'empty', explain(e).text)); }
+  } catch (e) { qchk(e); box.textContent = ''; box.appendChild(el('div', 'empty', explain(e).text)); }
 }
 function untilDate(){            // null = no end date, undefined = custom date not picked yet
   const v = $('anUntil').value; if (v === 'none') return null;
@@ -2033,7 +2355,8 @@ $('anUntil').addEventListener('change', paintUntil); $('anDate').addEventListene
 (function(){ const n = new Date(); $('anDate').min = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); })();
 async function loadAnAdm(){
   if (!current || current.profile.role !== 'admin') return;
-  if (!members.length) await loadAdmin();
+  if (!members.length) await loadAdmin(false);
+  await loadClasses();
   paintUntil();
   const sch = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ sch[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
   const box = $('anSchools'); box.textContent = '';
@@ -2042,15 +2365,21 @@ async function loadAnAdm(){
     cb.addEventListener('change', function(){ document.querySelector('input[name=anTo][value=sel]').checked = true; });
     l.appendChild(cb); l.appendChild(document.createTextNode(' ' + sch[k])); box.appendChild(l);
   });
+  const cbox = $('anClasses'); cbox.textContent = '';
+  classes.forEach(function(c){
+    const l = el('label', 'tog'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = c.id;
+    cb.addEventListener('change', function(){ document.querySelector('input[name=anTo][value=sel]').checked = true; });
+    l.appendChild(cb); l.appendChild(document.createTextNode(' ' + c.name)); cbox.appendChild(l);
+  });
   const list = $('anAdmList'); list.textContent = '';
   try {
-    const all = await fetchAnnouncements();
+    const all = await fetchAnnouncements(true);
     if (!all.length) list.appendChild(el('div', 'empty', 'Nothing sent yet.'));
     all.forEach(function(a){
       const r = el('div', 'arow'), w = el('div', 'who'), b = el('b', '', a.title || 'Announcement');
       if (a.expiresAt) b.appendChild(el('span', isLive(a) ? 'tag2' : 'tag2 ex', isLive(a) ? 'Until ' + fmtLong(new Date(tsMs(a.expiresAt))) : 'Expired'));
       w.appendChild(b);
-      w.appendChild(el('span', '', fmtDate(a.createdAt) + '  ·  ' + (a.audience === 'all' ? 'Everyone' : 'Selected schools') + (a.text ? '  ·  ' + a.text : '')));
+      w.appendChild(el('span', '', fmtDate(a.createdAt) + '  ·  ' + (a.audience === 'all' ? 'Everyone' : 'Selected training centers / classes') + (a.text ? '  ·  ' + a.text : '')));
       r.appendChild(w);
       const acts = el('div', 'acts');
       const again = el('button', 'btn ghost', 'Send again');
@@ -2069,10 +2398,11 @@ $('anSend').addEventListener('click', async function(){
   const title = $('anTitle').value.trim(), text = $('anText').value.trim(), msg = $('anMsg');
   if (!title && !text) { msg.textContent = 'Please type a title or a message.'; return; }
   const to = document.querySelector('input[name=anTo]:checked').value;
-  let audience = 'all';
+  let audience = 'all', classAud = [];
   if (to === 'sel') {
     audience = Array.prototype.map.call($('anSchools').querySelectorAll('input:checked'), function(c){ return c.value; });
-    if (!audience.length) { msg.textContent = 'Tick at least one school.'; return; }
+    classAud = Array.prototype.map.call($('anClasses').querySelectorAll('input:checked'), function(c){ return c.value; });
+    if (!audience.length && !classAud.length) { msg.textContent = 'Tick at least one training center or class type.'; return; }
   }
   const until = untilDate();
   if (until === undefined) { msg.textContent = 'Please pick the last day.'; return; }
@@ -2080,6 +2410,7 @@ $('anSend').addEventListener('click', async function(){
   const b = $('anSend'); b.disabled = true; msg.textContent = 'Sending...';
   try {
     const data = { title: title, text: text, audience: audience, createdAt: serverTimestamp() };
+    if (classAud.length) data.classes = classAud;
     if (until) data.expiresAt = until;
     await addDoc(collection(db, 'announcements'), data);
     $('anTitle').value = ''; $('anText').value = ''; $('anUntil').value = 'none'; paintUntil(); msg.textContent = 'Sent.'; loadAnAdm();
@@ -2097,46 +2428,102 @@ function card(title, pairs){
   });
   return c;
 }
-const feeState = (v) => v === true ? { c: 'g', t: 'Active' } : (v === false ? { c: 'r', t: 'Inactive' } : { c: 'n', t: 'Not set' });
-async function loadProfile(){
+async function loadProfile(force){
   if (!current) return;
-  try { const s = await getDoc(doc(db, 'users', current.uid)); if (s.exists()) { current.profile = s.data(); paintBalance(current.profile); } } catch (_) {}
-  const p = current.profile, box = $('pfBody'); box.textContent = '';
-  $('pfSub').textContent = 'Your details. If something is wrong, please tell your coach.';
-  box.appendChild(card('Student', [['Name', p.fullName], ['Username', p.username], ['School', p.school], ['Belt', beltIcon(p)], ['Age', ageOf(p)], ['Club member', p.isMember ? 'Yes' : 'Not yet'], ['TM number', p.tm], ['IC number', p.ic]]));
-  box.appendChild(card('Parent', [['Name', p.parentName], ['Phone', p.parentPhone]]));
+  if (force || Date.now() - profAt > 90000) {           // the profile is kept for 90 seconds, so refreshing the page again and again costs nothing
+    try {
+      const s = await getDoc(doc(db, 'users', current.uid)); profAt = Date.now();
+      if (s.exists()) {
+        const p = s.data();
+        if (p.status !== 'approved') { await signOut(auth); applyUser(null); return; }       // removed or blocked: the login stops at once
+        current.profile = p; paintBalance(p);
+      }
+    } catch (e) { qchk(e); }
+  }
+  await loadClasses();
+  const p = current.profile;
+  const A = $('pfStudent'), B = $('pfParent'); A.textContent = ''; B.textContent = '';
+  $('pfSub').textContent = 'Your details. To change some of them, press Edit profile. For the rest, please tell your coach.';
+  A.appendChild(card('Student', [['Name', p.fullName], ['Username', p.username], ['School / Training center', p.school], ['Belt', beltIcon(p)], ['Age', ageOf(p)], ['Club member', p.isMember ? 'Yes' : 'Not yet'], ['Class type', className(p.classId)], ['TM number', tmShow(p.tm)], ['IC number', p.ic]]));
+  B.appendChild(card('Parent', [['Name', p.parentName], ['Phone', p.parentPhone]]));
   const W = $('pfWarn'); W.textContent = '';
-  const bad = [p.regActive === false ? 'registration fee' : '', p.monthActive === false ? 'monthly fee' : ''].filter(Boolean);
+  const rf = feeInfo(p, 'reg'), mf = feeInfo(p, 'month');
+  const bad = [rf.on === false ? 'registration fee' : '', mf.on === false ? 'monthly fee' : ''].filter(Boolean);
   if (bad.length) {
     const w = el('div', 'warn'); w.appendChild(el('span', 'tg', 'Important'));
     w.appendChild(el('span', 'tx', 'Your ' + bad.join(' and ') + (bad.length > 1 ? ' are' : ' is') + ' inactive. Please make the payment now. If you already paid, please tell your coach.'));
     const b = el('button', 'btn gold', 'Pay now'); b.type = 'button'; b.addEventListener('click', openPay); w.appendChild(b); W.appendChild(w);
   }
   const L = $('pfLines'); L.textContent = '';
-  const line = function(label, st){ const r = el('div', 'pline'); r.appendChild(el('span', 'pl', label)); r.appendChild(el('span', 'light ' + st.c)); r.appendChild(el('span', 'ps', st.t)); return r; };
-  L.appendChild(line('Registration fee', feeState(p.regActive))); L.appendChild(line('Monthly fee', feeState(p.monthActive)));
+  const line = function(label, fi){
+    const st = fi.on === true ? { c: 'g', t: 'Active' } : (fi.on === false ? { c: 'r', t: 'Inactive' } : { c: 'n', t: 'Not set' });
+    const r = el('div', 'pline'); r.appendChild(el('span', 'pl', label)); r.appendChild(el('span', 'light ' + st.c));
+    const ps = el('span', 'ps', st.t); if (fi.until) ps.appendChild(el('small', '', (fi.on ? 'until ' : 'ended ') + fmtYMD(fi.until))); r.appendChild(ps); return r;
+  };
+  L.appendChild(line('Registration fee', rf)); L.appendChild(line('Monthly fee', mf));
   const c = el('div', 'pline'); c.appendChild(numLine(ICON_COIN(26), p.coins || 0)); L.appendChild(c);
   const d = el('div', 'pline'); d.appendChild(numLine(ICON_DIA(26), p.diamonds || 0)); L.appendChild(d);
   paintContact();
 }
-function openPay(){
-  const b = contact.bank || {}, box = $('payBody'); box.textContent = '';
-  if (!(b.bank || b.no || b.name || b.qr)) {
-    box.appendChild(el('p', 'lead', 'Please ask your coach for the payment details.'));
+async function openPay(){
+  const box = $('payBody'); box.textContent = ''; box.appendChild(el('p', 'lead', 'Loading...')); window.MTUI.openModal('mPay');
+  const b = await bankForMe(); box.textContent = '';
+  if (!b) {
+    box.appendChild(el('p', 'lead', 'Your coach has not added payment details for your training center yet. Please ask your coach.'));
     const l = waLink(); if (l) { const a = el('a', 'btn gold full', 'Message the coach'); a.href = l; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
-  } else {
-    box.appendChild(el('div', 'bankbox', ['Bank: ' + (b.bank || '-'), 'Account number: ' + (b.no || '-'), 'Account name: ' + (b.name || '-')].join('\n')));
-    if (b.no) { const cp = el('button', 'btn ghost', 'Copy account number'); cp.type = 'button'; cp.addEventListener('click', function(){ try { navigator.clipboard.writeText(b.no); window.MTUI.toast('Account number copied.'); } catch (_) {} }); box.appendChild(cp); }
-    if (b.qr) { const im = document.createElement('img'); im.className = 'qrimg'; im.alt = 'Payment QR code'; im.src = b.qr; box.appendChild(im); }
-    if (b.note) box.appendChild(el('p', 'exnote', b.note));
+    return;
   }
-  window.MTUI.openModal('mPay');
+  box.appendChild(el('div', 'bankbox', ['Bank: ' + (b.bank || '-'), 'Account number: ' + (b.no || '-'), 'Account name: ' + (b.name || '-')].join('\n')));
+  if (b.no) { const cp = el('button', 'btn ghost', 'Copy account number'); cp.type = 'button'; cp.addEventListener('click', function(){ try { navigator.clipboard.writeText(b.no); window.MTUI.toast('Account number copied.'); } catch (_) {} }); box.appendChild(cp); }
+  if (b.qr) { const im = document.createElement('img'); im.className = 'qrimg'; im.alt = 'Payment QR code'; im.src = b.qr; box.appendChild(im); }
+  if (b.note) box.appendChild(el('p', 'exnote', b.note));
 }
-$('pill').addEventListener('click', function(){
+
+/* ---------------- edit my profile (needs the coach to approve) ---------------- */
+const PF_FIELDS = [['fullName', 'pfeName'], ['username', 'pfeUser'], ['school', 'pfeSchool'], ['parentName', 'pfeParent'], ['parentPhone', 'pfePhone']];
+const RQ_LABELS = { fullName: 'Student name', username: 'Username', school: 'School / Training center', parentName: "Parent's name", parentPhone: "Parent's phone" };
+function setFErr(id, msg){ const f = $(id).closest('.f'), e = f.querySelector('.err'); f.classList.toggle('bad', !!msg); if (e) e.textContent = msg || ''; return !msg; }
+async function openProfEdit(){
   if (!current) return; const p = current.profile;
-  $('exCoin').textContent = ''; $('exCoin').appendChild(numLine(ICON_COIN(26), p.coins || 0));
-  $('exDia').textContent = ''; $('exDia').appendChild(numLine(ICON_DIA(26), p.diamonds || 0));
-  window.MTUI.openModal('mExchange');
+  PF_FIELDS.forEach(function(x){ $(x[1]).value = p[x[0]] || ''; setFErr(x[1], ''); });
+  $('pfeMsg').textContent = ''; $('pfPend').hidden = true; $('pfForm').hidden = false;
+  window.MTUI.openModal('mProf');
+  try {
+    const s = await getDoc(doc(db, 'requests', current.uid));
+    if (s.exists()) {
+      const r = s.data(), ch = r.changes || {};
+      $('pfPendTx').textContent = 'Your request is waiting for your coach: ' + Object.keys(ch).map(function(k){ return (RQ_LABELS[k] || k) + ' → ' + ch[k]; }).join(', ') + '. Your old details stay until it is approved.';
+      $('pfPend').hidden = false; $('pfForm').hidden = true;
+    }
+  } catch (e) { qchk(e); }
+}
+$('pfEdit').addEventListener('click', openProfEdit);
+$('pfCancelReq').addEventListener('click', async function(){
+  try { await deleteDoc(doc(db, 'requests', current.uid)); $('pfPend').hidden = true; $('pfForm').hidden = false; } catch (e) { $('pfeMsg').textContent = explain(e).text; }
+});
+$('pfForm').addEventListener('submit', async function(ev){
+  ev.preventDefault(); const p = current.profile, msg = $('pfeMsg'); msg.textContent = '';
+  const v = {}; PF_FIELDS.forEach(function(x){ v[x[0]] = $(x[1]).value.trim(); });
+  v.username = v.username.toLowerCase();
+  let ok = true;
+  ok = setFErr('pfeName', v.fullName.length < 2 ? "Please type the student's name." : '') && ok;
+  ok = setFErr('pfeUser', !/^[a-z0-9_]{3,20}$/.test(v.username) ? 'Use 3 to 20 letters, numbers or _ (no spaces).' : '') && ok;
+  ok = setFErr('pfeSchool', v.school.length < 2 ? 'Please type the school or training center.' : '') && ok;
+  ok = setFErr('pfePhone', (v.parentPhone && !/^[0-9+\-\s()]{7,20}$/.test(v.parentPhone)) ? 'Please check the phone number.' : '') && ok;
+  if (!ok) return;
+  const changes = {}, old = {};
+  PF_FIELDS.forEach(function(x){ const k = x[0], cur = String(p[k] || ''); if (v[k] !== cur) { changes[k] = v[k]; old[k] = cur; } });
+  if (!Object.keys(changes).length) { msg.textContent = 'Nothing is changed.'; return; }
+  const btn = ev.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Please wait...';
+  try {
+    if (changes.username) {
+      const tk = await auth.currentUser.getIdToken(); const r = await callReset('/check', { idToken: tk, username: changes.username });
+      if (r && r.ok && r.taken) { setFErr('pfeUser', 'That username is already taken. Please choose another one.'); btn.disabled = false; btn.textContent = 'Send request'; return; }
+    }
+    await setDoc(doc(db, 'requests', current.uid), { uid: current.uid, username: p.username || '', fullName: p.fullName || '', changes: changes, old: old, status: 'pending', createdAt: serverTimestamp() });
+    window.MTUI.closeModals(); window.MTUI.toast('Request sent. Changes may take up to 7 days to be approved.');
+  } catch (e) { qchk(e); msg.textContent = explain(e).text; }
+  btn.disabled = false; btn.textContent = 'Send request';
 });
 
 /* ---------------- forgot password (talks to the Cloudflare Worker) ---------------- */
@@ -2159,9 +2546,9 @@ function helpLink(user){
 /* ---------------- admin: security alerts ---------------- */
 let alerts = [];
 function paintAlertBadge(){
-  const n = alerts.length, pend = members.filter(function(m){ return m.status === 'pending'; }).length;
-  [['bdg', n + pend], ['catBdg', n], ['catBdgM', pend]].forEach(function(x){ $(x[0]).hidden = !x[1]; $(x[0]).textContent = String(x[1]); });
-  if (typeof refreshNotifs === 'function' && current) refreshNotifs(true);
+  const n = alerts.length, pend = members.filter(function(m){ return m.status === 'pending'; }).length, rq = reqs.length;
+  [['bdg', n + pend + rq], ['catBdg', n], ['catBdgM', pend], ['catBdgR', rq]].forEach(function(x){ $(x[0]).hidden = !x[1]; $(x[0]).textContent = String(x[1]); });
+  if (typeof refreshNotifs === 'function' && current) refreshNotifs(false);
 }
 async function loadAlerts(){
   try {
@@ -2173,7 +2560,7 @@ async function loadAlerts(){
 }
 async function openSecurity(){
   if (!current || current.profile.role !== 'admin') return;
-  if (!members.length) await loadAdmin();
+  if (!members.length) await loadAdmin(false);
   await loadAlerts(); renderAlerts();
 }
 function renderAlerts(){
@@ -2209,76 +2596,325 @@ function renderAlerts(){
 }
 
 /* ---------------- admin: fees (registration and monthly) ---------------- */
-let feeMode = null;
-function openFees(){ feeMode = null; showFees(); if (!members.length) loadAdmin().then(showFees); }
+let feeMode = null, feeSch = null;
+const pad2 = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const fmtYMD = (s) => { const p = String(s || '').split('-'); if (p.length < 3) return ''; return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+function feeInfo(m, kind){          // active or not is worked out from the paid-until date, so nothing needs a timer
+  const until = m[kind + 'Until'], legacy = m[kind === 'reg' ? 'regActive' : 'monthActive'];
+  if (until) return { on: ymd(new Date()) <= until, until: until };
+  return { on: legacy === true ? true : (legacy === false ? false : null), until: '' };
+}
+function openFees(){ showFees(); }
 function showFees(){
-  const list = feeMode === 'reg' || feeMode === 'month';
-  $('feeHub').hidden = feeMode !== null; $('feeView').hidden = !list; $('feeBankBox').hidden = feeMode !== 'bank';
-  if (list) renderFeeList(); if (feeMode === 'bank') fillBank();
+  const lst = feeMode === 'reg' || feeMode === 'month';
+  $('feeHub').hidden = !!feeMode; $('feeSchools').hidden = !(lst && !feeSch); $('feeView').hidden = !(lst && !!feeSch); $('feeBankBox').hidden = feeMode !== 'bank';
+  if (lst) renderFees(); if (feeMode === 'bank') fillBanks();
+  paintTools();
 }
-document.querySelectorAll('[data-fee]').forEach(function(b){ b.addEventListener('click', function(){ feeMode = b.getAttribute('data-fee'); $('feeSearch').value = ''; showFees(); window.scrollTo(0, 0); }); });
-$('feeBack').addEventListener('click', function(){ feeMode = null; showFees(); });
-$('bankBack').addEventListener('click', function(){ feeMode = null; showFees(); });
-$('feeSearch').addEventListener('input', renderFeeList);
-async function setFee(m, fk, val){
-  const reg = fk === 'regActive', was = m[fk];
-  await updateDoc(doc(db, 'users', m.uid), (function(){ const o = {}; o[fk] = val; return o; })());
-  m[fk] = val;
-  if (m.status === 'approved' && was !== val) notify(m.uid, (reg ? 'Your registration fee is now ' : 'Your monthly fee is now ') + (val ? 'active.' : 'inactive. Please make the payment.'), 'profile');
-  renderFeeList();
-}
-function renderFeeList(){
-  const reg = feeMode === 'reg', fk = reg ? 'regActive' : 'monthActive';
-  $('feeTitle').textContent = reg ? 'Registration fee' : 'Monthly fee';
-  const q = $('feeSearch').value.trim().toLowerCase();
-  const pool = members.filter(function(m){ return (m.status === 'approved' || m.status === 'record') && m.role !== 'admin'; });
-  let a = 0, i = 0, n = 0; pool.forEach(function(m){ if (m[fk] === true) a++; else if (m[fk] === false) i++; else n++; });
-  $('feeSum').textContent = a + ' active  ·  ' + i + ' inactive  ·  ' + n + ' not set';
-  const box = $('feeList'); box.textContent = '';
-  const list = pool.filter(function(m){ return !q || [m.fullName, m.school, m.username].join(' ').toLowerCase().indexOf(q) >= 0; })
-    .sort(function(x, y){ return String(x.school || '').localeCompare(String(y.school || '')) || String(x.fullName || '').localeCompare(String(y.fullName || '')); });
-  if (!list.length) { box.appendChild(el('div', 'empty', pool.length ? 'No student found.' : 'No students yet.')); return; }
-  list.forEach(function(m){
-    const r = el('div', 'arow'), w = el('div', 'who');
-    w.appendChild(el('b', '', m.fullName || m.username)); w.appendChild(el('span', '', [m.school, m.status === 'record' ? 'No login yet' : ''].filter(Boolean).join('  ·  '))); r.appendChild(w);
-    const acts = el('div', 'acts'), seg = el('div', 'seg');
-    [[true, 'Active', 'g'], [false, 'Inactive', 'r']].forEach(function(o){
-      const b = el('button', (m[fk] === o[0]) ? 'on ' + o[2] : '', o[1]); b.type = 'button';
-      b.addEventListener('click', function(){ if (m[fk] === o[0]) return; setFee(m, fk, o[0]).catch(function(e){ $('feeSum').textContent = explain(e).text; }); });
-      seg.appendChild(b);
-    });
-    acts.appendChild(seg);
-    if (!reg) {
-      const di = document.createElement('input'); di.type = 'date'; di.className = 'datein'; di.value = m.monthDue || ''; di.title = 'Due date';
-      di.addEventListener('change', async function(){ try { await updateDoc(doc(db, 'users', m.uid), { monthDue: di.value }); m.monthDue = di.value; } catch (e) { $('feeSum').textContent = explain(e).text; } });
-      acts.appendChild(di);
-    }
-    r.appendChild(acts); box.appendChild(r);
+document.querySelectorAll('[data-fee]').forEach(function(b){ b.addEventListener('click', function(){ window.MTUI.go('admin/fees/' + b.getAttribute('data-fee')); }); });
+$('feeBack0').addEventListener('click', function(){ window.MTUI.go('admin/fees'); });
+$('feeBack').addEventListener('click', function(){ window.MTUI.go('admin/fees/' + feeMode); });
+$('bankBack').addEventListener('click', function(){ window.MTUI.go('admin/fees'); });
+$('feeSearch').addEventListener('input', renderFees);
+function askFeePeriod(m, kind){
+  return ask('mFee', function(){
+    const reg = kind === 'reg', d = new Date();
+    $('feTitle').textContent = reg ? 'Registration fee paid' : 'Monthly fee paid';
+    $('feMonth').hidden = reg; $('feDate').hidden = !reg;
+    const upd = function(){
+      if (reg) { $('feHint').textContent = $('feDate').value ? 'Active until the end of ' + fmtYMD($('feDate').value) + '. After that it turns inactive by itself.' : ''; }
+      else { const v = $('feMonth').value; if (!v) { $('feHint').textContent = ''; return; } const p = v.split('-'); $('feHint').textContent = 'Active until ' + fmtYMD(ymd(new Date(+p[0], +p[1], 0))) + '. From the next day it turns inactive by itself.'; }
+    };
+    if (reg) { const e = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1); $('feDate').value = ymd(e); $('feText').textContent = (m.fullName || m.username) + ': the registration fee is for one year. Last active day:'; }
+    else { $('feMonth').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1); $('feText').textContent = (m.fullName || m.username) + ': which month does this payment cover? You can pick a later month if they paid ahead.'; }
+    $('feDate').oninput = upd; $('feMonth').oninput = upd; upd();
+    $('feOk').onclick = function(){
+      if (reg) { if (!$('feDate').value) return; answer($('feDate').value); }
+      else { const v = $('feMonth').value; if (!v) return; const p = v.split('-'); answer(ymd(new Date(+p[0], +p[1], 0))); }
+    };
+    $('feNo').onclick = function(){ answer(null); };
   });
 }
-let bankQR = '';
-function showQR(){ const th = $('bkThumb'); th.hidden = !bankQR; if (bankQR) th.src = bankQR; }
-function fillBank(){
-  const b = contact.bank || {};
-  $('bkBank').value = b.bank || ''; $('bkNo').value = b.no || ''; $('bkName').value = b.name || ''; $('bkNote').value = b.note || ''; bankQR = b.qr || ''; showQR(); $('bkMsg').textContent = ''; $('bkSt').textContent = '';
+async function markFee(m, kind, on){
+  const flag = kind === 'reg' ? 'regActive' : 'monthActive', uk = kind + 'Until', name = kind === 'reg' ? 'registration fee' : 'monthly fee';
+  const data = {};
+  if (on) {
+    const until = await askFeePeriod(m, kind); if (!until) return;
+    data[uk] = until; data[flag] = true;
+    await updateDoc(doc(db, 'users', m.uid), data); m[uk] = until; m[flag] = true;
+    if (m.status === 'approved') notify(m.uid, 'Your ' + name + ' is active until ' + fmtYMD(until) + '.', 'profile');
+  } else {
+    data[uk] = DEL; data[flag] = false;
+    await updateDoc(doc(db, 'users', m.uid), data); delete m[uk]; m[flag] = false;
+    if (m.status === 'approved') notify(m.uid, 'Your ' + name + ' is now inactive. Please make the payment.', 'profile');
+  }
+  renderFees(); memSave();
 }
-$('bkUp').addEventListener('click', function(){ $('bkFile').click(); });
-$('bkFile').addEventListener('change', async function(){
-  const f = $('bkFile').files && $('bkFile').files[0]; if (!f) return;
-  $('bkUp').disabled = true; $('bkSt').textContent = 'Uploading...';
-  try { bankQR = await uploadPhoto(f); showQR(); $('bkSt').textContent = 'Uploaded. Press Save.'; } catch (e) { $('bkSt').textContent = 'Upload failed. ' + (e && e.message ? e.message : ''); }
-  $('bkUp').disabled = false; $('bkFile').value = '';
-});
+function renderFees(){
+  const reg = feeMode === 'reg', kind = reg ? 'reg' : 'month', label = reg ? 'Registration fee' : 'Monthly fee';
+  const q = $('feeSearch').value.trim().toLowerCase();
+  const pool = members.filter(function(m){ return (m.status === 'approved' || m.status === 'record') && m.role !== 'admin'; });
+  const groups = {}; pool.forEach(function(m){ const k = schoolKey(m.school); (groups[k] = groups[k] || { name: (m.school || '').trim() || 'No school', list: [] }).list.push(m); });
+  const sum = function(list){ let a = 0, i = 0, n = 0; list.forEach(function(m){ const f = feeInfo(m, kind).on; if (f === true) a++; else if (f === false) i++; else n++; }); return a + ' active  ·  ' + i + ' inactive  ·  ' + n + ' not set'; };
+  if (!feeSch) {
+    $('feeTitle0').textContent = label; $('feeSum0').textContent = sum(pool);
+    const box = $('feeGrid'); box.textContent = '';
+    const keys = Object.keys(groups).filter(function(k){ return !q || groups[k].name.toLowerCase().indexOf(q) >= 0; }).sort();
+    if (!keys.length) { box.appendChild(el('div', 'empty', pool.length ? 'No training center found.' : 'No students yet.')); return; }
+    const grid = el('div', 'sgrid');
+    keys.forEach(function(k){
+      const b = el('button', 'sbox'); b.type = 'button'; b.appendChild(el('span', '', groups[k].name)); b.appendChild(el('em', '', String(groups[k].list.length)));
+      b.addEventListener('click', function(){ window.MTUI.go('admin/fees/' + feeMode + '/' + encodeURIComponent(k)); }); grid.appendChild(b);
+    });
+    box.appendChild(grid); return;
+  }
+  const g = groups[feeSch] || { name: feeSch, list: [] };
+  $('feeTitle').textContent = g.name + '  ·  ' + label; $('feeSum').textContent = sum(g.list);
+  const box = $('feeList'); box.textContent = '';
+  const list = g.list.filter(function(m){ return !q || [m.fullName, m.username].join(' ').toLowerCase().indexOf(q) >= 0; })
+    .sort(function(x, y){ return String(x.fullName || '').localeCompare(String(y.fullName || '')); });
+  if (!list.length) { box.appendChild(el('div', 'empty', 'No student found.')); return; }
+  list.forEach(function(m){
+    const fi = feeInfo(m, kind);
+    const r = el('div', 'arow'), w = el('div', 'who');
+    w.appendChild(el('b', '', m.fullName || m.username));
+    w.appendChild(el('span', '', [m.status === 'record' ? 'No login yet' : '', fi.until ? (fi.on ? 'Active until ' : 'Ended ') + fmtYMD(fi.until) : ''].filter(Boolean).join('  ·  ')));
+    r.appendChild(w);
+    const acts = el('div', 'acts'), seg = el('div', 'seg');
+    [[true, 'Active', 'g'], [false, 'Inactive', 'r']].forEach(function(o){
+      const b = el('button', (fi.on === o[0]) ? 'on ' + o[2] : '', o[1]); b.type = 'button';
+      b.addEventListener('click', function(){
+        if (!o[0] && fi.on === false && !fi.until) return;
+        markFee(m, kind, o[0]).catch(function(e){ qchk(e); $('feeSum').textContent = explain(e).text; });
+      });
+      seg.appendChild(b);
+    });
+    acts.appendChild(seg); r.appendChild(acts); box.appendChild(r);
+  });
+}
+
+/* ---------------- admin: bank details (one or more, each shared by chosen training centers) ---------------- */
+let bankList = [], bankLoaded = false, banksDoc = null, banksAt = 0;
+const schoolNames = () => { const o = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ o[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; }); return o; };
+async function fillBanks(){
+  $('bkMsg').textContent = '';
+  if (!bankLoaded) {
+    try {
+      const s = await getDoc(doc(db, 'site', 'banks'));
+      if (s.exists() && Array.isArray(s.data().list)) bankList = copy(s.data().list);
+      else if (contact.bank && (contact.bank.bank || contact.bank.no || contact.bank.qr)) {      // bring the old single bank detail over
+        bankList = [Object.assign({ id: 'b' + Date.now().toString(36), schools: Object.keys(schoolNames()) }, copy(contact.bank))];
+        $('bkMsg').textContent = 'Copied from your old bank details. Check the training centers and press Save.';
+      } else bankList = [];
+      bankLoaded = true;
+    } catch (e) { qchk(e); $('bkMsg').textContent = explain(e).text; }
+  }
+  renderBanks();
+}
+function renderBanks(){
+  const box = $('bankList'); box.textContent = '';
+  const names = schoolNames();
+  if (!bankList.length) box.appendChild(el('div', 'empty', 'No bank details yet. Press "Add bank details".'));
+  bankList.forEach(function(b, i){
+    const card = el('div', 'ed');
+    const fld = function(label, key, area){
+      card.appendChild(el('label', '', label));
+      const inp = area ? el('textarea') : el('input'); if (!area) inp.type = 'text'; inp.value = b[key] || '';
+      inp.addEventListener('input', function(){ b[key] = inp.value; }); card.appendChild(inp); return inp;
+    };
+    card.appendChild(el('h3', '', 'Bank details ' + (i + 1)));
+    fld('Bank name', 'bank'); fld('Account number', 'no').setAttribute('inputmode', 'numeric'); fld('Account holder name', 'name');
+    fld('Note for students (optional)', 'note', true);
+    card.appendChild(el('label', '', 'QR code photo (optional)'));
+    const up = el('div', 'upl'), btn = el('button', 'btn ghost', 'Upload QR photo'); btn.type = 'button';
+    const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; const st = el('small', '', '');
+    const th = document.createElement('img'); th.className = 'thumb'; th.alt = ''; th.hidden = !b.qr; if (b.qr) th.src = b.qr;
+    btn.addEventListener('click', function(){ file.click(); });
+    file.addEventListener('change', async function(){
+      const f0 = file.files && file.files[0]; if (!f0) return; btn.disabled = true; st.textContent = 'Uploading...';
+      try { b.qr = await uploadPhoto(f0); th.src = b.qr; th.hidden = false; st.textContent = 'Uploaded. Press Save.'; } catch (e) { st.textContent = 'Upload failed. ' + (e && e.message ? e.message : ''); }
+      btn.disabled = false; file.value = '';
+    });
+    up.appendChild(btn); up.appendChild(file); up.appendChild(st); card.appendChild(up);
+    card.appendChild(el('div', 'hint qrh', 'Best size: 800 x 800 px, square. Crop tight with a little white border. Please do not send a screenshot of the whole banking app screen.'));
+    card.appendChild(th);
+    card.appendChild(el('label', '', 'Training centers that pay to this account'));
+    const tl = el('div', 'tkl'); card.appendChild(tl);
+    const keys = Object.keys(names); (b.schools || []).forEach(function(k){ if (keys.indexOf(k) < 0) { keys.push(k); names[k] = k; } });
+    keys.sort().forEach(function(k){
+      const l = el('label', 'tog'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = (b.schools || []).indexOf(k) >= 0;
+      cb.addEventListener('change', async function(){
+        b.schools = b.schools || [];
+        if (!cb.checked) { b.schools = b.schools.filter(function(x){ return x !== k; }); return; }
+        const other = bankList.filter(function(o){ return o !== b && (o.schools || []).indexOf(k) >= 0; })[0];
+        if (other) {
+          const ok = await ask('mConfirm', function(){ $('cfTitle').textContent = 'Move this school?'; $('cfText').textContent = names[k] + ' already uses another bank account (' + (other.bank || 'no name') + ' ' + (other.no || '') + '). Move this training center to this account?'; $('cfOk').textContent = 'Move'; });
+          if (!ok) { cb.checked = false; return; }
+          other.schools = other.schools.filter(function(x){ return x !== k; });
+          renderBanks(); b.schools = (b.schools || []).concat(k); renderBanks(); return;
+        }
+        b.schools.push(k);
+      });
+      l.appendChild(cb); l.appendChild(document.createTextNode(' ' + names[k])); tl.appendChild(l);
+    });
+    if (!keys.length) tl.appendChild(el('div', 'empty', 'No training centers yet.'));
+    const bar = el('div', 'edbar'); const del = el('button', 'btn ghost', 'Delete these bank details'); del.type = 'button';
+    del.addEventListener('click', async function(){
+      const ok = await ask('mConfirm', function(){ $('cfTitle').textContent = 'Delete?'; $('cfText').textContent = 'Delete these bank details? Press "Save all" afterwards to keep the change.'; $('cfOk').textContent = 'Delete'; });
+      if (ok) { bankList.splice(i, 1); renderBanks(); }
+    });
+    bar.appendChild(del); card.appendChild(bar); box.appendChild(card);
+  });
+}
+$('bkAdd').addEventListener('click', function(){ bankList.push({ id: 'b' + Date.now().toString(36), bank: '', no: '', name: '', note: '', qr: '', schools: [] }); renderBanks(); });
 $('bkSave').addEventListener('click', async function(){
-  const b = { bank: $('bkBank').value.trim(), no: $('bkNo').value.trim(), name: $('bkName').value.trim(), note: $('bkNote').value.trim(), qr: bankQR };
+  const list = bankList.map(function(b){ return { id: b.id, bank: String(b.bank || '').trim(), no: String(b.no || '').trim(), name: String(b.name || '').trim(), note: String(b.note || '').trim(), qr: b.qr || '', schools: b.schools || [] }; });
   $('bkSave').disabled = true; $('bkMsg').textContent = 'Saving...';
-  try { await setDoc(doc(db, 'site', 'members'), { bank: b }, { merge: true }); contact.bank = b; $('bkMsg').textContent = 'Saved.'; }
-  catch (e) { $('bkMsg').textContent = explain(e).text; }
+  try { await setDoc(doc(db, 'site', 'banks'), { list: list, updatedAt: serverTimestamp() }); bankList = copy(list); banksDoc = { list: list }; banksAt = Date.now(); $('bkMsg').textContent = 'Saved.'; }
+  catch (e) { qchk(e); $('bkMsg').textContent = explain(e).text; }
   $('bkSave').disabled = false;
+});
+async function bankForMe(){          // the student sees ONLY the bank detail of their own school / training center
+  if (!banksDoc || Date.now() - banksAt > 5 * 60 * 1000) {
+    try { const s = await getDoc(doc(db, 'site', 'banks')); banksDoc = s.exists() ? s.data() : { none: true }; banksAt = Date.now(); } catch (e) { qchk(e); return null; }
+  }
+  const k = schoolKey(current.profile.school);
+  if (banksDoc.none) return (contact.bank && (contact.bank.bank || contact.bank.no || contact.bank.qr)) ? contact.bank : null;     // old single bank detail, until the coach sets up per-center details
+  return (banksDoc.list || []).filter(function(b){ return (b.schools || []).indexOf(k) >= 0; })[0] || null;
+}
+
+/* ---------------- admin: class types (renamable, stored by a hidden id) ---------------- */
+let clsWork = [];
+function drawClassEditor(){
+  clsWork = copy(classes.length ? classes : CLS_DEFAULT); $('clsMsg').textContent = ''; renderClassEditor();
+}
+function renderClassEditor(){
+  const box = $('clsList'); box.textContent = '';
+  clsWork.forEach(function(c, i){
+    const n = members.filter(function(m){ return m.classId === c.id && (m.status === 'approved' || m.status === 'record'); }).length;
+    const r = el('div', 'clrow'); const inp = el('input'); inp.type = 'text'; inp.value = c.name; inp.setAttribute('aria-label', 'Class type name');
+    inp.style.cssText = 'font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:9px 12px;outline:none';
+    inp.addEventListener('input', function(){ c.name = inp.value; });
+    r.appendChild(inp); r.appendChild(el('span', 'n', n + (n === 1 ? ' student' : ' students')));
+    const mk = function(label, fn, dis){ const b = el('button', 'btn ghost', label); b.type = 'button'; b.disabled = !!dis; b.style.cssText = 'padding:6px 12px;font-size:13.5px'; b.addEventListener('click', fn); r.appendChild(b); };
+    mk('Up', function(){ clsWork.splice(i - 1, 0, clsWork.splice(i, 1)[0]); renderClassEditor(); }, i === 0);
+    mk('Down', function(){ clsWork.splice(i + 1, 0, clsWork.splice(i, 1)[0]); renderClassEditor(); }, i === clsWork.length - 1);
+    mk('Remove', function(){ if (n) { $('clsMsg').textContent = 'Move the ' + n + ' student(s) to another class type first (Members, Edit).'; return; } clsWork.splice(i, 1); renderClassEditor(); }, false);
+    box.appendChild(r);
+  });
+  if (!clsWork.length) box.appendChild(el('div', 'empty', 'No class types. Press "Add class type".'));
+}
+$('clsAdd').addEventListener('click', function(){ clsWork.push({ id: 'c' + Date.now().toString(36), name: '' }); renderClassEditor(); });
+$('clsSave').addEventListener('click', async function(){
+  const list = clsWork.map(function(c){ return { id: c.id, name: String(c.name || '').trim() }; }).filter(function(c){ return c.name; });
+  if (!list.length) { $('clsMsg').textContent = 'Please keep at least one class type.'; return; }
+  $('clsSave').disabled = true; $('clsMsg').textContent = 'Saving...';
+  try { await setDoc(doc(db, 'site', 'classes'), { list: list, updatedAt: serverTimestamp() }); classes = list; classesAt = Date.now(); try { localStorage.setItem('mt_classes', JSON.stringify({ t: classesAt, list: list })); } catch (_) {} clsWork = copy(list); $('clsMsg').textContent = 'Saved. The new names show everywhere.'; renderClassEditor(); renderAdmin(); }
+  catch (e) { qchk(e); $('clsMsg').textContent = explain(e).text; }
+  $('clsSave').disabled = false;
+});
+
+/* ---------------- admin: profile change requests ---------------- */
+function renderRequests(){
+  const box = $('rqList'); if (!box) return; box.textContent = '';
+  if (!reqs.length) { box.appendChild(el('div', 'empty', 'No requests waiting.')); return; }
+  reqs.slice().sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function(r){
+    const row = el('div', 'arow rq'), w = el('div', 'who');
+    w.appendChild(el('b', '', r.fullName || r.username));
+    w.appendChild(el('span', '', '@' + (r.username || '') + '  ·  sent ' + (fmtDate(r.createdAt) || 'just now')));
+    row.appendChild(w);
+    const df = el('div', 'df');
+    Object.keys(r.changes || {}).forEach(function(k){
+      df.appendChild(el('span', '', RQ_LABELS[k] || k));
+      const v = el('div'); const o = el('s', '', (r.old && r.old[k]) || '(empty)'); v.appendChild(o); v.appendChild(document.createTextNode('  →  ')); v.appendChild(el('b', '', r.changes[k] || '(empty)')); df.appendChild(v);
+    });
+    row.appendChild(df);
+    const a = el('div', 'acts'); a.style.flexWrap = 'wrap';
+    const ok = el('button', 'btn gold', 'Approve'), no = el('button', 'btn ghost', 'Decline');
+    ok.addEventListener('click', async function(){ ok.disabled = no.disabled = true; try { await approveReq(r); } catch (e) { qchk(e); alert(explain(e).text); } ok.disabled = no.disabled = false; });
+    no.addEventListener('click', async function(){
+      const why = await ask('mReason', function(){ $('rsInput').value = ''; $('rsText').textContent = 'Type a short reason for ' + (r.fullName || r.username) + '. They will see it in the bell.'; $('rsOk').onclick = function(){ answer($('rsInput').value.trim() || ' '); }; $('rsNo').onclick = function(){ answer(null); }; });
+      if (why === null) return;
+      ok.disabled = no.disabled = true;
+      try { await deleteDoc(doc(db, 'requests', r.uid)); reqs = reqs.filter(function(x){ return x !== r; }); notify(r.uid, 'Your profile changes were declined.' + (why.trim() ? ' Reason: ' + why.trim() : ''), 'profile'); renderAdmin(); }
+      catch (e) { qchk(e); alert(explain(e).text); }
+      ok.disabled = no.disabled = false;
+    });
+    a.appendChild(ok); a.appendChild(no); row.appendChild(a); box.appendChild(row);
+  });
+}
+async function approveReq(r){
+  const m = members.filter(function(x){ return x.uid === r.uid; })[0];
+  if (!m) throw new Error('This student was not found. Press Refresh on the Members page.');
+  const ch = r.changes || {}, data = {};
+  ['fullName', 'school', 'parentName', 'parentPhone'].forEach(function(k){ if (ch[k] !== undefined) data[k] = ch[k]; });
+  if (ch.username && ch.username !== m.username) {
+    const t = await auth.currentUser.getIdToken();
+    const res = await callReset('/rename', { idToken: t, uid: m.uid, username: ch.username });
+    if (!res || !res.ok) { alert(res && res.error === 'taken' ? 'That username is already taken by someone else. Please decline this request and tell the student.' : 'Could not change the username. Please check that the Cloudflare Worker was updated (see the update steps). Nothing was changed.'); return; }
+    data.username = ch.username;
+  }
+  await updateDoc(doc(db, 'users', m.uid), data); Object.assign(m, data);
+  await deleteDoc(doc(db, 'requests', r.uid)); reqs = reqs.filter(function(x){ return x !== r; });
+  notify(m.uid, 'Your profile changes were approved.' + (data.username ? ' Your username is now ' + data.username + '. Use it the next time you sign in.' : ''), 'profile');
+  renderAdmin();
+}
+
+/* ---------------- admin: games (top 50 leaderboard) ---------------- */
+let gmGame = null, gmSeries = 'ind';
+const guestCache = { t: 0, ind: [], team: [] };
+function gmShow(){
+  $('gmHub').hidden = !!gmGame; $('gmView').hidden = !gmGame;
+  if (gmGame) { if (!members.length) loadAdmin(false).then(gmRender); gmLoadGuests(false).then(gmRender); gmRender(); }
+}
+document.querySelectorAll('[data-game]').forEach(function(b){ b.addEventListener('click', function(){ window.MTUI.go('admin/games/' + b.getAttribute('data-game')); }); });
+$('gmBack').addEventListener('click', function(){ window.MTUI.go('admin/games'); });
+document.querySelectorAll('[data-gs]').forEach(function(b){ b.addEventListener('click', function(){ gmSeries = b.getAttribute('data-gs'); document.querySelectorAll('[data-gs]').forEach(function(x){ x.classList.toggle('on', x === b); }); gmRender(); }); });
+async function gmLoadGuests(force){
+  if (!force && Date.now() - guestCache.t < 3 * 60 * 1000) return;
+  try {
+    for (const s of ['ind', 'team']) {
+      const snap = await getDocs(query(collection(db, 'guestScores'), orderBy(s, 'desc'), limit(50)));
+      guestCache[s] = snap.docs.map(function(d){ return { id: d.id, best: d.data()[s] || 0 }; }).filter(function(g){ return g.best > 0; });
+    }
+    guestCache.t = Date.now();
+  } catch (e) { qchk(e); }
+}
+function gmRender(){
+  if (!gmGame) return;
+  const s = gmSeries, box = $('gmList'); box.textContent = '';
+  const rows = [];
+  members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){
+    const best = m.games && m.games.sk && m.games.sk[s] || 0; if (best > 0) rows.push({ name: m.fullName || m.username, school: m.school || '', best: best, dia: m.diamonds || 0, guest: false });
+  });
+  guestCache[s].forEach(function(g){ rows.push({ best: g.best, guest: true }); });
+  rows.sort(function(a, b){ return b.best - a.best || (a.guest ? 1 : 0) - (b.guest ? 1 : 0); });
+  let gi = 0; rows.forEach(function(r){ if (r.guest) { gi++; r.name = 'Guest ' + String(gi).padStart(3, '0'); } });
+  const top = rows.slice(0, 50);
+  $('gmSum').textContent = (s === 'ind' ? 'Individual series' : 'Team series') + ': best score of each player. Showing the top ' + top.length + '.';
+  if (!top.length) { box.appendChild(el('div', 'empty', 'Nobody has played this series yet.')); return; }
+  top.forEach(function(r, i){
+    const row = el('div', 'lbrow'); row.appendChild(el('span', 'rk', String(i + 1)));
+    const w = el('div', 'who'); w.appendChild(el('b', '', r.name)); if (!r.guest) w.appendChild(el('span', '', r.school || 'No training center')); else w.appendChild(el('span', '', 'Visitor'));
+    row.appendChild(w); row.appendChild(el('span', 'sc', String(r.best)));
+    if (!r.guest) { const d = el('span', 'dg'); d.innerHTML = ICON_DIA(18); d.appendChild(document.createTextNode(String(r.dia))); row.appendChild(d); }
+    box.appendChild(row);
+  });
+}
+$('gmRefresh').addEventListener('click', async function(){ $('gmSum').textContent = 'Loading...'; await loadAdmin(true); await gmLoadGuests(true); gmRender(); });
+$('gmClear').addEventListener('click', async function(){
+  const ok = await ask('mConfirm', function(){ $('cfTitle').textContent = 'Clear guests?'; $('cfText').textContent = 'Delete all visitor (guest) scores from both series? Members are not touched.'; $('cfOk').textContent = 'Clear guests'; });
+  if (!ok) return;
+  try {
+    const snap = await getDocs(query(collection(db, 'guestScores'), limit(500)));
+    await Promise.all(snap.docs.map(function(d){ return deleteDoc(d.ref); }));
+    guestCache.ind = []; guestCache.team = []; guestCache.t = Date.now(); gmRender(); $('gmSum').textContent = snap.size + ' guest records cleared.';
+  } catch (e) { qchk(e); $('gmSum').textContent = explain(e).text; }
 });
 
 /* ---------------- notifications (the bell). Everything is written automatically. ---------------- */
-let notifs = [], lastNotif = 0, notifBusy = false;
+let notifs = [], notifBusy = false, srvAt = 0, srvList = [];
 const seenKey = () => 'mt_seen_' + (current ? current.uid : '');
 function getSeen(){ try { const v = localStorage.getItem(seenKey()); return v === null ? null : new Set(JSON.parse(v)); } catch (_) { return new Set(); } }
 function saveSeen(s){ try { localStorage.setItem(seenKey(), JSON.stringify(Array.from(s).slice(-400))); } catch (_) {} }
@@ -2287,25 +2923,39 @@ function ago(ms){
   if (!ms || s < 60) return 'Just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; if (s < 7 * 86400) return Math.floor(s / 86400) + ' d ago';
   return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
-async function refreshNotifs(force){
+function feeNotes(p, now, list){          // fee messages are worked out from the paid-until dates, so they cost no reads
+  const today = new Date(new Date().toDateString());
+  const days = (u) => Math.round((new Date(u + 'T00:00:00') - today) / DAY);
+  [['month', 'monthly fee', 5], ['reg', 'registration fee', 14]].forEach(function(f){
+    const u = p[f[0] + 'Until']; if (!u) return; const d = days(u);
+    if (d >= 0 && d <= f[2]) list.push({ key: 'fee-' + f[0] + '-' + u + '-soon', text: 'Your ' + f[1] + ' ends in ' + d + (d === 1 ? ' day' : ' days') + ' (' + fmtYMD(u) + '). Please make the payment.', route: 'profile', time: now });
+    else if (d < 0 && d > -60) list.push({ key: 'fee-' + f[0] + '-' + u + '-off', text: 'Your ' + f[1] + ' is now inactive (it ended on ' + fmtYMD(u) + '). Please make the payment.', route: 'profile', time: new Date(u + 'T23:59:59').getTime() + 1000 });
+  });
+  if (!p.monthUntil && p.monthDue && p.monthActive !== false) {
+    const due = new Date(p.monthDue + 'T00:00:00'), dd = Math.round((due - today) / DAY);
+    if (dd >= 0 && dd <= 5) list.push({ key: 'fee-' + p.monthDue + '-soon', text: dd === 0 ? 'Your monthly fee is due today. Please make the payment.' : 'Your monthly fee is due in ' + dd + (dd === 1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
+    else if (dd < 0 && dd > -30) list.push({ key: 'fee-' + p.monthDue + '-late', text: 'Your monthly fee is overdue by ' + (-dd) + (dd === -1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
+  }
+}
+async function refreshNotifs(force){            // messages and announcements are read at most once a minute (or every 3 minutes when nobody asked); the rest is worked out here
   if (!current) { notifs = []; paintBell(); return; }
-  if (!force && Date.now() - lastNotif < 45000) { paintBell(); return; }
   if (notifBusy) return;
-  notifBusy = true; lastNotif = Date.now();
+  notifBusy = true;
   const uid = current.uid, p = current.profile, now = Date.now(), list = [];
-  try {
-    const snap = await getDocs(query(collection(db, 'notifs'), where('uid', '==', uid)));
-    snap.docs.forEach(function(d){ const x = d.data(); if (x.uid === uid) list.push({ key: 'n-' + d.id, text: x.text, route: x.route || 'profile', time: tsMs(x.createdAt) || now }); });
-  } catch (_) {}
-  if (p.role !== 'admin') {
-    try { (await fetchAnnouncements()).filter(annVisible).forEach(function(a){ list.push({ key: 'ann-' + a.id, text: 'New announcement: ' + (a.title || 'Announcement'), route: 'announcements', time: tsMs(a.createdAt) || now }); }); } catch (_) {}
-    if (p.monthDue && p.monthActive !== false) {
-      const due = new Date(p.monthDue + 'T00:00:00'), days = Math.round((due - new Date(new Date().toDateString())) / DAY);
-      if (days >= 0 && days <= 5) list.push({ key: 'fee-' + p.monthDue + '-soon', text: days === 0 ? 'Your monthly fee is due today. Please make the payment.' : 'Your monthly fee is due in ' + days + (days === 1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
-      else if (days < 0 && days > -30) list.push({ key: 'fee-' + p.monthDue + '-late', text: 'Your monthly fee is overdue by ' + (-days) + (days === -1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
-    }
-  } else {
+  if (now - srvAt > (force ? 60000 : 180000)) {
+    const sl = [];
+    try {
+      const snap = await getDocs(query(collection(db, 'notifs'), where('uid', '==', uid)));
+      snap.docs.forEach(function(d){ const x = d.data(); if (x.uid === uid) sl.push({ key: 'n-' + d.id, text: x.text, route: x.route || 'profile', time: tsMs(x.createdAt) || now }); });
+      if (p.role !== 'admin') (await fetchAnnouncements()).filter(annVisible).forEach(function(a){ sl.push({ key: 'ann-' + a.id, text: 'New announcement: ' + (a.title || 'Announcement'), route: 'announcements', time: tsMs(a.createdAt) || now }); });
+      srvList = sl; srvAt = Date.now();
+    } catch (e) { qchk(e); srvAt = Date.now() - 120000; }
+  }
+  srvList.forEach(function(x){ list.push(x); });
+  if (p.role !== 'admin') feeNotes(p, now, list);
+  else {
     members.filter(function(m){ return m.status === 'pending'; }).forEach(function(m){ list.push({ key: 'req-' + m.uid, text: 'New sign-up request: ' + (m.fullName || m.username), route: 'admin/members', time: tsMs(m.createdAt) || now }); });
+    reqs.forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/requests', time: r.createdAt || now }); });
     alerts.forEach(function(a){ list.push({ key: 'alert-' + a.id, text: 'Password reset locked: ' + (a.fullName || a.username), route: 'admin/security', time: tsMs(a.createdAt) || now }); });
   }
   notifBusy = false;
@@ -2340,7 +2990,7 @@ document.addEventListener('click', function(e){ if (!$('np').hidden && !$('np').
 window.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); } });
 
 /* The games will use this later to add diamonds */
-window.MT = { refreshNotifs: refreshNotifs, notify: notify, forgotVerify: forgotVerify, forgotSet: forgotSet, helpLink: helpLink, signup: signup, login: login, logout: logout, explain: explain, user: function(){ return current; }, db: db };
+window.MT = { qchk: qchk, refreshNotifs: refreshNotifs, notify: notify, forgotVerify: forgotVerify, forgotSet: forgotSet, helpLink: helpLink, signup: signup, login: login, logout: logout, explain: explain, user: function(){ return current; }, db: db };
 </script>
 </body>
 </html>

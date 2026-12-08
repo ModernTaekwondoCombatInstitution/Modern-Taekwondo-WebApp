@@ -63,10 +63,10 @@
   .brandRow .x{font-weight:700;font-size:clamp(22px,4vh,34px);color:#fff;opacity:.85;text-shadow:0 3px 0 var(--navy)}
   .gameTitle{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;
     font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;max-width:96vw;line-height:1}
-  .gameTitle .tPre{display:flex;align-items:center;gap:12px;color:var(--yellow);letter-spacing:.38em;text-indent:.38em;
-    font-size:clamp(13px,2.4vh,19px);text-shadow:0 2px 0 var(--navy)}
-  .gameTitle .tPre::before,.gameTitle .tPre::after{content:"";display:block;width:clamp(22px,8vw,60px);height:3px;border-radius:2px;background:var(--yellow);opacity:.9}
-  .gameTitle .tMain{color:#fff;font-size:clamp(34px,min(9.5vh,13.5vw),74px);letter-spacing:.02em;transform:skewX(-6deg);white-space:nowrap;
+  .gameTitle .tPre{display:block;color:var(--yellow);letter-spacing:.07em;text-indent:.07em;
+    font-size:clamp(46px,min(14vh,19vw),104px);line-height:.95;transform:skewX(-6deg);
+    text-shadow:3px 0 0 var(--navy),-3px 0 0 var(--navy),0 3px 0 var(--navy),0 -3px 0 var(--navy),2px 2px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy),0 8px 0 var(--navy),0 13px 16px rgba(0,0,0,.35)}
+  .gameTitle .tMain{color:#fff;font-size:clamp(26px,min(7vh,10.2vw),54px);letter-spacing:.02em;transform:skewX(-6deg);white-space:nowrap;
     text-shadow:3px 0 0 var(--navy),-3px 0 0 var(--navy),0 3px 0 var(--navy),0 -3px 0 var(--navy),
                 2px 2px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy),
                 0 7px 0 var(--navy),0 12px 14px rgba(0,0,0,.35)}
@@ -83,10 +83,17 @@
     .menuBtns{flex-direction:row;width:min(760px,94vw)}
     .menuBtns .btn{flex:1;padding:8px 16px}
     .brandRow img{height:clamp(56px,22vh,100px)}
-    .gameTitle .tMain{font-size:clamp(28px,11vh,50px)}
+    .gameTitle .tMain{font-size:clamp(22px,8.5vh,38px)}
+    .gameTitle .tPre{font-size:clamp(34px,13vh,64px)}
     .gameTitle{gap:4px}
   }
 
+  /* ---------- welcome screen: blurred fight scene behind everything ---------- */
+  .menuBg{position:absolute;inset:-24px;z-index:0;display:flex;flex-direction:column;gap:0;filter:blur(5px) saturate(1.05);pointer-events:none;overflow:hidden}
+  .menuBg .lane{border:0;border-radius:0;box-shadow:none;flex:1;background:#2a2a6a}
+  .menuBg .laneLabel,.menuBg .laneScore{display:none}
+  .menuVeil{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(20,42,133,.15) 0%,rgba(20,42,133,.55) 100%)}
+  #menu>*:not(.menuBg):not(.menuVeil){position:relative;z-index:1}
   /* ---------- game layout ---------- */
   #game{
     display:grid;
@@ -334,6 +341,7 @@
 
 <!-- ================= MENU ================= -->
 <section id="menu" class="screen">
+  <div class="menuBg" id="menuBg" aria-hidden="true"></div><div class="menuVeil" aria-hidden="true"></div>
   <div class="brandRow"><img id="imgModern" alt="Modern Taekwondo"><span class="x">&times;</span><img id="imgSK" alt="Speed Kicks Challenge"></div>
   <h1 class="gameTitle"><span class="tPre">VIRTUAL</span><span class="tMain">SPEED KICKS</span><span class="tSub">Challenge</span></h1>
   <div class="menuTitle">Choose your series</div>
@@ -407,13 +415,31 @@ const CONFIG = {
   // Individual series grades (20-second round). Highest first. "min" = kicks needed.
   // These numbers and the diamond amounts are TEST VALUES, not final.
   GRADES: [
-    { name: 'S+', min: 170, diamonds: 500, color: '#e0359a' },
-    { name: 'S',  min: 150, diamonds: 300, color: '#f0a800' },
-    { name: 'A',  min: 120, diamonds: 200, color: '#2f8bff' },
-    { name: 'B',  min: 100, diamonds: 120, color: '#2fc46f' },
-    { name: 'C',  min: 65,  diamonds: 80,  color: '#8a6bdc' },
-    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }
+    { name: 'S+', min: 120, diamonds: 500, color: '#e0359a' },
+    { name: 'S',  min: 100, diamonds: 300, color: '#f0a800' },
+    { name: 'A',  min: 80,  diamonds: 200, color: '#2f8bff' },
+    { name: 'B',  min: 60,  diamonds: 120, color: '#2fc46f' },
+    { name: 'C',  min: 50,  diamonds: 80,  color: '#8a6bdc' },
+    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 49 kicks
   ],
+
+  // Individual series tapping rules. Same tempo as the green zone of the Team series, no stamina.
+  // Taps are never thrown away because of timing, so fast uneven tapping with 4 or 5 fingers is fine.
+  // The ONLY speed limit is MAX_KICKS_PER_SEC (so a round can never go above 6 x 20 = 120 kicks).
+  //   2 taps/s -> 2 kicks   4 -> 3.2   6 -> 4.4   7 -> 5.0   8 -> 5.6   9 or more -> 6
+  INDIVIDUAL: {
+    MAX_KICKS_PER_SEC: 6,
+    ONE_TO_ONE_UNTIL: 2,
+    EXTRA_KICK_PER_TAP: 0.6,
+    TAP_WINDOW_MS: 800,       // tapping speed is measured over this time, so uneven bursts even out
+    CREDIT_MAX: 2.5           // how many "saved" kicks a short burst may keep
+  },
+
+  // Diamonds saved to the member's account (one small write per finished round)
+  SAVE: {
+    DAILY_DIAMOND_CAP: 2000,  // most diamonds one member can earn from this game in one day
+    COOLDOWN_MS: 20000        // no new diamonds sooner than this after the last award
+  },
 
   // Team series stamina rules
   TEAM: {
@@ -449,22 +475,39 @@ const CONFIG = {
   CHEER_VOLUME: 0.35             // crowd noise loudness during the round (0 = silent, 1 = loud)
 };
 /* ===== SETTINGS END ===== */
+window.CONFIG_SAVE = CONFIG.SAVE;
 
 /* ===== MODEL START (game rules, no drawing) ===== */
 class IndividualModel {
   constructor(cfg) {
     this.cfg = cfg;
+    this.c = cfg.INDIVIDUAL;
     this.kicks = 0;
     this.pressed = 0;
     this.ignored = 0;
-    this.lastAccepted = -1e9;
+    this.tapTimes = [];
+    this.credit = 0;
+    this.tokens = 1;
+    this.lastTok = -1e9;
   }
+  // Every tap counts toward your tapping speed. Kicks are earned from that speed and released
+  // no faster than MAX_KICKS_PER_SEC. No tap is rejected because of its spacing.
   tap(now) {
+    const c = this.c;
     this.pressed++;
-    if (now - this.lastAccepted < 1000 / this.cfg.MAX_TAPS_PER_SEC) { this.ignored++; return false; }
-    this.lastAccepted = now;
-    this.kicks++;
-    return true;
+    this.tapTimes.push(now);
+    while (this.tapTimes.length && now - this.tapTimes[0] >= c.TAP_WINDOW_MS) this.tapTimes.shift();
+    const r = Math.max(1, this.tapTimes.length * 1000 / c.TAP_WINDOW_MS);          // taps per second
+    const k = r <= c.ONE_TO_ONE_UNTIL ? r : c.ONE_TO_ONE_UNTIL + (r - c.ONE_TO_ONE_UNTIL) * c.EXTRA_KICK_PER_TAP;
+    this.credit = Math.min(c.CREDIT_MAX, this.credit + Math.min(1, k / r));
+    this.tokens = Math.min(c.CREDIT_MAX, this.tokens + Math.max(0, now - this.lastTok) * c.MAX_KICKS_PER_SEC / 1000);
+    this.lastTok = now;
+    if (this.credit >= 0.999 && this.tokens >= 0.999) {
+      this.credit -= 1; this.tokens -= 1; this.kicks++;
+      return true;
+    }
+    this.ignored++;
+    return false;
   }
 }
 
@@ -1256,7 +1299,7 @@ function confetti() {
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 4200);
 }
-let diamondsTotal = 0;      // test counter only (resets when the page reloads), no real wallet yet
+let diamondsTotal = 0;      // the member's real diamond total (set from the account when a result shows)
 function flyGems(amount) {
   const src = $('gemSrc'), dst = $('gemCtr'), num = $('gemN');
   if (!src || !dst || !num || !dst.animate) { diamondsTotal += amount; if (num) num.textContent = diamondsTotal; return; }
@@ -1345,7 +1388,7 @@ let me = null, ghostModel = null, bot = null, scenes = [], myScene = null, ghost
 let gradeLabels = [], gradeLast = '';
 let freezeAt = 0;             // team scene hangs still at this moment while paused or after the bell
 
-const BEST_KEY = 'mt_speedkicks_best_individual_20s';
+const BEST_KEY = 'mt_speedkicks_best_individual_20s_v2';      // new marks (S+ = 120), so old records from the old scale are not used
 function loadBest() { try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; } }
 function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {} }
 function roundSecs() { return mode === 'team' ? CONFIG.TEAM_SECONDS : CONFIG.INDIVIDUAL_SECONDS; }
@@ -1369,8 +1412,8 @@ function buildScenes() {
   scenes = []; myScene = null; ghostScene = null;
   if (mode === 'individual') {
     myScene = new Scene(dom.lanes, {
-      split: false, showScore: true,
-      sides: [{ mirror: false, sound: false, label: 'YOU', color: '#2f6bff', fighters: [{ hair: '#1d1d33', hairStyle: 'none', accent: '#2f6bff', letter: '', showBar: false }] }]
+      split: false, showScore: true, cycle: true,
+      sides: [{ mirror: false, sound: true, label: 'YOU', color: '#2f6bff', fighters: [{ hair: '#1d1d33', hairStyle: 'none', accent: '#2f6bff', letter: '', showBar: false }] }]
     });
     scenes = [myScene];
   } else if (landscapeMQ.matches) {
@@ -1390,11 +1433,52 @@ function buildScenes() {
     scenes = [g, m]; ghostScene = { scene: g, side: 0 }; myScene = { scene: m, side: 0 };
   }
 }
+/* ---------- welcome screen background: the Team-series fight, blurred, no sound ---------- */
+const MBG = { scenes: [], raf: 0, last: 0, next: [0, 0], frame: 0, landscape: null };
+function buildMenuBg() {
+  const box = $('menuBg'); if (!box) return;
+  box.textContent = ''; MBG.scenes = []; MBG.landscape = landscapeMQ.matches;
+  const nb = (arr) => arr.map(f => Object.assign({}, f, { showBar: false }));
+  const me_ = nb(FIGHTERS_ME), gh_ = nb(FIGHTERS_GHOST);
+  if (MBG.landscape) {
+    MBG.scenes = [new Scene(box, { split: true, showScore: false, cycle: true, sides: [
+      { mirror: true, sound: false, label: '', color: '#ff4057', fighters: gh_ },
+      { mirror: false, sound: false, label: '', color: '#2f6bff', fighters: me_ }] })];
+  } else {
+    MBG.scenes = [
+      new Scene(box, { split: false, showScore: false, cycle: true, sides: [{ mirror: true, sound: false, label: '', color: '#ff4057', fighters: gh_ }] }),
+      new Scene(box, { split: false, showScore: false, cycle: true, sides: [{ mirror: false, sound: false, label: '', color: '#2f6bff', fighters: me_ }] })];
+  }
+}
+function menuBgFrame() {
+  MBG.raf = requestAnimationFrame(menuBgFrame);
+  if (++MBG.frame % 2) return;                       // about 30 pictures a second is plenty for a blurred picture
+  const now = performance.now(), dt = Math.min(0.1, (now - MBG.last) / 1000); MBG.last = now;
+  const st = { stamina: [1, 1], ring: 0 };
+  const L = MBG.landscape;
+  for (let si = 0; si < 2; si++) {
+    if (now >= MBG.next[si]) {
+      if (L) MBG.scenes[0].kick(si, 0, now, 1); else MBG.scenes[si].kick(0, 0, now, 1);
+      MBG.next[si] = now + 260 + Math.random() * 140 + si * 40;
+    }
+  }
+  if (L) MBG.scenes[0].render(now, dt, [st, st]); else { MBG.scenes[0].render(now, dt, [st]); MBG.scenes[1].render(now, dt, [st]); }
+}
+function startMenuBg() {
+  try {
+    if (MBG.raf) return;
+    if (!MBG.scenes.length || MBG.landscape !== landscapeMQ.matches) buildMenuBg();
+    MBG.last = performance.now(); MBG.raf = requestAnimationFrame(menuBgFrame);
+  } catch (e) {}
+}
+function stopMenuBg() { if (MBG.raf) { cancelAnimationFrame(MBG.raf); MBG.raf = 0; } }
+
 function sceneKick(ref, fi, now, stam) {
   if (mode === 'individual') myScene.kick(0, fi, now, stam);
   else ref.scene.kick(ref.side, fi, now, stam);
 }
 landscapeMQ.addEventListener && landscapeMQ.addEventListener('change', () => {
+  if (state === 'menu') { stopMenuBg(); buildMenuBg(); startMenuBg(); }
   if (mode === 'team' && !dom.game.classList.contains('hidden')) buildScenes();
 });
 
@@ -1409,9 +1493,11 @@ function showMenu() {
   dom.countdown.classList.add('hidden');
   dom.game.classList.add('hidden');
   dom.menu.classList.remove('hidden');
+  startMenuBg();
 }
 
 function startMode(m) {
+  stopMenuBg();
   runToken++;
   mode = m;
   dom.menu.classList.add('hidden');
@@ -1514,14 +1600,23 @@ function showResult() {
   dom.countdown.classList.add('hidden');
   let html, dia, win = false;
   const member = !!window.MT_MEMBER;   // set by the sign-in check at the bottom of this page; visitors do not earn diamonds
+  const G = window.MT_GAME || null;
+  let capNote = '';
   const diaBlock = (d) => '<div class="diaRow' + (member ? '' : ' guest') + '" id="gemSrc">' + gemSVG(40) + '<span>' + d + '</span></div>' +
-    (member ? '' : '<div class="guestNote"><i>!</i><span>Sign in or sign up to earn diamonds. <a href="index.html#login">Sign in</a></span></div>');
+    (member ? (capNote ? '<div class="guestNote"><i>!</i><span>' + capNote + '</span></div>' : '') : '<div class="guestNote"><i>!</i><span>Sign in or sign up to earn diamonds. <a href="index.html#login">Sign in</a></span></div>');
+  const settle = (series, score, want) => {          // member: apply the daily limit and the cooldown, then save once
+    if (!member || !G) { if (G && G.saveGuest) G.saveGuest(series, score); else if (window.MT_GUEST) window.MT_GUEST(series, score); return want; }
+    const give = G.allowed(want);
+    if (give < want) capNote = give === 0 ? 'Daily diamond limit reached. Come back tomorrow for more!' : 'You reached today\'s diamond limit.';
+    G.save(series, score, give);
+    return give;
+  };
   if (mode === 'individual') {
     const k = me.kicks, g = gradeFor(k);
     const prevBest = loadBest();
     const isBest = k > prevBest;
     if (isBest) saveBest(k);
-    dia = g.diamonds;
+    dia = settle('ind', k, g.diamonds);
     html = '<div class="card"><h2>Time\'s up!</h2>' +
       '<div class="gradeBig" style="color:' + g.color + '">' + g.name + '</div>' +
       (isBest ? '<p class="newBest">New record!</p>' : '<p>Record: <b>' + prevBest + '</b></p>') +
@@ -1535,7 +1630,7 @@ function showResult() {
     const a = me.total, b = ghostModel.total;
     const res = a > b ? 'win' : (a < b ? 'lose' : 'draw');
     win = res === 'win';
-    dia = CONFIG.TEAM_DIAMONDS[res];
+    dia = settle('team', a, CONFIG.TEAM_DIAMONDS[res]);
     const title = res === 'win' ? 'YOU WIN!' : (res === 'lose' ? 'GHOST TEAM WINS' : 'DRAW');
     const sum = a + b, myPct = sum ? a / sum * 100 : 50;
     const secs = CONFIG.TEAM_SECONDS;
@@ -1561,13 +1656,14 @@ function showResult() {
   $('ovAgain').onclick = () => { removeGemCtr(); startMode(mode); };
   $('ovMenu').addEventListener('click', removeGemCtr);
   if (member) {          // only signed-in members get the diamond counter and the flying diamonds
+    if (G) diamondsTotal = G.diamonds - dia;      // start the counter at the real total, the flying diamonds add the new ones
     const ctr = document.createElement('div');
     ctr.className = 'gemCtr'; ctr.id = 'gemCtr';
     ctr.innerHTML = gemSVG(26) + '<span id="gemN">' + diamondsTotal + '</span>';
     document.body.appendChild(ctr);
   }
   if (win) confetti();
-  if (member) flyGems(dia);
+  if (member && dia > 0) flyGems(dia);
 }
 function removeGemCtr() { const c = $('gemCtr'); if (c) c.remove(); }
 
@@ -1652,7 +1748,7 @@ function onKickInput() {
   if (state !== 'playing') return;
   const now = performance.now();
   if (mode === 'individual') {
-    if (me.tap(now)) { myScene.kick(0, 0, now, 1); Snd.kick(); }
+    if (me.tap(now)) myScene.kick(0, 0, now, 1);        // the kick sound plays when the foot hits the pad, like the Team series
   } else {
     const ring = me.ring, stam = me.stamina[ring];
     if (me.tap(now)) sceneKick(myScene, ring, now, stam);     // the kick sound plays when the foot hits the pad
@@ -1685,6 +1781,7 @@ window.addEventListener('keydown', e => {
 });
 dom.game.addEventListener('contextmenu', e => e.preventDefault());
 
+startMenuBg();
 $('btnIndividual').onclick = () => { Snd.ensure(); startMode('individual'); };
 $('btnTeam').onclick = () => { Snd.ensure(); startMode('team'); };
 $('btnPause').onclick = () => {
@@ -1743,20 +1840,67 @@ function frame() {
 }
 </script>
 <script type="module">
-/* Is the player a signed-in, approved member? Visitors can play, but they do not earn diamonds. */
+/* Is the player a signed-in, approved member? Members earn diamonds and their best scores are saved.
+   Visitors can play too: only their best score is kept (as "Guest 001, 002..." in the coach's list). */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+const NAME = 'sk';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 try {
   const app = initializeApp({
     apiKey: "AIzaSyD5PPHVQJTSwpgp3n7Pzg1ho-QvkWynedE", authDomain: "modern-taekwondo.firebaseapp.com", projectId: "modern-taekwondo",
     storageBucket: "modern-taekwondo.firebasestorage.app", messagingSenderId: "445641799573", appId: "1:445641799573:web:aae2d94a0a37f5321d689c"
   });
   const auth = getAuth(app), db = getFirestore(app);
+  let uid = null, st = { diamonds: 0, ind: 0, team: 0, day: '', today: 0, last: 0 };
+  const lim = () => (window.CONFIG_SAVE || { DAILY_DIAMOND_CAP: 2000, COOLDOWN_MS: 20000 });
+  window.MT_GAME = {
+    get diamonds() { return st.diamonds; },
+    allowed(want) {                                   // how many of the wanted diamonds may be given now
+      const L = lim(), now = Date.now();
+      if (now - st.last < L.COOLDOWN_MS) return 0;
+      const used = st.day === today() ? st.today : 0;
+      return Math.max(0, Math.min(want, L.DAILY_DIAMOND_CAP - used));
+    },
+    save(series, score, give) {                       // ONE small write per finished round
+      if (!uid) return;
+      const day = today(), used = st.day === day ? st.today : 0, patch = {};
+      const best = Math.max(st[series] || 0, score);
+      if (give > 0) {
+        patch.diamonds = increment(give);
+        patch['games.' + NAME + '.day'] = day; patch['games.' + NAME + '.today'] = used + give; patch['games.' + NAME + '.last'] = Date.now();
+        st.diamonds += give; st.day = day; st.today = used + give; st.last = Date.now();
+      }
+      if (best > (st[series] || 0) || give > 0) { patch['games.' + NAME + '.' + series] = best; st[series] = best; }
+      if (Object.keys(patch).length) updateDoc(doc(db, 'users', uid), patch).catch(function () {});
+    },
+    saveGuest(series, score) {
+      try {
+        const key = 'mt_guest_best_' + series; const prev = parseInt(localStorage.getItem(key), 10) || 0;
+        if (score <= prev) return;
+        localStorage.setItem(key, String(score));
+        let gid = localStorage.getItem('mt_guest_id');
+        if (!gid) { gid = 'g' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('mt_guest_id', gid); }
+        const o = { at: Date.now() }; o[series === 'ind' ? 'ind' : 'team'] = score;
+        const other = series === 'ind' ? 'team' : 'ind';
+        o[other] = parseInt(localStorage.getItem('mt_guest_best_' + other), 10) || 0;
+        setDoc(doc(db, 'guestScores', gid), o, { merge: true }).catch(function () {});
+      } catch (e) {}
+    }
+  };
   onAuthStateChanged(auth, async (u) => {
-    window.MT_MEMBER = false;
+    window.MT_MEMBER = false; uid = null;
     if (!u) return;
-    try { const s = await getDoc(doc(db, 'users', u.uid)); window.MT_MEMBER = !!(s.exists() && s.data().status === 'approved'); } catch (e) {}
+    try {
+      const s = await getDoc(doc(db, 'users', u.uid));
+      const d = s.exists() ? s.data() : null;
+      if (d && d.status === 'approved') {
+        const g = (d.games && d.games[NAME]) || {};
+        uid = u.uid; st = { diamonds: d.diamonds || 0, ind: g.ind || 0, team: g.team || 0, day: g.day || '', today: g.today || 0, last: g.last || 0 };
+        window.MT_MEMBER = true;
+      }
+    } catch (e) {}
   });
 } catch (e) { window.MT_MEMBER = false; }
 </script>
