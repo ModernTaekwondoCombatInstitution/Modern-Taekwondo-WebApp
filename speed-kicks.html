@@ -420,7 +420,7 @@ const CONFIG = {
     { name: 'A',  min: 90,  diamonds: 200, color: '#2f8bff' },
     { name: 'B',  min: 60,  diamonds: 120, color: '#2fc46f' },
     { name: 'C',  min: 30,  diamonds: 80,  color: '#8a6bdc' },
-    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 39 kicks
+    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 29 kicks
   ],
 
   // Individual series tapping rules. Same tempo as the green zone of the Team series, no stamina.
@@ -437,7 +437,7 @@ const CONFIG = {
 
   // Diamonds saved to the member's account (one small write per finished round)
   SAVE: {
-    DAILY_DIAMOND_CAP: 2000,  // most diamonds one member can earn from this game in one day
+    DAILY_DIAMOND_CAP: 500,  // most diamonds one member can earn from this game in one day
     COOLDOWN_MS: 20000        // no new diamonds sooner than this after the last award
   },
 
@@ -1854,7 +1854,7 @@ try {
   });
   const auth = getAuth(app), db = getFirestore(app);
   let uid = null, st = { diamonds: 0, ind: 0, team: 0, day: '', today: 0, last: 0 };
-  const lim = () => (window.CONFIG_SAVE || { DAILY_DIAMOND_CAP: 2000, COOLDOWN_MS: 20000 });
+  const lim = () => (window.CONFIG_SAVE || { DAILY_DIAMOND_CAP: 500, COOLDOWN_MS: 20000 });
   window.MT_GAME = {
     get diamonds() { return st.diamonds; },
     allowed(want) {                                   // how many of the wanted diamonds may be given now
