@@ -435,7 +435,7 @@
   .cimg{cursor:zoom-in}
   .lb{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.93);display:flex;flex-direction:column}
   .lbs{flex:1;overflow:auto;display:flex;padding:60px 12px 78px;touch-action:pan-x pan-y pinch-zoom}
-  .lbs img{margin:auto;max-width:100%;max-height:100%;border-radius:10px;cursor:zoom-in}
+  .lbs img{margin:auto;max-width:100%;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);border-radius:10px;cursor:zoom-in}
   .lbs.z img{max-width:none;max-height:none;width:var(--zw,180%);cursor:zoom-out}
   .lb .x{top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;background:rgba(0,0,0,.6)}
   .lbz{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;z-index:2}
@@ -519,9 +519,14 @@
   .evt.j{color:#9be7b5;border-color:rgba(53,208,127,.55);background:rgba(53,208,127,.08)}
   .evt.n{color:#ffb4b4;border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.06)}
   /* v12.0 */
-  .bigback{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1.5px solid var(--line);color:var(--gold2);font:inherit;font-size:16px;font-weight:600;border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none}
+  .bigback{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid var(--line);color:var(--gold2);font:inherit;font-size:14.5px;font-weight:600;border-radius:11px;padding:7px 14px 7px 10px;cursor:pointer;text-decoration:none}
   .bigback:hover{border-color:var(--gold)}
   .bigback svg{flex:none}
+  .ahead{margin-bottom:10px}
+  .favs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .favs .sw{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+  .favs .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+  .favs .sw i{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;background:#222;color:#fff;font-style:normal;font-size:11px;line-height:17px;text-align:center;border:1px solid var(--line)}
   .fbtn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14.5px;font-weight:600;border-radius:999px;padding:7px 16px;cursor:pointer;margin:8px 0}
   .fbtn.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
   .fbtn svg{transition:transform .15s}.fbtn.on svg{transform:rotate(180deg)}
@@ -630,7 +635,7 @@
     </div>
   </div>
   <button class="nav" id="navInstall" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg> Install app</button>
-  <div class="sideFoot"><span class="inst">Modern Taekwondo Combat Institution</span><span>Malacca, Malaysia</span><span id="verLine">Version 12.0</span></div>
+  <div class="sideFoot"><span class="inst">Modern Taekwondo Combat Institution</span><span>Malacca, Malaysia</span><span id="verLine">Version 12.1</span></div>
 </nav>
 
 <main>
@@ -748,7 +753,7 @@
   </section>
 
   <section class="view page" id="v-admin">
-    <div class="ahead"><button class="link" id="aBack" data-go="admin" hidden>&larr; All categories</button></div>
+    <div class="ahead"><button class="bigback" id="aBack" type="button" hidden></button></div>
     <div class="trow"><h2 class="t" id="aTitle">Admin</h2>
       <input class="asearch tsearch" id="admSearch" type="search" placeholder="Search all students" autocomplete="off" hidden>
       <input class="asearch tsearch" id="feeSearch" type="search" placeholder="Search training center" autocomplete="off" hidden>
@@ -797,7 +802,8 @@
         <label for="anTitle">Title</label><input type="text" id="anTitle" placeholder="For example: Grading day">
         <label for="anText">Message</label><textarea id="anText" placeholder="For example: Grading is on Saturday 9am at the main hall."></textarea>
         <label for="anColor">Colour of the top strip</label>
-        <div class="colrow"><input type="color" id="anColor" value="#ffc928"><span class="hint" style="margin:0">Pick any colour, for example red for big news and blue for small news.</span></div>
+        <div class="colrow"><input type="color" id="anColor" value="#ffc928"><button class="btn ghost" id="anFavAdd" type="button" style="padding:6px 14px;font-size:14px">Save colour</button><span class="hint" style="margin:0">Pick any colour, for example red for big news and blue for small news.</span></div>
+        <div class="favs" id="anFavs"></div>
         <label for="anPic">Picture or poster (optional)</label>
         <input type="file" id="anPic" accept="image/*">
         <img class="anpic" id="anPicTh" alt="" hidden>
@@ -827,17 +833,17 @@
         <button class="cat" data-fee="bank"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><b>Bank details</b><span>Account and QR code for each training center.</span></button>
       </div></div>
       <div id="feeSchools" hidden>
-        <div class="shead"><button class="link" id="feeBack0">&larr; Fees</button><h3 id="feeTitle0"></h3></div>
+        <div class="shead"><button hidden class="link" id="feeBack0">&larr; Fees</button><h3 id="feeTitle0"></h3></div>
         <div class="hint" id="feeSum0"></div>
         <div id="feeGrid"></div>
       </div>
       <div id="feeView" hidden>
-        <div class="shead"><button class="link" id="feeBack">&larr; Training centers / schools</button><h3 id="feeTitle"></h3></div>
+        <div class="shead"><button hidden class="link" id="feeBack">&larr; Training centers / schools</button><h3 id="feeTitle"></h3></div>
         <div class="hint" id="feeSum"></div>
         <div class="list" id="feeList"></div>
       </div>
       <div id="feeBankBox" hidden>
-        <div class="shead"><button class="link" id="bankBack">&larr; Fees</button><h3>Bank details</h3></div>
+        <div class="shead"><button hidden class="link" id="bankBack">&larr; Fees</button><h3>Bank details</h3></div>
         <p class="hint">Each training center uses one bank detail. One bank detail can be shared by several training centers. Students see only the one for their own training center when they tap Pay now.</p>
         <div id="bankList"></div>
         <div class="edbar"><button class="btn ghost" id="bkAdd" type="button">Add bank details</button><button class="btn gold" id="bkSave" type="button">Save all bank details</button><span class="amsg" id="bkMsg"></span></div>
@@ -869,7 +875,7 @@
         <div class="cat" style="opacity:.6;cursor:default"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M12 10l-5 3M12 10l5-2M12 14l-4 6M12 14l5 5"/></svg></span><b>Patterns</b><em>Coming soon</em></div>
       </div></div>
       <div id="gmView" hidden>
-        <div class="shead"><button class="link" id="gmBack">&larr; Games</button><h3 id="gmTitle">Virtual Speed Kicks</h3></div>
+        <div class="shead"><button hidden class="link" id="gmBack">&larr; Games</button><h3 id="gmTitle">Virtual Speed Kicks</h3></div>
         <div class="tabs"><button class="fc on" data-gs="ind" type="button">Individual series</button><button class="fc" data-gs="team" type="button">Team series</button><button class="btn ghost" id="gmRefresh" type="button" style="padding:5px 14px;font-size:14px">Refresh</button><button class="btn ghost" id="gmClear" type="button" style="padding:5px 14px;font-size:14px">Clear guests</button></div>
         <div class="hint" id="gmSum"></div>
         <div class="list" id="gmList"></div>
@@ -1265,7 +1271,7 @@
     shop: ['Manage the MT Shop.', ['Add, edit and delete products', 'Price, photos, description and stock status', 'Orders: waiting, shipping, delivered', 'Pay with coins or bank transfer']],
     attendance: ['Take attendance inside this web app.', ['Take attendance for each class', 'Students see their own present and absent dates']]
   };
-  var APP_VERSION = '12.0';
+  var APP_VERSION = '12.1';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -1273,12 +1279,13 @@
   var curRoute = 'home';
   function go(route){
     var parts = String(route || 'home').split('/'), name = parts[0], sub = parts[1] || '', arg = parts.slice(2).join('/'), B = document.body.classList;
-    if (name === 'login' || name === 'signup') { try { history.replaceState(null, '', '#home'); } catch (e) {} setTimeout(function(){ openModal(name === 'login' ? 'mLogin' : 'mSignup'); }, 60); name = 'home'; }
+    if (name === 'login' || name === 'signup') { try { history.replaceState(history.state, '', '#home'); } catch (e) {} setTimeout(function(){ openModal(name === 'login' ? 'mLogin' : 'mSignup'); }, 60); name = 'home'; }
     if (VIEWS.indexOf(name) < 0) name = 'home';
     if ((name === 'announcements' || name === 'profile') && !B.contains('in')) name = 'home';
     if (name === 'admin' && !B.contains('is-admin')) { name = 'home'; }
     if (name !== 'admin') { sub = ''; arg = ''; }
     if (name === 'admin' && sub && sub !== 'website' && !ADMIN_PAGES[sub]) sub = '';
+    window.__route = [name, sub, arg].filter(Boolean).join('/');
     var editing = (name === 'admin' && sub === 'website'), view = editing ? 'home' : name;
     var wasEditing = B.contains('editing');
     B.toggle('editing', editing);
@@ -1305,7 +1312,40 @@
     window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: name, sub: sub, arg: arg, route: full } }));
   }
-  function navigate(route){ if (('#' + route) === location.hash) go(route); else location.hash = '#' + route; }
+  function navigate(route){            // moving around replaces the page address, so Back never walks through every page you opened
+    if (('#' + route) !== location.hash) { try { history.replaceState(history.state, '', '#' + route); } catch (e) { location.hash = '#' + route; return; } }
+    go(route);
+  }
+  function parentRoute(r){             // where the Back button of the phone goes from here
+    var p = String(r || 'home').split('/'); if (!p[0]) p = ['home'];
+    if (p[0] === 'home') return null;
+    if (p[0] === 'admin' && p.length > 1) return p.slice(0, -1).join('/');
+    return p[0] === 'admin' ? 'home' : 'home';
+  }
+  var exitArmed = false, exitT = null;
+  function overlayOpen(){
+    if (!$('lb').hidden) { lbClose(); return true; }
+    var m = document.querySelector('.modal.on'); if (m) { closeModals(); return true; }
+    if (!$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); return true; }
+    if (document.body.classList.contains('menu')) { document.body.classList.remove('menu'); $('burger').setAttribute('aria-expanded', 'false'); return true; }
+    return false;
+  }
+  try {
+    if (!(history.state && (history.state.mtS || history.state.mtC))) { history.replaceState({ mtS: 1 }, '', location.href); history.pushState({ mtC: 1 }, '', location.href); }
+  } catch (e) {}
+  window.addEventListener('popstate', function(){
+    var st = history.state || {};
+    if (st.mtC) { go(location.hash.replace('#', '')); return; }                // forward button: just show the page
+    if (!st.mtS) return;
+    var cur = window.__route || 'home';
+    function stay(route){ try { history.pushState({ mtC: 1 }, '', '#' + route); } catch (e) {} }
+    if (overlayOpen()) { stay(cur); return; }
+    var up = parentRoute(cur);
+    if (up) { stay(up); go(up); return; }
+    if (exitArmed) { exitArmed = false; clearTimeout(exitT); history.back(); return; }      // second Back: leave the app
+    exitArmed = true; clearTimeout(exitT); exitT = setTimeout(function(){ exitArmed = false; }, 2200);
+    stay('home'); toast('Press back again to exit');
+  });
   window.MTUI = { toast: toast, applyContent: function(c){ applyContent(c); }, setContentSource: function(f){ window.__content = f; }, defaults: { slides: DEFAULT_SLIDES, achievements: ACHIEVEMENTS, about: ABOUT }, slideEl: function(s, i){ return slideEl(s, i); }, go: navigate, refresh: function(){ go(location.hash.replace('#', '') || 'home'); }, closeModals: function(){ closeModals(); }, openModal: function(id){ openModal(id); }, lbOpen: function(u){ lbOpen(u); } };
   document.querySelectorAll('[data-go]').forEach(function(el){
     el.addEventListener('click', function(e){ e.preventDefault(); navigate(el.getAttribute('data-go')); });
@@ -1990,12 +2030,6 @@ const FIELD_DEFS = [['cls', 'Class type'], ['tm', 'TM number'], ['ic', 'IC numbe
 const tmShow = (v) => v ? 'TM ' + v : '';
 function fieldVal(m, k){ return { cls: className(m.classId), tm: tmShow(m.tm), ic: m.ic, parent: m.parentName, phone: m.parentPhone, notes: m.notes }[k]; }
 function schoolDetail(box, g){
-  const head = el('div', 'shead');
-  const back = el('button', 'bigback'); back.type = 'button';
-  back.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-  back.appendChild(document.createTextNode('All schools / training centers'));
-  back.addEventListener('click', function(){ window.MTUI.go('admin/members'); });
-  head.appendChild(back); box.appendChild(head);
   box.appendChild(el('h3', 'schline', g.name + '  (' + g.list.length + ')'));
   const fb = el('button', 'fbtn' + (filtOpen ? ' on' : '')); fb.type = 'button';
   fb.innerHTML = '<span>Filter</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -2126,6 +2160,18 @@ function paintTools(){
   }
   $('feeSearch').placeholder = feeSch ? 'Search students in this training center' : 'Search training center';
 }
+const BK_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+let bkRoute = 'admin';
+function paintBack(){
+  const b = $('aBack'), sub = RT.sub, arg = RT.arg ? RT.arg.split('/') : [];
+  let label = 'All categories'; bkRoute = 'admin';
+  if (sub === 'members' && openSch) { label = 'All schools / training centers'; bkRoute = 'admin/members'; }
+  else if (sub === 'fees' && feeMode && feeSch) { label = 'Training centers / schools'; bkRoute = 'admin/fees/' + feeMode; }
+  else if (sub === 'fees' && feeMode) { label = 'Fees'; bkRoute = 'admin/fees'; }
+  else if (sub === 'games' && gmGame) { label = 'Games'; bkRoute = 'admin/games'; }
+  b.hidden = !sub; b.innerHTML = BK_ARROW; b.appendChild(document.createTextNode(label));
+}
+$('aBack').addEventListener('click', function(){ window.MTUI.go(bkRoute); });
 document.addEventListener('mt:view', function(ev){
   const d = ev.detail;
   RT = { name: d.name, sub: d.sub, arg: d.arg || '' };
@@ -2142,7 +2188,7 @@ document.addEventListener('mt:view', function(ev){
   if (adm && d.sub === 'security') openSecurity();
   if (adm && d.sub === 'fees') { feeMode = args[0] || null; feeSch = args[1] || null; $('feeSearch').value = ''; showFees(); if (!members.length) loadAdmin(false).then(showFees); }
   if (adm && d.sub === 'games') { gmGame = args[0] || null; gmShow(); }
-  if (adm) $('aBack').hidden = !d.sub || (d.sub === 'members' && !!openSch) || (d.sub === 'fees' && !!feeMode);
+  if (adm) paintBack();
   if (adm && d.sub === 'version') paintVersion();
   if (d.name === 'announcements') loadAnnouncements();
   if (d.name === 'profile') loadProfile();
@@ -2509,6 +2555,29 @@ async function loadAnnouncements(){
 }
 function paintAnSel(){ $('anSel').hidden = document.querySelector('input[name=anTo]:checked').value !== 'sel'; }
 document.querySelectorAll('input[name=anTo]').forEach(function(r){ r.addEventListener('change', paintAnSel); });
+let favCols = [];
+function paintFavs(){
+  const box = $('anFavs'); if (!box) return; box.textContent = '';
+  const cur = $('anColor').value.toLowerCase();
+  favCols.forEach(function(c){
+    const b = el('button', 'sw' + (c === cur ? ' on' : '')); b.type = 'button'; b.style.background = c; b.title = c; b.setAttribute('aria-label', 'Use colour ' + c);
+    b.addEventListener('click', function(e){ if (e.target.tagName === 'I') return; $('anColor').value = c; paintFavs(); });
+    const x = el('i', '', '\u00d7'); x.title = 'Remove this colour'; x.addEventListener('click', function(e){ e.stopPropagation(); favCols = favCols.filter(function(k){ return k !== c; }); saveFavs(); paintFavs(); });
+    b.appendChild(x); box.appendChild(b);
+  });
+  if (!favCols.length) box.appendChild(el('span', 'hint', 'Your favourite colours show here. Pick a colour, then press Save colour.'));
+}
+async function saveFavs(){
+  try { localStorage.setItem('mt_favcols', JSON.stringify(favCols)); } catch (_) {}
+  try { if (current) { await updateDoc(doc(db, 'users', current.uid), { favCols: favCols }); current.profile.favCols = favCols; } } catch (e) { qchk(e); }
+}
+function loadFavs(){
+  let l = current && current.profile && Array.isArray(current.profile.favCols) ? current.profile.favCols : null;
+  if (!l) { try { l = JSON.parse(localStorage.getItem('mt_favcols') || '[]'); } catch (_) { l = []; } }
+  favCols = (l || []).filter(function(c){ return /^#[0-9a-f]{6}$/.test(c); }).slice(0, 14); paintFavs();
+}
+$('anFavAdd').addEventListener('click', function(){ const c = $('anColor').value.toLowerCase(); if (favCols.indexOf(c) >= 0) return; favCols.unshift(c); favCols = favCols.slice(0, 14); saveFavs(); paintFavs(); });
+$('anColor').addEventListener('input', paintFavs);
 let anImg = '', anFile = null;
 function paintAnPic(){ const has = !!(anFile || anImg); $('anPicTh').hidden = !has; $('anPicX').hidden = !has; if (anFile) $('anPicTh').src = URL.createObjectURL(anFile); else if (anImg) $('anPicTh').src = anImg; }
 $('anPic').addEventListener('change', function(){ const f = $('anPic').files[0]; if (!f) return; anFile = f; anImg = ''; paintAnPic(); });
@@ -2531,7 +2600,7 @@ async function loadAnAdm(){
   if (!current || current.profile.role !== 'admin') return;
   if (!members.length) await loadAdmin(false);
   await loadClasses();
-  paintUntil(); paintAnSel();
+  paintUntil(); paintAnSel(); loadFavs();
   const sch = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ sch[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
   const box = $('anSchools'); box.textContent = '';
   Object.keys(sch).sort().forEach(function(k){
@@ -2998,12 +3067,21 @@ $('clsSave').addEventListener('click', async function(){
 
 /* ---------------- version control (beta = version A, main = version B) ---------------- */
 let vcSel = new Set(), vcCls = new Set();
+const vcPool = () => members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; });
 function isBetaUser(p){ return !!(p && (p.beta === true || (p.classId && (classes.filter(function(c){ return c.id === p.classId && c.beta; }).length)))); }
 async function betaRoute(p){            // beta students open the beta site by themselves; everyone else stays on the main site
-  if (!current || !p || p.role === 'admin') return;
+  if (!current || !p) return;
   try {
     await loadClasses();
     const want = isBetaUser(p);
+    if (p.role === 'admin') {            // the admin can open both; a chosen admin is sent to the beta once per visit
+      if (want && !window.MT_BETA && !sessionStorage.getItem('mt_beta_once')) {
+        sessionStorage.setItem('mt_beta_once', '1');
+        const r = await fetch('beta/index.html', { method: 'HEAD', cache: 'no-store' });
+        if (r.ok) location.replace('beta/' + location.hash);
+      }
+      return;
+    }
     if (want && !window.MT_BETA) {
       const r = await fetch('beta/index.html', { method: 'HEAD', cache: 'no-store' });
       if (r.ok) location.replace('beta/' + location.hash);
@@ -3014,7 +3092,7 @@ function paintVersion(){
   const now = $('vcNow'); now.textContent = '';
   now.appendChild(el('div', '', 'Version ' + window.MT_VERSION + (window.MT_BETA ? '  (beta, version A)' : '  (main, version B)')));
   if (!members.length) { loadAdmin(false).then(paintVersion); return; }
-  vcSel = new Set(realPool().filter(function(m){ return m.beta === true; }).map(function(m){ return m.uid; }));
+  vcSel = new Set(vcPool().filter(function(m){ return m.beta === true; }).map(function(m){ return m.uid; }));
   vcCls = new Set(classes.filter(function(c){ return c.beta; }).map(function(c){ return c.id; }));
   const box = $('vcClasses'); box.textContent = '';
   classes.forEach(function(c){
@@ -3026,17 +3104,17 @@ function paintVersion(){
 }
 function paintVcNames(){
   $('vcCount').textContent = vcSel.size + (vcSel.size === 1 ? ' student chosen' : ' students chosen');
-  $('vcNames').textContent = realPool().filter(function(m){ return vcSel.has(m.uid); }).map(function(m){ return m.fullName || m.username; }).join(', ');
+  $('vcNames').textContent = vcPool().filter(function(m){ return vcSel.has(m.uid); }).map(function(m){ return m.fullName || m.username; }).join(', ');
 }
 $('vcPick').addEventListener('click', async function(){
-  const pool = realPool();
-  const sel = await pickStudents({ title: 'Students who use the beta', note: 'Tick the students who try the beta version first.', pool: pool, selected: new Set(vcSel), back: null });
+  const pool = vcPool();
+  const sel = await pickStudents({ title: 'Students and coaches who use the beta', note: 'Tick the students and coaches who try the beta version first.', tag: function(m){ return m.role === 'admin' ? 'Admin' : ''; }, pool: pool, selected: new Set(vcSel), back: null });
   if (sel) { vcSel = sel; paintVcNames(); }
 });
 $('vcSave').addEventListener('click', async function(){
   const b = $('vcSave'); b.disabled = true; $('vcMsg').textContent = 'Saving...';
   try {
-    for (const m of realPool()) {
+    for (const m of vcPool()) {
       const on = vcSel.has(m.uid);
       if (on !== (m.beta === true)) { await updateDoc(doc(db, 'users', m.uid), { beta: on ? true : DEL }); if (on) m.beta = true; else delete m.beta; }
     }
