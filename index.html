@@ -524,9 +524,10 @@
   .bigback svg{flex:none}
   .ahead{margin-bottom:10px}
   .favs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-  .favs .sw{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+  .favs .fw{position:relative;display:inline-block;margin:6px 8px 6px 2px}
+  .favs .sw{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
   .favs .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
-  .favs .sw i{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;background:#222;color:#fff;font-style:normal;font-size:11px;line-height:17px;text-align:center;border:1px solid var(--line)}
+  .favs .fx{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:#e5484d;color:#fff;border:2px solid #fff;font:700 16px/1 system-ui,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
   .fbtn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14.5px;font-weight:600;border-radius:999px;padding:7px 16px;cursor:pointer;margin:8px 0}
   .fbtn.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
   .fbtn svg{transition:transform .15s}.fbtn.on svg{transform:rotate(180deg)}
@@ -635,7 +636,7 @@
     </div>
   </div>
   <button class="nav" id="navInstall" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg> Install app</button>
-  <div class="sideFoot"><span class="inst">Modern Taekwondo Combat Institution</span><span>Malacca, Malaysia</span><span id="verLine">Version 12.1</span></div>
+  <div class="sideFoot"><span class="inst">Modern Taekwondo Combat Institution</span><span>Malacca, Malaysia</span><span id="verLine">Version 12.2</span></div>
 </nav>
 
 <main>
@@ -1271,7 +1272,7 @@
     shop: ['Manage the MT Shop.', ['Add, edit and delete products', 'Price, photos, description and stock status', 'Orders: waiting, shipping, delivered', 'Pay with coins or bank transfer']],
     attendance: ['Take attendance inside this web app.', ['Take attendance for each class', 'Students see their own present and absent dates']]
   };
-  var APP_VERSION = '12.1';
+  var APP_VERSION = '12.2';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -1331,7 +1332,16 @@
     return false;
   }
   try {
-    if (!(history.state && (history.state.mtS || history.state.mtC))) { history.replaceState({ mtS: 1 }, '', location.href); history.pushState({ mtC: 1 }, '', location.href); }
+    var hs0 = history.state || {};
+    if (!(hs0.mtS || hs0.mtC)) {
+      history.replaceState({ mtS: 1 }, '', location.href);
+      var guardEv = ['pointerup', 'click', 'touchend', 'keydown'];
+      var armGuard = function(){          // phone browsers skip history entries made before the first tap, so the guard is added on the first tap
+        guardEv.forEach(function(n){ document.removeEventListener(n, armGuard, true); });
+        try { if (!(history.state && history.state.mtC)) history.pushState({ mtC: 1 }, '', location.href); } catch (e) {}
+      };
+      guardEv.forEach(function(n){ document.addEventListener(n, armGuard, true); });
+    }
   } catch (e) {}
   window.addEventListener('popstate', function(){
     var st = history.state || {};
@@ -2560,10 +2570,12 @@ function paintFavs(){
   const box = $('anFavs'); if (!box) return; box.textContent = '';
   const cur = $('anColor').value.toLowerCase();
   favCols.forEach(function(c){
+    const w = el('span', 'fw');
     const b = el('button', 'sw' + (c === cur ? ' on' : '')); b.type = 'button'; b.style.background = c; b.title = c; b.setAttribute('aria-label', 'Use colour ' + c);
-    b.addEventListener('click', function(e){ if (e.target.tagName === 'I') return; $('anColor').value = c; paintFavs(); });
-    const x = el('i', '', '\u00d7'); x.title = 'Remove this colour'; x.addEventListener('click', function(e){ e.stopPropagation(); favCols = favCols.filter(function(k){ return k !== c; }); saveFavs(); paintFavs(); });
-    b.appendChild(x); box.appendChild(b);
+    b.addEventListener('click', function(){ $('anColor').value = c; paintFavs(); });
+    const x = el('button', 'fx', '\u00d7'); x.type = 'button'; x.title = 'Delete this colour'; x.setAttribute('aria-label', 'Delete colour ' + c);
+    x.addEventListener('click', function(){ favCols = favCols.filter(function(k){ return k !== c; }); saveFavs(); paintFavs(); });
+    w.appendChild(b); w.appendChild(x); box.appendChild(w);
   });
   if (!favCols.length) box.appendChild(el('span', 'hint', 'Your favourite colours show here. Pick a colour, then press Save colour.'));
 }
@@ -3079,7 +3091,7 @@ async function betaRoute(p){            // beta students open the beta site by t
         sessionStorage.setItem('mt_beta_once', '1');
         const r = await fetch('beta/index.html', { method: 'HEAD', cache: 'no-store' });
         if (r.ok) location.replace('beta/' + location.hash);
-      }
+      } else if (!want && window.MT_BETA) location.replace('../' + location.hash);
       return;
     }
     if (want && !window.MT_BETA) {
