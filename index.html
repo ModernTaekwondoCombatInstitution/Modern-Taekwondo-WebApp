@@ -228,6 +228,8 @@
   .lockmsg .card{max-width:380px;text-align:center;background:linear-gradient(180deg,#221d0d,#131108);border-color:var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.6)}
   .lockmsg .ico{margin:0 auto}
   .lockmsg .acts{justify-content:center;margin-top:14px}
+  body.att-on .wa{display:none}
+  #attFrame{display:block;width:100%;height:560px;border:0;border-radius:12px;background:#0d0a06}
   .wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:60;transition:transform .12s}
   .wa:hover{transform:scale(1.07)}
   .asearch{width:100%;max-width:420px;font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:10px 13px;outline:none;margin:2px 0 12px}
@@ -922,6 +924,10 @@
       </div>
     </div>
 
+    <div class="apane" id="ap-attendance" hidden>
+      <div id="attHost"></div>
+    </div>
+
     <div class="apane" id="ap-soon" hidden>
       <div class="card" style="max-width:560px"><p id="soonDesc"></p><ul id="soonList" style="color:var(--muted);margin:10px 0 0;padding-left:20px"></ul><span class="soon">Coming soon</span></div>
     </div>
@@ -1292,8 +1298,7 @@
     version: ['Version control', 'Choose who tries the beta version first.']
   };
   var SOON = {
-    shop: ['Manage the MT Shop.', ['Add, edit and delete products', 'Price, photos, description and stock status', 'Orders: waiting, shipping, delivered', 'Pay with coins or bank transfer']],
-    attendance: ['Take attendance inside this web app.', ['Take attendance for each class', 'Students see their own present and absent dates']]
+    shop: ['Manage the MT Shop.', ['Add, edit and delete products', 'Price, photos, description and stock status', 'Orders: waiting, shipping, delivered', 'Pay with coins or bank transfer']]
   };
   (function(){                        // loading screen: shown while the app starts, then it fades out
     var boot = document.getElementById('boot'), t0 = Date.now(), done = false;
@@ -1302,7 +1307,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '12.4';
+  var APP_VERSION = '13.0';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -1325,17 +1330,19 @@
     document.querySelectorAll('.nav').forEach(function(n){ n.classList.toggle('on', n.getAttribute('data-go') === full); });
     if (name === 'admin') $('grpAdmin').classList.add('open');
     $('editbar').hidden = !editing;
+    B.toggle('att-on', name === 'admin' && sub === 'attendance' && !editing);
     if (name === 'admin' && !editing) {
       var show = sub ? (SOON[sub] ? 'soon' : sub) : 'hub';
       document.querySelectorAll('.apane').forEach(function(p){ p.hidden = p.id !== 'ap-' + show; });
       $('aBack').hidden = !sub;
       $('aTitle').textContent = sub ? ADMIN_PAGES[sub][0] : 'Admin';
       $('aSub').textContent = sub ? ADMIN_PAGES[sub][1] : 'Choose what you want to manage.';
-      $('aSub').hidden = (sub === 'members');
+      $('aSub').hidden = (sub === 'members' || sub === 'attendance');
       $('aTools').hidden = (sub !== 'members');
       if (SOON[sub]) { $('soonDesc').textContent = SOON[sub][0]; $('soonList').innerHTML = SOON[sub][1].map(function(x){ return '<li>' + esc(x) + '</li>'; }).join(''); }
     }
     if (wasEditing !== editing && window.__content) applyContent(window.__content());
+    if (name === 'admin' && sub === 'attendance' && !editing) attGo(arg);
     curRoute = full;
     document.body.classList.remove('menu');
     $('burger').setAttribute('aria-expanded', 'false');
@@ -1343,6 +1350,44 @@
     window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: name, sub: sub, arg: arg, route: full } }));
   }
+  /* Attendance: the attendance screens live in attendance.html, shown inside the Admin page. The two pages tell each other
+     where they are, so the phone Back button and the Back button above the title work the same as everywhere else. */
+  var attWin = null, attReady = false, attModal = false, attParts = [];
+  function attFrame(){
+    var f = document.getElementById('attFrame');
+    if (!f) {
+      f = document.createElement('iframe'); f.id = 'attFrame'; f.title = 'Attendance'; f.src = 'attendance.html';
+      f.setAttribute('allow', 'clipboard-write'); document.getElementById('attHost').appendChild(f); attReady = false; attWin = f.contentWindow;
+    }
+    return f;
+  }
+  function attFit(){                  // the attendance page fills the screen below the title, so its own bottom bars stay in view
+    var f = document.getElementById('attFrame'); if (!f || !document.body.classList.contains('att-on')) return;
+    var top = f.getBoundingClientRect().top + window.scrollY, h = Math.max(420, window.innerHeight - (top - window.scrollY) - 6);
+    f.style.height = h + 'px';
+  }
+  window.addEventListener('resize', attFit);
+  function attGo(arg){
+    attParts = arg ? String(arg).split('/') : [];
+    var f = attFrame(); attWin = f.contentWindow; setTimeout(attFit, 0); setTimeout(attFit, 300);
+    if (attReady && attWin) { try { attWin.postMessage({ type: 'route', parts: attParts }, location.origin); } catch (e) {} }
+  }
+  window.addEventListener('message', function(e){
+    var f = document.getElementById('attFrame');
+    if (!f || e.origin !== location.origin || e.source !== f.contentWindow) return;
+    var m = e.data || {};
+    if (m.type === 'ready') { attReady = true; try { f.contentWindow.postMessage({ type: 'route', parts: attParts }, location.origin); } catch (x) {} }
+    else if (m.type === 'tap') { fillHistory(); }
+    else if (m.type === 'modal') { attModal = !!m.open; }
+    else if (m.type === 'route') {
+      attParts = (m.parts || []).filter(Boolean);
+      var arg = attParts.join('/'), full = 'admin/attendance' + (arg ? '/' + arg : '');
+      window.__route = full;
+      try { history.replaceState(history.state, '', '#' + full); } catch (x) {}
+      document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: 'admin', sub: 'attendance', arg: arg, route: 'admin/attendance' } }));
+      fillHistory(); window.scrollTo(0, 0); attFit();
+    }
+  });
   function navigate(route){            // moving around replaces the page address, so Back never walks through every page you opened
     if (('#' + route) !== location.hash) { try { history.replaceState(history.state, '', '#' + route); } catch (e) { location.hash = '#' + route; return; } }
     go(route); fillHistory();
@@ -1359,6 +1404,7 @@
   function bkIdx(){ var s = history.state; return (s && s.mt && typeof s.i === 'number') ? s.i : 0; }
   var bkLast = 0;
   function overlayOpen(){
+    if (attModal && document.body.classList.contains('att-on')) { try { document.getElementById('attFrame').contentWindow.postMessage({ type: 'closeModal' }, location.origin); } catch (e) {} attModal = false; return true; }
     if (!$('lb').hidden) { lbClose(); return true; }
     var m = document.querySelector('.modal.on'); if (m) { closeModals(); return true; }
     if (!$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); return true; }
@@ -2218,6 +2264,8 @@ function paintBack(){
   else if (sub === 'fees' && feeMode && feeSch) { label = 'Training centers / schools'; bkRoute = 'admin/fees/' + feeMode; }
   else if (sub === 'fees' && feeMode) { label = 'Fees'; bkRoute = 'admin/fees'; }
   else if (sub === 'games' && gmGame) { label = 'Games'; bkRoute = 'admin/games'; }
+  else if (sub === 'attendance' && arg.length > 1) { label = 'School'; bkRoute = 'admin/attendance/' + arg[0]; }
+  else if (sub === 'attendance' && arg.length) { label = 'Attendance'; bkRoute = 'admin/attendance'; }
   b.hidden = !sub; b.innerHTML = BK_ARROW; b.appendChild(document.createTextNode(label));
 }
 $('aBack').addEventListener('click', function(){ window.MTUI.go(bkRoute); });
