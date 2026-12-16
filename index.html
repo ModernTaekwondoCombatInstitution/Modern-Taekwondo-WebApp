@@ -229,7 +229,14 @@
   .lockmsg .ico{margin:0 auto}
   .lockmsg .acts{justify-content:center;margin-top:14px}
   body.att-on .wa{display:none}
-  #attFrame{display:block;width:100%;height:560px;border:0;border-radius:12px;background:#0d0a06}
+  #attHost{min-height:200px;color:var(--muted)}
+  body.att-on footer{display:none}
+  @media (max-width:720px){
+    body.att-on .ahead{float:left;margin-right:12px}
+    body.att-on .trow{margin-bottom:10px}
+    body.att-on .trow h2.t{font-size:24px;line-height:46px}
+    body.att-on #ap-attendance{clear:both}
+  }
   .wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:60;transition:transform .12s}
   .wa:hover{transform:scale(1.07)}
   .asearch{width:100%;max-width:420px;font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:10px 13px;outline:none;margin:2px 0 12px}
@@ -1307,7 +1314,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.0';
+  var APP_VERSION = '13.1';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -1350,44 +1357,40 @@
     window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: name, sub: sub, arg: arg, route: full } }));
   }
-  /* Attendance: the attendance screens live in attendance.html, shown inside the Admin page. The two pages tell each other
-     where they are, so the phone Back button and the Back button above the title work the same as everywhere else. */
-  var attWin = null, attReady = false, attModal = false, attParts = [];
-  function attFrame(){
-    var f = document.getElementById('attFrame');
-    if (!f) {
-      f = document.createElement('iframe'); f.id = 'attFrame'; f.title = 'Attendance'; f.src = 'attendance.html';
-      f.setAttribute('allow', 'clipboard-write'); document.getElementById('attHost').appendChild(f); attReady = false; attWin = f.contentWindow;
-    }
-    return f;
+  /* Attendance: the attendance screens (attendance.js + attendance.css) are built into this page inside Admin. They are kept in
+     their own shadow box so their styles never mix with the rest of the page, and they tell this page where they are, so the phone Back
+     button and the Back button above the title work the same as everywhere else. */
+  var attMounted = false, attLoading = false, attModal = false, attParts = [];
+  function loadScript(src){
+    return new Promise(function(res, rej){ var t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = function(){ rej(new Error('Could not load ' + src)); }; document.head.appendChild(t); });
   }
-  function attFit(){                  // the attendance page fills the screen below the title, so its own bottom bars stay in view
-    var f = document.getElementById('attFrame'); if (!f || !document.body.classList.contains('att-on')) return;
-    var top = f.getBoundingClientRect().top + window.scrollY, h = Math.max(420, window.innerHeight - (top - window.scrollY) - 6);
-    f.style.height = h + 'px';
-  }
-  window.addEventListener('resize', attFit);
   function attGo(arg){
     attParts = arg ? String(arg).split('/') : [];
-    var f = attFrame(); attWin = f.contentWindow; setTimeout(attFit, 0); setTimeout(attFit, 300);
-    if (attReady && attWin) { try { attWin.postMessage({ type: 'route', parts: attParts }, location.origin); } catch (e) {} }
+    if (attMounted) { window.MTAttendance.setClasses(window.MTAttBridge.classes()); window.MTAttendance.apply(attParts); return; }
+    if (attLoading) return; attLoading = true;
+    var want = attParts.slice();
+    var host = document.getElementById('attHost'); host.textContent = 'Loading attendance...';
+    Promise.resolve(window.MTAttSrc ? window.MTAttSrc.ready() : null).then(function(){
+      var box = document.createElement('div'), root = box.attachShadow({ mode: 'open' });
+      root.innerHTML = '<link rel="stylesheet" href="attendance.css"><div id="app"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div>';
+      host.textContent = ''; host.appendChild(box);
+      return loadScript('xlsx.style.min.js').then(function(){ return loadScript('attendance.js'); }).then(function(){ return window.MTAttendance.mount(root); });
+    }).then(function(){ attMounted = true; attLoading = false; attParts = want; window.MTAttendance.apply(want); })
+      .catch(function(e){ attLoading = false; host.textContent = 'Attendance could not load. Check your internet and reopen this page. (' + (e && e.message || e) + ')'; });
   }
-  window.addEventListener('message', function(e){
-    var f = document.getElementById('attFrame');
-    if (!f || e.origin !== location.origin || e.source !== f.contentWindow) return;
-    var m = e.data || {};
-    if (m.type === 'ready') { attReady = true; try { f.contentWindow.postMessage({ type: 'route', parts: attParts }, location.origin); } catch (x) {} }
-    else if (m.type === 'tap') { fillHistory(); }
-    else if (m.type === 'modal') { attModal = !!m.open; }
-    else if (m.type === 'route') {
-      attParts = (m.parts || []).filter(Boolean);
+  window.MTAttBridge = {
+    classes: function(){ return window.MTAttSrc ? window.MTAttSrc.classes() : null; },
+    members: function(){ return window.MTAttSrc.members(); },
+    modal: function(open){ attModal = !!open; },
+    route: function(parts){
+      attParts = (parts || []).filter(Boolean);
       var arg = attParts.join('/'), full = 'admin/attendance' + (arg ? '/' + arg : '');
       window.__route = full;
       try { history.replaceState(history.state, '', '#' + full); } catch (x) {}
       document.dispatchEvent(new CustomEvent('mt:view', { detail: { name: 'admin', sub: 'attendance', arg: arg, route: 'admin/attendance' } }));
-      fillHistory(); window.scrollTo(0, 0); attFit();
+      fillHistory();
     }
-  });
+  };
   function navigate(route){            // moving around replaces the page address, so Back never walks through every page you opened
     if (('#' + route) !== location.hash) { try { history.replaceState(history.state, '', '#' + route); } catch (e) { location.hash = '#' + route; return; } }
     go(route); fillHistory();
@@ -1404,7 +1407,7 @@
   function bkIdx(){ var s = history.state; return (s && s.mt && typeof s.i === 'number') ? s.i : 0; }
   var bkLast = 0;
   function overlayOpen(){
-    if (attModal && document.body.classList.contains('att-on')) { try { document.getElementById('attFrame').contentWindow.postMessage({ type: 'closeModal' }, location.origin); } catch (e) {} attModal = false; return true; }
+    if (attModal && document.body.classList.contains('att-on')) { try { window.MTAttendance.closeModal(); } catch (e) {} attModal = false; return true; }
     if (!$('lb').hidden) { lbClose(); return true; }
     var m = document.querySelector('.modal.on'); if (m) { closeModals(); return true; }
     if (!$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); return true; }
@@ -3145,6 +3148,9 @@ function renderClassEditor(){
     inp.style.cssText = 'font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:9px 12px;outline:none';
     inp.addEventListener('input', function(){ c.name = inp.value; });
     r.appendChild(inp); r.appendChild(el('span', 'n', n + (n === 1 ? ' student' : ' students')));
+    const rl = el('label', '', ''); rl.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);cursor:pointer';
+    const rc = el('input'); rc.type = 'checkbox'; rc.checked = !!c.repeat; rc.style.cssText = 'width:18px;height:18px'; rc.addEventListener('change', function(){ c.repeat = rc.checked; });
+    rl.appendChild(rc); rl.appendChild(document.createTextNode('Can be in more than one place (Attendance)')); r.appendChild(rl);
     const mk = function(label, fn, dis){ const b = el('button', 'btn ghost', label); b.type = 'button'; b.disabled = !!dis; b.style.cssText = 'padding:6px 12px;font-size:13.5px'; b.addEventListener('click', fn); r.appendChild(b); };
     mk('Choose students', function(){ assignClass(c); }, false);
     mk('Up', function(){ clsWork.splice(i - 1, 0, clsWork.splice(i, 1)[0]); renderClassEditor(); }, i === 0);
@@ -3154,12 +3160,20 @@ function renderClassEditor(){
   });
   if (!clsWork.length) box.appendChild(el('div', 'empty', 'No class types. Press "Add class type".'));
 }
+window.MTAttSrc = {
+  ready: function(){ return loadClasses(); },
+  classes: function(){ return classes.map(function(c){ return { id: c.id, name: c.name, repeat: !!c.repeat }; }); },
+  members: async function(){
+    await loadAdmin(false);
+    return members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).map(function(m){ return { name: m.fullName || m.username || '', school: (m.school || '').trim(), classId: m.classId || '' }; });
+  }
+};
 $('clsAdd').addEventListener('click', function(){ clsWork.push({ id: 'c' + Date.now().toString(36), name: '' }); renderClassEditor(); });
 $('clsSave').addEventListener('click', async function(){
-  const list = clsWork.map(function(c){ const o = { id: c.id, name: String(c.name || '').trim() }; if (c.beta) o.beta = true; return o; }).filter(function(c){ return c.name; });
+  const list = clsWork.map(function(c){ const o = { id: c.id, name: String(c.name || '').trim() }; if (c.beta) o.beta = true; if (c.repeat) o.repeat = true; return o; }).filter(function(c){ return c.name; });
   if (!list.length) { $('clsMsg').textContent = 'Please keep at least one class type.'; return; }
   $('clsSave').disabled = true; $('clsMsg').textContent = 'Saving...';
-  try { await setDoc(doc(db, 'site', 'classes'), { list: list, updatedAt: serverTimestamp() }); classes = list; classesAt = Date.now(); try { localStorage.setItem('mt_classes', JSON.stringify({ t: classesAt, list: list })); } catch (_) {} clsWork = copy(list); $('clsMsg').textContent = 'Saved. The new names show everywhere.'; renderClassEditor(); renderAdmin(); }
+  try { await setDoc(doc(db, 'site', 'classes'), { list: list, updatedAt: serverTimestamp() }); classes = list; classesAt = Date.now(); try { localStorage.setItem('mt_classes', JSON.stringify({ t: classesAt, list: list })); } catch (_) {} clsWork = copy(list); $('clsMsg').textContent = 'Saved. The new names show everywhere, also in Attendance.'; renderClassEditor(); renderAdmin(); if (window.MTAttendance) window.MTAttendance.setClasses(window.MTAttSrc.classes()); }
   catch (e) { qchk(e); $('clsMsg').textContent = explain(e).text; }
   $('clsSave').disabled = false;
 });
@@ -3278,7 +3292,7 @@ async function vcApply(mode, clsSet, coach, selSet){      // saves the choice; t
     const on = mode === 'class' ? (m.role === 'admin' ? coach : false) : selSet.has(m.uid);
     if (on !== (m.beta === true)) { await updateDoc(doc(db, 'users', m.uid), { beta: on ? true : DEL }); if (on) m.beta = true; else delete m.beta; }
   }
-  const list = classes.map(function(c){ const o = { id: c.id, name: c.name }; if (mode === 'class' && clsSet.has(c.id)) o.beta = true; return o; });
+  const list = classes.map(function(c){ const o = { id: c.id, name: c.name }; if (mode === 'class' && clsSet.has(c.id)) o.beta = true; if (c.repeat) o.repeat = true; return o; });
   if (list.filter(function(c){ return c.beta; }).map(function(c){ return c.id; }).sort().join(',') !== before) {
     await setDoc(doc(db, 'site', 'classes'), { list: list, updatedAt: serverTimestamp() });
     classes = list; classesAt = Date.now(); try { localStorage.setItem('mt_classes', JSON.stringify({ t: classesAt, list: list })); } catch (_) {}

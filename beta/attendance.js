@@ -4,13 +4,14 @@
 'use strict';
 
 /* ============ helpers ============ */
-const APP_VERSION = '13.0';
+const APP_VERSION = '13.1';
 const TZ = 'Asia/Kuala_Lumpur';
 const DB_NAME = 'mt-webapp-attendance', STORE = 'kv', KEY = 'data';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MON3 = MONTHS.map(m => m.slice(0, 3));
 const DOWS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const $ = (s, r = document) => r.querySelector(s);
+let ROOT = document;
+const $ = (s, r = ROOT) => r.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -57,14 +58,14 @@ function toast(msg) {
 /* ============ data ============ */
 let data;
 function emptyData() {
-  return { v: 1, schools: [], students: [], sessions: [], coaches: [], syncLog: {}, deleted: {},
-    settings: { coach: '', coachId: '', sheetsUrl: '', sheetsKey: '', weekStart: 0, lastBackup: 0, lastSync: 0 } };
+  return { v: 1, schools: [], students: [], sessions: [], coaches: [], syncLog: {}, deleted: {}, members: [], classSnap: [],
+    settings: { coach: '', coachId: '', sheetsUrl: '', sheetsKey: '', weekStart: 0, lastBackup: 0, lastSync: 0, lastMembers: 0 } };
 }
 function normalize(d) {
   const e = emptyData();
   const o = Object.assign(e, d || {});
   o.settings = Object.assign(emptyData().settings, (d && d.settings) || {});
-  ['schools', 'students', 'sessions', 'coaches'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  ['schools', 'students', 'sessions', 'coaches', 'members', 'classSnap'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   if (!o.deleted || typeof o.deleted !== 'object') o.deleted = {};
   if (!o.syncLog || typeof o.syncLog !== 'object') o.syncLog = {};
   o.sessions.forEach(s => { if (!s.marks) s.marks = {}; });
@@ -102,25 +103,56 @@ const touch = o => { o.updatedAt = Date.now(); return o; };
 
 /* ---- queries ---- */
 const sortedSchools = () => [...data.schools].sort((a, b) => collator.compare(a.name, b.name));
-const sortedStudents = sid => data.students.filter(s => s.schoolId === sid).sort((a, b) => collator.compare(a.name, b.name));
+const isLive = s => !s.left;
+const sortedStudents = sid => data.students.filter(s => s.schoolId === sid && isLive(s)).sort((a, b) => collator.compare(a.name, b.name));
+/* students for reports and exports: also the ones who moved away, but only if they have attendance history */
+const histStudents = sid => {
+  const marked = new Set(); data.sessions.forEach(x => { if (x.schoolId === sid && x.marks) for (const k in x.marks) marked.add(k); });
+  return data.students.filter(s => s.schoolId === sid && (isLive(s) || marked.has(s.id))).sort((a, b) => collator.compare(a.name, b.name));
+};
+const liveStudents = () => data.students.filter(isLive);
 const getSchool = id => data.schools.find(s => s.id === id);
 const getStudent = id => data.students.find(s => s.id === id);
 const getSession = id => data.sessions.find(s => s.id === id);
 const getCoach = id => data.coaches.find(c => c.id === id);
 const myCoachName = () => { const c = getCoach(data.settings.coachId); return c ? c.name : ''; };
 const sortedCoaches = () => [...data.coaches].sort((a, b) => collator.compare(a.name, b.name));
-const isDev = sc => !!sc && sc.type === 'dev';
+/* ---- class types: names, order and "can repeat" come from the web app (Admin > Class types) ---- */
+const BR = () => window.MTAttBridge || {};
+const CLS_FALLBACK = [{ id: 'c1', name: 'Basic class' }, { id: 'c2', name: 'Development class' }, { id: 'c3', name: 'BAKAT' }];
+let CLS = [];
+function setClasses(list) {
+  if (Array.isArray(list) && list.length) { CLS = list.map(c => ({ id: c.id, name: c.name, repeat: !!c.repeat })); if (data) data.classSnap = clone(CLS); }
+  else if (!CLS.length) CLS = (data && data.classSnap && data.classSnap.length) ? clone(data.classSnap) : clone(CLS_FALLBACK);
+}
+const clsById = id => CLS.find(c => c.id === id);
+const roleId = (id, re, pos) => (clsById(id) || CLS.find(c => re.test(c.name)) || CLS[pos] || {}).id || '';
+const basicId = () => roleId('c1', /basic/i, 0), devId = () => roleId('c2', /dev/i, 1);
+const typeOf = sc => !sc ? '' : sc.type === 'basic' ? basicId() : sc.type === 'dev' ? devId() : sc.type;
+const isBasic = sc => !!sc && typeOf(sc) === basicId();
+const isDev = sc => !!sc && !!devId() && typeOf(sc) === devId();
+const classNameOf = id => (clsById(id) || {}).name || 'Other';
+const canRepeat = id => !!(clsById(id) || {}).repeat;
+const orphanSchools = () => data.schools.filter(sc => !clsById(typeOf(sc)));
+function curCls() { if (ui.cls === '__other' && orphanSchools().length) return '__other'; return clsById(ui.cls) ? ui.cls : (basicId() || (CLS[0] && CLS[0].id) || ''); }
+/* a student may be in only one place of a class type unless the class type allows repeats */
+function otherPlaceOf(name, sc) {
+  const t = typeOf(sc); if (canRepeat(t)) return null;
+  const k = norm(name);
+  return data.students.find(s => isLive(s) && s.schoolId !== sc.id && norm(s.name) === k && typeOf(getSchool(s.schoolId)) === t) || null;
+}
 function classLinks() {
   const m = new Map();
   data.students.forEach(st => {
+    if (!isLive(st)) return;
     const sc = getSchool(st.schoolId); if (!sc) return;
-    const k = norm(st.name), e = m.get(k) || { b: 0, d: 0, codes: new Set() };
-    if (isDev(sc)) { e.d++; e.codes.add(devCode(sc)); } else e.b++;
+    const k = norm(st.name), e = m.get(k) || { b: 0, d: 0, codes: new Set(), others: new Set() };
+    if (isDev(sc)) { e.d++; e.codes.add(devCode(sc)); } else if (isBasic(sc)) e.b++; else e.others.add(classNameOf(typeOf(sc)));
     m.set(k, e);
   });
   return m;
 }
-const isBoth = (st, links) => { const e = links.get(norm(st.name)); return !!(e && e.b && e.d); };
+const isBoth = (st, links) => { const e = links.get(norm(st.name)); return !!(e && ((e.b ? 1 : 0) + (e.d ? 1 : 0) + e.others.size) > 1); };
 const cmpSession = (a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
 const sessionsOfSchool = sid => data.sessions.filter(s => s.schoolId === sid).sort(cmpSession);
 function inPeriod(date, p) {
@@ -180,7 +212,17 @@ function mergeData(local, remote) {
   return out;
 }
 const dataForShare = () => ({ v: 1, schools: data.schools, students: data.students, sessions: data.sessions, coaches: data.coaches, syncLog: data.syncLog, deleted: data.deleted });
-function applyMerged(m) { data.schools = m.schools; data.students = m.students; data.sessions = m.sessions; data.deleted = m.deleted; data.coaches = m.coaches; data.syncLog = m.syncLog; }
+function applyMerged(m) { data.schools = m.schools; data.students = m.students; data.sessions = m.sessions; data.deleted = m.deleted; data.coaches = m.coaches; data.syncLog = m.syncLog; dedupeCoaches(); }
+function dedupeCoaches() {
+  const by = new Map();
+  [...data.coaches].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach(c => {
+    const k = norm(c.name), keep = by.get(k);
+    if (!keep) { by.set(k, c); return; }
+    const t = Math.max(data.syncLog[keep.id] || 0, data.syncLog[c.id] || 0); if (t) data.syncLog[keep.id] = t;
+    if (data.settings.coachId === c.id) data.settings.coachId = keep.id;
+    data.coaches = data.coaches.filter(x => x.id !== c.id); tomb(c.id); delete data.syncLog[c.id];
+  });
+}
 
 /* ============ UI state ============ */
 const today0 = nowKL();
@@ -189,8 +231,8 @@ const ui = {
   q: '', sq: '',
   cal: { y: +today0.date.slice(0, 4), m: +today0.date.slice(5, 7) }, selDate: today0.date,
   period: { type: 'month', y: +today0.date.slice(0, 4), m: +today0.date.slice(5, 7) },
-  exp: { schoolId: 'all', studentId: 'all', period: { type: 'all', y: +today0.date.slice(0, 4), m: +today0.date.slice(5, 7) } },
-  take: null, installEvt: null
+  exp: { cls: 'all', schoolId: 'all', studentId: 'all', period: { type: 'all', y: +today0.date.slice(0, 4), m: +today0.date.slice(5, 7) } },
+  take: null, installEvt: null, cls: '', ovCls: 'all'
 };
 
 const opts = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -221,40 +263,62 @@ function navHTML() {
 }
 
 /* ---- Schools ---- */
+function clsTabsHTML() {
+  const cur = curCls();
+  const tab = (id, name) => { const n = data.schools.filter(sc => id === '__other' ? !clsById(typeOf(sc)) : typeOf(sc) === id).length;
+    return `<button class="${cur === id ? 'on' : ''}" data-act="clsTab" data-id="${esc(id)}">${esc(name)}<small>${n}</small></button>`; };
+  return `<div class="seg ctabs">${CLS.map(c => tab(c.id, c.name)).join('')}${orphanSchools().length ? tab('__other', 'Other') : ''}</div>`;
+}
+/* students from Members Info who are in a class type but not yet in one of its training places */
+function unassignedFor(cid) {
+  if (!cid || cid === '__other' || cid === basicId()) return [];
+  const present = new Set();
+  data.students.forEach(s => { if (!isLive(s)) return; const sc = getSchool(s.schoolId); if (sc && typeOf(sc) === cid) present.add(norm(s.name)); });
+  const seen = new Set(), out = [];
+  (data.members || []).filter(m => m.classId === cid).forEach(m => { const k = norm(m.name); if (present.has(k) || seen.has(k)) return; seen.add(k); out.push(m); });
+  return out.sort((a, b) => collator.compare(a.name, b.name));
+}
+const pillFor = sc => isBasic(sc) ? '' : ' <span class="pill gold">' + esc(schoolLabel(sc)) + '</span>';
+function schoolRow(sc) {
+  const n = sortedStudents(sc.id).length, last = sessionsOfSchool(sc.id).filter(s => !s.holiday).pop();
+  return `<button class="item" data-act="openSchool" data-id="${sc.id}">
+    <div class="grow"><div class="t">${esc(sc.name)}${pillFor(sc)}</div>
+    <div class="s">${n} student${n === 1 ? '' : 's'}${last ? ' · last class ' + fmtDateShort(last.date) : ''}</div></div>
+    <span class="chev">${icon('right')}</span></button>`;
+}
 function schoolsListHTML() {
   const q = norm(ui.q);
   if (q) {
     const sch = sortedSchools().filter(s => norm(s.name).includes(q));
-    const stu = data.students.filter(s => norm(s.name).includes(q)).sort((a, b) => collator.compare(a.name, b.name));
+    const stu = liveStudents().filter(s => norm(s.name).includes(q)).sort((a, b) => collator.compare(a.name, b.name));
     if (!sch.length && !stu.length) return `<div class="empty">No school or student found.</div>`;
-    const rows = sch.map(sc => { const n = data.students.filter(s => s.schoolId === sc.id).length;
+    const rows = sch.map(sc => { const n = sortedStudents(sc.id).length;
       return `<button class="item" data-act="openSchool" data-id="${sc.id}">
-        <div class="grow"><div class="t">${esc(sc.name)}</div><div class="s">${isDev(sc) ? schoolLabel(sc) + ' · ' : ''}${n} student${n === 1 ? '' : 's'}</div></div><span class="pill gold">School</span><span class="chev">${icon('right')}</span></button>`; })
+        <div class="grow"><div class="t">${esc(sc.name)}</div><div class="s">${esc(schoolLabel(sc))} · ${n} student${n === 1 ? '' : 's'}</div></div><span class="pill gold">School</span><span class="chev">${icon('right')}</span></button>`; })
       .concat(stu.map(s => { const sc = getSchool(s.schoolId);
       return `<button class="item" data-act="openSchool" data-id="${s.schoolId}" data-sub="students" data-open="${s.id}">
-        <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(sc ? sc.name : '')}</div></div><span class="pill hol">Student</span><span class="chev">${icon('right')}</span></button>`; }));
+        <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(sc ? sc.name + ' · ' + schoolLabel(sc) : '')}</div></div><span class="pill hol">Student</span><span class="chev">${icon('right')}</span></button>`; }));
     return `<div class="list">${rows.join('')}</div>`;
   }
-  const schools = sortedSchools();
-  if (!schools.length) return `<div class="empty"><div><b>No schools yet</b></div><div class="hint">Tap “Add school” to create your first training place.</div></div>`;
-  return `<div class="list">${schools.map(sc => {
-    const n = data.students.filter(s => s.schoolId === sc.id).length;
-    const last = sessionsOfSchool(sc.id).filter(s => !s.holiday).pop();
-    return `<button class="item" data-act="openSchool" data-id="${sc.id}">
-      <div class="grow"><div class="t">${esc(sc.name)}${isDev(sc) ? ' <span class="pill gold">' + schoolLabel(sc) + '</span>' : ''}</div>
-      <div class="s">${n} student${n === 1 ? '' : 's'}${last ? ' · last class ' + fmtDateShort(last.date) : ''}</div></div>
-      <span class="chev">${icon('right')}</span></button>`;
-  }).join('')}</div>`;
+  if (!data.schools.length) return `<div class="empty"><div><b>No schools yet</b></div><div class="hint">Tap “Add school” to create your first training place.</div></div>
+    <button class="btn block" style="margin-top:12px" data-act="setupModal">Already use attendance on another phone? Download it from the Google Sheet</button>`;
+  const cur = curCls();
+  const schools = sortedSchools().filter(sc => cur === '__other' ? !clsById(typeOf(sc)) : typeOf(sc) === cur);
+  const pool = unassignedFor(cur);
+  const poolCard = pool.length ? `<button class="item" data-act="poolOpen" data-id="${esc(cur)}"><div class="grow"><div class="t">Not assigned yet</div>
+    <div class="s">${pool.length} student${pool.length === 1 ? '' : 's'} from Members Info. Tap to choose their training place.</div></div><span class="pill gold">${pool.length}</span><span class="chev">${icon('right')}</span></button>` : '';
+  if (!schools.length) return `${poolCard ? `<div class="list" style="margin-bottom:12px">${poolCard}</div>` : ''}<div class="empty"><div><b>No training places in ${esc(cur === '__other' ? 'Other' : classNameOf(cur))} yet</b></div><div class="hint">Tap “Add training place” below.</div></div>`;
+  return `<div class="list">${poolCard}${schools.map(schoolRow).join('')}</div>`;
 }
 function viewSchools() {
   const s = data.settings;
   const stale = data.sessions.length && Date.now() - Math.max(s.lastBackup || 0, s.lastSync || 0) > 14 * 86400000;
-  return `${topbar('Modern Taekwondo', 'Attendance')}
-  ${stale ? `<div class="banner">Last backup: <b>${ago(Math.max(s.lastBackup || 0, s.lastSync || 0))}</b>. Your data lives on this phone, so please <a href="#" data-act="backup">back up now</a>.</div>` : ''}
+  return `${stale ? `<div class="banner">Last backup: <b>${ago(Math.max(s.lastBackup || 0, s.lastSync || 0))}</b>. Your data lives on this phone, so please <a href="#" data-act="backup">back up now</a>.</div>` : ''}
   <div class="stack">
+    ${clsTabsHTML()}
     <div class="searchbox">${icon('search')}<input type="search" placeholder="Search student or school name…" value="${esc(ui.q)}" data-bind="q" data-live="schoolsList" autocomplete="off"></div>
     <div id="schoolsList">${schoolsListHTML()}</div>
-    <button class="btn primary block" data-act="addSchool">${icon('plus')} Add school</button>
+    <button class="btn primary block" data-act="addSchool">${icon('plus')} Add ${curCls() === basicId() ? 'school' : 'training place'}</button>
   </div>`;
 }
 
@@ -280,7 +344,7 @@ function viewSchool() {
     .map(([k, l]) => `<button class="${ui.sub === k ? 'on' : ''}" data-act="sub" data-sub="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (ui.sub === 'students') {
-    const n = data.students.filter(s => s.schoolId === sc.id).length;
+    const n = sortedStudents(sc.id).length;
     body = `<div class="stack">
       <div class="searchbox">${icon('search')}<input type="search" placeholder="Search student (${n})…" value="${esc(ui.sq)}" data-bind="sq" data-live="studentList" autocomplete="off"></div>
       <div id="studentList">${studentListHTML(sc)}</div>
@@ -288,7 +352,7 @@ function viewSchool() {
   } else if (ui.sub === 'attendance') body = (ui.draft && ui.draft.schoolId === sc.id ? `<div class="card stack" style="margin-bottom:12px"><div><b>Unsaved attendance</b></div><div class="hint">You left the attendance page before saving (${esc(fmtDateShort(ui.draft.date))}).</div><div class="row"><button class="btn primary grow" data-act="resumeDraft">Continue</button><button class="btn grow" data-act="dropDraft">Discard</button></div></div>` : '') + viewCalendar(sc);
   else body = viewReports(sc);
   return `<div class="topbar">
-      <div class="grow"><h1>${esc(sc.name)}</h1><div class="sub">${isDev(sc) ? 'Development class · ' + (devCode(sc) === 'A' ? 'Afternoon' : 'Morning') : 'Training place'}</div></div>
+      <div class="grow"><h1>${esc(sc.name)}</h1><div class="sub">${esc(classNameOf(typeOf(sc)) + (isDev(sc) ? ' · ' + (devCode(sc) === 'A' ? 'Afternoon' : 'Morning') : ''))}</div></div>
       <button class="iconbtn" data-act="editSchool" aria-label="Edit school">${icon('edit')}</button>
     </div>${seg}${body}`;
 }
@@ -368,7 +432,7 @@ function viewTake() {
 /* ---- Reports (one school) ---- */
 function viewReports(sc) {
   const sess = sessionsFor(sc.id, ui.period), classes = sess.filter(s => !s.holiday), hol = sess.filter(s => s.holiday);
-  const rows = sortedStudents(sc.id).map(st => Object.assign({ st }, studentStats(st, sess)));
+  const rows = histStudents(sc.id).map(st => Object.assign({ st }, studentStats(st, sess)));
   const came = rows.filter(r => r.att > 0), none = rows.filter(r => r.att === 0 && r.tot > 0), norec = rows.filter(r => r.tot === 0);
   const sumA = rows.reduce((n, r) => n + r.att, 0), sumT = rows.reduce((n, r) => n + r.tot, 0);
   const avg = sumT ? Math.round(sumA * 100 / sumT) + '%' : '–';
@@ -387,21 +451,21 @@ function viewReports(sc) {
 
 /* ---- Overview (all schools) ---- */
 function viewOverview() {
-  const schools = sortedSchools();
+  const schools = sortedSchools().filter(sc => ui.ovCls === 'all' || typeOf(sc) === ui.ovCls);
   let tc = 0, th = 0, ta = 0, tt = 0;
   const rows = schools.map(sc => {
     const sess = sessionsFor(sc.id, ui.period), classes = sess.filter(s => !s.holiday).length, hol = sess.filter(s => s.holiday).length;
     let att = 0, tot = 0, none = 0;
-    const studs = sortedStudents(sc.id);
+    const studs = histStudents(sc.id), nLive = sortedStudents(sc.id).length;
     studs.forEach(st => { const x = studentStats(st, sess); att += x.att; tot += x.tot; if (x.tot > 0 && x.att === 0) none++; });
     tc += classes; th += hol; ta += att; tt += tot;
     return `<button class="item" data-act="openSchool" data-id="${sc.id}" data-sub="reports">
-      <div class="grow"><div class="t">${esc(sc.name)}</div><div class="s">${studs.length} students · ${classes} classes · ${hol} holiday${hol === 1 ? '' : 's'}</div>
+      <div class="grow"><div class="t">${esc(sc.name)}</div><div class="s">${nLive} students · ${classes} classes · ${hol} holiday${hol === 1 ? '' : 's'}</div>
       ${tot ? `<div class="bar"><i style="width:${Math.round(att * 100 / tot)}%"></i></div>` : ''}</div>
       <div style="text-align:right"><b>${tot ? Math.round(att * 100 / tot) + '%' : '–'}</b>${none ? `<div class="s" style="color:var(--bad)">${none} absent all period</div>` : ''}</div></button>`;
   }).join('');
-  return `${topbar('Overview', 'All schools')}<div class="stack">${periodControls('period')}
-    <div class="tiles"><div class="tile"><b>${schools.length}</b><span>Schools</span></div><div class="tile"><b>${data.students.length}</b><span>Students</span></div>
+  return `${topbar('Overview', 'All schools')}<div class="stack"><div class="row"><select data-bind="ovCls" data-rerender="1" aria-label="Class type" style="max-width:260px">${opts([['all', 'All class types'], ...CLS.map(c => [c.id, c.name])], ui.ovCls)}</select></div>${periodControls('period')}
+    <div class="tiles"><div class="tile"><b>${schools.length}</b><span>Schools</span></div><div class="tile"><b>${schools.reduce((n, sc) => n + sortedStudents(sc.id).length, 0)}</b><span>Students</span></div>
     <div class="tile"><b>${tt ? Math.round(ta * 100 / tt) + '%' : '–'}</b><span>Avg attendance</span></div></div>
     ${schools.length ? `<div class="list">${rows}</div>` : '<div class="empty">No schools yet.</div>'}
     <div class="hint">Showing: ${periodLabel(ui.period)}. Tap a school for its report.</div></div>`;
@@ -420,7 +484,7 @@ function coachesCardHTML() {
 }
 function viewSettings() {
   const s = data.settings, e = ui.exp;
-  const schools = sortedSchools();
+  const schools = sortedSchools().filter(x => e.cls === 'all' || typeOf(x) === e.cls);
   const studs = e.schoolId !== 'all' && e.schoolId !== '__combo' ? sortedStudents(e.schoolId) : [];
   const sheetsOn = !!s.sheetsUrl;
   return `${topbar('Settings', 'Export · Backup · Sync')}
@@ -428,11 +492,18 @@ function viewSettings() {
     ${coachesCardHTML()}
 
     <div class="card stack"><h2>Export to Excel / CSV</h2>
+      <div><label class="f">Class type</label><select data-bind="exp.cls" data-rerender="1">${opts([['all', 'All class types'], ...CLS.map(c => [c.id, c.name])], e.cls)}</select></div>
       <div><label class="f">School</label><select data-bind="exp.schoolId" data-rerender="1">${opts([['all', 'All schools (mixed together)'], ['__combo', 'Basic + Development students (combined)'], ...schools.map(x => [x.id, x.name])], e.schoolId)}</select></div>
       ${e.schoolId !== 'all' && e.schoolId !== '__combo' ? `<div><label class="f">Student</label><select data-bind="exp.studentId">${opts([['all', 'All students'], ...studs.map(x => [x.id, x.name])], e.studentId)}</select></div>` : ''}
       <div><label class="f">Period</label>${periodControls('exp.period')}</div>
       <div class="row"><button class="btn primary grow" data-act="exportXlsx">Download Excel</button><button class="btn grow" data-act="exportCsv">Download CSV</button></div>
       <div class="hint">Pick a year, then a month, to get every class date of that month as a column, with a ✓ or ✗ for each student. Excel has a Summary, All Schools (one block per school), a sheet per school, Records and Sessions. “Basic + Development” shows students who are in both a basic and a development school, side by side. CSV is the Records list.</div>
+    </div>
+
+    <div class="card stack"><h2>Members Info</h2>
+      <div class="hint">Brings the students from Members Info into attendance. Basic class students go to their school by themselves. Students of the other class types wait in “Not assigned yet”, so you choose their training place. Nothing you typed is replaced or deleted.</div>
+      <button class="btn primary block" data-act="syncMembers">Sync from Members Info</button>
+      <div class="hint">Last sync: <b>${s.lastMembers ? agoLong(s.lastMembers) : 'never'}</b></div>
     </div>
 
     <div class="card stack"><h2>Google Sheets sync</h2>
@@ -454,7 +525,7 @@ function viewSettings() {
       <div class="hint" id="storageInfo"></div>
       <button class="btn danger block" data-act="eraseAll">Erase all data on this phone</button>
     </div>
-    <div class="foot"><img src="icon-192.png" alt="Modern Taekwondo"><div class="ver"><b>Attendance ${APP_VERSION}</b>Modern Taekwondo</div></div>
+
   </div>`;
 }
 
@@ -466,7 +537,7 @@ function syncHistory() {
   if (applyingRoute) { lastRoute = r; return; }
   if (r === lastRoute) return;
   lastRoute = r;
-  try { parent.postMessage({ type: 'route', parts: routeParts() }, location.origin); } catch (e) { /* ignore */ }
+  try { if (BR().route) BR().route(routeParts()); } catch (e) { /* ignore */ }
 }
 function leaveTake() { render(false); }
 function applyRoute(parts) {
@@ -482,13 +553,6 @@ function applyRoute(parts) {
   } else { ui.tab = 'schools'; ui.schoolId = null; }
   applyingRoute = true; render(false); applyingRoute = false;
 }
-window.addEventListener('message', e => {
-  if (e.origin !== location.origin || e.source !== parent) return;
-  const m = e.data || {};
-  if (m.type === 'route') applyRoute(m.parts);
-  else if (m.type === 'closeModal') closeModal();
-});
-['pointerup', 'touchend'].forEach(n => document.addEventListener(n, () => { try { parent.postMessage({ type: 'tap' }, location.origin); } catch (e) { /* ignore */ } }, true));
 
 /* ============ render ============ */
 function render(keepScroll = true) {
@@ -499,7 +563,7 @@ function render(keepScroll = true) {
   else if (ui.tab === 'schools') html = ui.schoolId ? viewSchool() : viewSchools();
   else if (ui.tab === 'overview') html = viewOverview();
   else html = viewSettings();
-  app.className = ui.take ? 'no-nav' : '';
+  app.className = (ui.take ? 'no-nav ' : '') + (!ui.take && (ui.tab === 'settings' || ui.tab === 'overview') ? 'wide' : '');
   app.innerHTML = html + (ui.take ? '' : navHTML());
   window.scrollTo(0, keepScroll ? y : 0);
   syncHistory();
@@ -517,28 +581,69 @@ const go = fn => { fn(); render(false); };
 /* ============ modals ============ */
 function showModal(html) {
   $('#modal-root').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog">${html}</div></div>`;
-  document.body.classList.add('noscroll'); tellModal(true);
+  lockScroll(true); tellModal(true);
   const f = $('#modal-root input[type=text],#modal-root textarea'); if (f) setTimeout(() => f.focus(), 60);
 }
-function tellModal(open) { try { parent.postMessage({ type: 'modal', open }, location.origin); } catch (e) { /* ignore */ } }
-function closeModal() { $('#modal-root').innerHTML = ''; document.body.classList.remove('noscroll'); tellModal(false); }
+function tellModal(open) { try { if (BR().modal) BR().modal(open); } catch (e) { /* ignore */ } }
+function lockScroll(on) { try { document.body.style.overflow = on ? 'hidden' : ''; } catch (e) { /* ignore */ } }
+function closeModal() { if (!$('#modal-root')) return; $('#modal-root').innerHTML = ''; lockScroll(false); tellModal(false); }
 const mval = id => ($('#' + id) ? $('#' + id).value : '');
 
 function modalAddSchool() {
-  showModal(`<h3>Add school</h3><label class="f">School / training place name</label>
+  const cur = curCls(), isB = cur === basicId();
+  showModal(`<h3>Add ${isB ? 'school' : 'training place'}</h3><label class="f">School / training place name</label>
     <input type="text" id="m-name" data-enter="1" placeholder="e.g. SJK(C) Seremban" autocomplete="off">
-    <label class="f" style="margin-top:12px">Class type</label><select id="m-type"><option value="basic">Basic class (Mon–Fri)</option><option value="dev">Development class (Saturday)</option></select>
-    <div id="m-sess-row" style="display:none;margin-top:12px"><label class="f">Session</label><select id="m-sess"><option value="M">Morning</option><option value="A">Afternoon</option></select></div>
+    <label class="f" style="margin-top:12px">Class type</label><select id="m-type">${opts(CLS.map(c => [c.id, c.name]), cur === '__other' ? basicId() : cur)}</select>
+    <div id="m-sess-row" style="${cur === devId() ? '' : 'display:none;'}margin-top:12px"><label class="f">Session</label><select id="m-sess"><option value="M">Morning</option><option value="A">Afternoon</option></select></div>
     <div class="actions"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="saveAddSchool">Add</button></div>`);
 }
 function modalEditSchool() {
-  const sc = getSchool(ui.schoolId);
+  const sc = getSchool(ui.schoolId), t = typeOf(sc), list = CLS.map(c => [c.id, c.name]); if (!clsById(t)) list.push([t, 'Other (removed class type)']);
   showModal(`<h3>Edit school</h3><label class="f">Name</label><input type="text" id="m-name" data-enter="1" value="${esc(sc.name)}">
-    <label class="f" style="margin-top:12px">Class type</label><select id="m-type"><option value="basic" ${isDev(sc) ? '' : 'selected'}>Basic class (Mon–Fri)</option><option value="dev" ${isDev(sc) ? 'selected' : ''}>Development class (Saturday)</option></select>
+    <label class="f" style="margin-top:12px">Class type</label><select id="m-type">${opts(list, t)}</select>
     <div id="m-sess-row" style="${isDev(sc) ? '' : 'display:none;'}margin-top:12px"><label class="f">Session</label><select id="m-sess"><option value="M" ${devCode(sc) === 'M' ? 'selected' : ''}>Morning</option><option value="A" ${devCode(sc) === 'A' ? 'selected' : ''}>Afternoon</option></select></div>
     <div class="actions"><button class="btn danger" data-act="delSchool">Delete</button><button class="btn primary" data-act="saveSchool">Save</button></div>
     <div class="actions" style="margin-top:8px"><button class="btn" data-act="closeModal">Close</button></div>`);
 }
+/* a student is in one place only (class types that do not allow repeats): offer to move them */
+function modalConflict() {
+  const p = ui.pending, sc = getSchool(p.schoolId);
+  showModal(`<h3>Already in another place</h3><div class="hint" style="margin:-6px 0 10px">In ${esc(classNameOf(typeOf(sc)))} a student can only be in one place. You can move them here. Their old attendance stays where it was taken.</div>
+    <div class="list">${p.conf.map(c => `<div class="item"><div class="grow"><div class="t">${esc(c.name)}</div><div class="s">Now in ${esc(c.where)}</div></div></div>`).join('')}</div>
+    <div class="actions"><button class="btn primary" data-act="conflictMove">Move to ${esc(sc.name)}</button><button class="btn" data-act="conflictSkip">Skip them</button></div>
+    <div class="actions" style="margin-top:8px"><button class="btn" data-act="closeModal">Cancel</button></div>`);
+}
+function modalPool(cid) {
+  const pool = unassignedFor(cid), places = sortedSchools().filter(sc => typeOf(sc) === cid);
+  if (!pool.length) { closeModal(); return render(); }
+  if (!places.length) return showModal(`<h3>Not assigned yet</h3><div class="hint">Add a training place for ${esc(classNameOf(cid))} first. Then come back here to choose where these ${pool.length} students train.</div>
+    <div class="actions"><button class="btn" data-act="closeModal">Close</button><button class="btn primary" data-act="addSchool">Add training place</button></div>`);
+  showModal(`<h3>Not assigned yet</h3><div class="hint" style="margin:-6px 0 10px">${esc(classNameOf(cid))}: tick the students, choose the training place, then tap Add.</div>
+    <label class="f">Training place</label><select id="m-venue">${opts(places.map(x => [x.id, x.name]), places[0].id)}</select>
+    <div class="stack" style="margin-top:12px">${pool.map(m => `<label class="pick"><input type="checkbox" class="cp" value="${esc(m.name)}"><span>${esc(m.name)}${m.school ? ' <span class="hint">(' + esc(m.school) + ')</span>' : ''}</span></label>`).join('')}</div>
+    <div class="actions"><button class="btn" data-act="copyAll">Select all</button><button class="btn primary" data-act="poolAdd">Add selected</button></div>
+    <div class="actions" style="margin-top:8px"><button class="btn" data-act="closeModal">Cancel</button></div>`);
+}
+function modalSetup() {
+  const s = data.settings;
+  showModal(`<h3>Download from the Google Sheet</h3><div class="hint" style="margin:-6px 0 10px">For a new phone or laptop. Fill in the three boxes, then tap Download. Everything your other devices synced will come here.</div>
+    <label class="f">Web App URL</label><input type="url" id="m-url" value="${esc(s.sheetsUrl)}" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="f" style="margin-top:12px">Secret key</label><input type="text" id="m-key" value="${esc(s.sheetsKey)}" placeholder="your-secret-word">
+    <label class="f" style="margin-top:12px">Your coach name</label><input type="text" id="m-coach" data-enter="1" value="${esc(myCoachName())}" placeholder="e.g. Eugene" autocomplete="off">
+    <div class="actions"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="setupGo">Download</button></div>`);
+}
+function modalMembersResult(r) {
+  const waiting = CLS.filter(c => c.id !== basicId()).map(c => [c.name, unassignedFor(c.id).length]).filter(x => x[1]);
+  showModal(`<h3>Members Info synced ✓</h3><div class="card" style="padding:8px 12px">
+    <div class="kv"><span>${esc(classNameOf(basicId()))}: students added</span><b>${r.added}</b></div>
+    <div class="kv"><span>New schools created</span><b>${r.newSchools}</b></div>
+    ${waiting.map(w => `<div class="kv"><span>${esc(w[0])}: waiting for a place</span><b>${w[1]}</b></div>`).join('')}
+    ${r.other ? `<div class="kv"><span>Skipped (already in another school)</span><b>${r.other}</b></div>` : ''}
+    ${r.noClass ? `<div class="kv"><span>No class type or school in Members Info</span><b>${r.noClass}</b></div>` : ''}</div>
+    <div class="hint" style="margin-top:10px">Nothing you typed was replaced or deleted.${waiting.length ? ' Open the “Not assigned yet” card on the Schools page to choose training places.' : ''}</div>
+    <div class="actions"><button class="btn primary" data-act="closeModal">OK</button></div>`);
+}
+
 function modalAddStudents() {
   showModal(`<h3>Add students</h3><label class="f">One name per line. You can paste a whole list.</label>
     <textarea id="m-names" style="min-height:160px" placeholder="Ali bin Ahmad&#10;Tan Mei Ling&#10;Kumar a/l Raj"></textarea>
@@ -621,9 +726,11 @@ const PALETTE = ['DDEBF7', 'EDEDED', 'D9F2F7', 'F3E9DC', 'E6F0DC', 'F0E1EC', 'DC
 const CLASS_COLORS = { 'Basic': 'FFE699', 'M Dev': 'A9D08E', 'A Dev': 'F4A6A6' };
 const COMBO_COLOR = 'B4A7D6';
 const devCode = sc => sc && sc.session === 'A' ? 'A' : 'M';
-const schoolLabel = sc => isDev(sc) ? devCode(sc) + ' Dev' : 'Basic';
+const schoolLabel = sc => isDev(sc) ? devCode(sc) + ' Dev' : isBasic(sc) ? 'Basic' : classNameOf(typeOf(sc));
+const shortLabel = sc => isDev(sc) ? 'Dev' : isBasic(sc) ? 'Basic' : classNameOf(typeOf(sc)).slice(0, 10);
 const schoolColor = sc => PALETTE[((sc && sc.ci) || 0) % PALETTE.length];
-const labelColor = l => CLASS_COLORS[l] || COMBO_COLOR;
+const OTHER_COLORS = ['C9DAF8', 'D5A6BD', 'B6D7A8', 'FFD966', '9FC5E8', 'F9CB9C'];
+const labelColor = l => CLASS_COLORS[l] || (String(l).includes(' + ') || !l ? COMBO_COLOR : OTHER_COLORS[[...String(l)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % OTHER_COLORS.length]);
 function nextColorIdx() {
   const cnt = PALETTE.map(() => 0);
   data.schools.forEach(sc => { if (sc.ci !== undefined) cnt[sc.ci % PALETTE.length]++; });
@@ -633,6 +740,7 @@ function studentLabel(st, links) {
   const e = links.get(norm(st.name)); if (!e) return '';
   const parts = []; if (e.b) parts.push('Basic');
   ['M', 'A'].forEach(c => { if (e.codes.has(c)) parts.push(c + ' Dev'); });
+  [...e.others].sort().forEach(n => parts.push(n));
   return parts.join(' + ');
 }
 
@@ -674,16 +782,16 @@ function appendBlock(all, blk) {
 function buildSheets(opt) {
   const schoolId = opt.schoolId || 'all', studentId = opt.studentId || 'all', period = opt.period || { type: 'all' };
   const links = classLinks();
-  const schools = sortedSchools().filter(x => schoolId === 'all' || x.id === schoolId);
+  const schools = sortedSchools().filter(x => (schoolId === 'all' || x.id === schoolId) && (!opt.cls || opt.cls === 'all' || typeOf(x) === opt.cls));
   const sum = newSheet('Summary', { freeze: 1 }), rec = newSheet('Records', { freeze: 1 }), ses = newSheet('Sessions', { freeze: 1 });
   const all = newSheet('All Schools'), per = [];
   addRow(sum, ['School', 'Class', 'Student', 'Attended', 'Absent', 'Attendance %'], { bold: true });
   addRow(rec, ['School', 'Student', 'Class', 'Date', 'Day', 'Time', 'Status', 'Description', 'Coach'], { bold: true });
   addRow(ses, ['School', 'Class', 'Date', 'Day', 'Time', 'Type', 'Holiday reason', 'Present', 'Absent', 'Description', 'Coach'], { bold: true });
   for (const sc of schools) {
-    let studs = sortedStudents(sc.id); if (studentId !== 'all') studs = studs.filter(x => x.id === studentId);
+    let studs = histStudents(sc.id); if (studentId !== 'all') studs = studs.filter(x => x.id === studentId);
     const sess = sessionsFor(sc.id, period), color = schoolColor(sc), lab = schoolLabel(sc);
-    const blk = matrixBlock(sc, studs, sess, links);
+    const blk = matrixBlock(sc, studs, sess, links); blk.tag = shortLabel(sc);
     appendBlock(all, blk); per.push(blk);
     const r0 = sum.rows.length;
     studs.forEach((st, i) => {
@@ -705,7 +813,7 @@ function buildSheets(opt) {
   const used = new Set(['summary', 'all schools', 'records', 'sessions']);
   const sheets = [sum, all];
   if (schools.length > 1) per.forEach(blk => {
-    let base = blk.name.replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'School', nm = base, i = 2;
+    let base = ((blk.tag ? blk.tag + ' - ' : '') + blk.name).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'School', nm = base, i = 2;
     while (used.has(nm.toLowerCase())) nm = base.slice(0, 27) + ' ' + i++;
     used.add(nm.toLowerCase()); sheets.push(Object.assign({}, blk, { name: nm }));
   });
@@ -799,7 +907,7 @@ function buildCombinedSheets(period) {
 }
 function getExportSheets() {
   const e = ui.exp;
-  return e.schoolId === '__combo' ? buildCombinedSheets(e.period) : buildSheets({ schoolId: e.schoolId, studentId: e.studentId, period: e.period });
+  return e.schoolId === '__combo' ? buildCombinedSheets(e.period) : buildSheets({ schoolId: e.schoolId, studentId: e.studentId, period: e.period, cls: e.cls });
 }
 function styledSheet(spec) {
   const rows = spec.rows, n = rows.length, w = rows.reduce((m, r) => Math.max(m, r.length), 0);
@@ -832,7 +940,7 @@ function download(name, blob) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
 function exportName(ext) {
-  const e = ui.exp, sc = e.schoolId === 'all' ? 'All-Schools' : e.schoolId === '__combo' ? 'Basic-and-Development' : (getSchool(e.schoolId) || { name: 'School' }).name;
+  const e = ui.exp, sc = e.schoolId === 'all' ? (e.cls === 'all' ? 'All-Schools' : classNameOf(e.cls)) : e.schoolId === '__combo' ? 'Basic-and-Development' : (getSchool(e.schoolId) || { name: 'School' }).name;
   return `Modern-Taekwondo_${sc}_${periodLabel(e.period)}`.replace(/[^\w\-]+/g, '-').replace(/-+/g, '-') + '.' + ext;
 }
 function exportXlsx() {
@@ -899,24 +1007,37 @@ async function testSync() {
   try { toast('Testing…'); const j = await callScript('GET', '&ping=1'); toast(j.v >= 2 ? 'Connected to Google Sheets ✓' : 'Connected, but the script is old. Paste the new Code.gs.'); }
   catch (e) { toast('Could not connect: ' + e.message); }
 }
+const anim = { shown: 0, target: 0, raf: 0 };
+function paintProg() {
+  const b = $('#syncBar'), p = $('#syncPct');
+  if (b) b.style.width = anim.shown.toFixed(2) + '%';
+  if (p) p.textContent = Math.round(anim.shown) + '%';
+}
+function stepProg() {
+  const d = anim.target - anim.shown;
+  if (d <= 0.05) { anim.shown = anim.target; paintProg(); anim.raf = 0; return; }
+  anim.shown += Math.max(0.12, d * 0.04); if (anim.shown > anim.target) anim.shown = anim.target;
+  paintProg(); anim.raf = requestAnimationFrame(stepProg);
+}
 function syncProgressHTML() {
   const y = ui.sync; if (!y) return '';
-  if (y.err) return `<div class="banner" style="border-color:rgba(229,89,79,.5);background:rgba(229,89,79,.12)"><b>Sync stopped at ${y.pct}%.</b> ${esc(y.err)}<br>Nothing is lost. Tap Sync now to try again.</div>`;
-  return `<div class="stack" style="margin-top:2px"><div class="row"><b id="syncPct">${y.pct}%</b><span class="grow hint" id="syncMsg">${esc(y.msg)}</span></div>
-    <div class="prog ${y.running ? 'running' : ''}"><i id="syncBar" style="width:${y.pct}%"></i></div>
+  if (y.err) return `<div class="banner" style="border-color:rgba(229,89,79,.5);background:rgba(229,89,79,.12)"><b>Sync stopped at ${Math.round(anim.shown)}%.</b> ${esc(y.err)}<br>Nothing is lost. Tap Sync now to try again.</div>`;
+  return `<div class="stack" style="margin-top:2px"><div class="row"><b id="syncPct">${Math.round(anim.shown)}%</b><span class="grow hint" id="syncMsg">${esc(y.msg)}</span></div>
+    <div class="prog"><i id="syncBar" style="width:${anim.shown.toFixed(2)}%"></i></div>
     ${y.running ? '<div class="hint"><b>Keep this screen open</b> until it says Done.</div>' : ''}</div>`;
 }
 function setSync(pct, msg) {
   ui.sync = Object.assign(ui.sync || {}, { pct, msg, err: '' });
-  const b = $('#syncBar'), p = $('#syncPct'), m = $('#syncMsg');
-  if (b) b.style.width = pct + '%'; if (p) p.textContent = pct + '%'; if (m) m.textContent = msg;
+  anim.target = Math.max(anim.target, pct);
+  const m = $('#syncMsg'); if (m) m.textContent = msg;
+  if (!anim.raf) anim.raf = requestAnimationFrame(stepProg);
 }
 async function syncNow() {
   if (ui.sync && ui.sync.running) return;
   const me = getCoach(data.settings.coachId);
   if (!me) return toast('Choose “I am” in Coaches first.');
   const prev = data.syncLog[me.id];
-  ui.sync = { running: true, pct: 0, msg: 'Starting…', err: '' }; render();
+  anim.shown = 0; anim.target = 0; ui.sync = { running: true, pct: 0, msg: 'Starting…', err: '' }; render();
   let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { /* ignore */ }
   try {
     setSync(3, 'Step 1: getting the other coach’s data…');
@@ -971,6 +1092,45 @@ function saveTake() {
   leaveTake(); toast('Attendance saved ✓');
 }
 
+function addNames(sc, names, moveMap) {
+  const have = new Set(sortedStudents(sc.id).map(s => norm(s.name))); let added = 0, skipped = 0, moved = 0;
+  for (const n of names) {
+    const k = norm(n); if (have.has(k)) { skipped++; continue; } have.add(k);
+    const mv = moveMap && moveMap[k];
+    if (mv) { const old = getStudent(mv); if (old) { old.left = Date.now(); touch(old); moved++; } }
+    data.students.push(touch({ id: uid(), schoolId: sc.id, name: n, createdAt: Date.now() })); added++;
+  }
+  save(); return { added, skipped, moved };
+}
+function tryAdd(sc, names) {
+  const seen = new Set(), list = names.filter(n => { const k = norm(n); if (seen.has(k)) return false; seen.add(k); return true; });
+  const have = new Set(sortedStudents(sc.id).map(s => norm(s.name))), conf = [];
+  list.forEach(n => { if (have.has(norm(n))) return; const hit = otherPlaceOf(n, sc); if (hit) conf.push({ name: n, id: hit.id, where: (getSchool(hit.schoolId) || {}).name || '?' }); });
+  if (conf.length) { ui.pending = { schoolId: sc.id, names: list, conf }; modalConflict(); return; }
+  const r = addNames(sc, list, null); closeModal(); render();
+  toast(`${r.added} added${r.skipped ? ', ' + r.skipped + ' duplicate skipped' : ''}`);
+}
+/* bring the students of Members Info into attendance (merge only: nothing is replaced or deleted) */
+async function syncMembers() {
+  if (!BR().members) return toast('Members Info is not available here.');
+  toast('Reading Members Info…');
+  let list; try { list = await BR().members(); } catch (e) { return toast('Could not read Members Info: ' + (e && e.message || e)); }
+  data.members = list.map(m => ({ name: m.name, school: m.school || '', classId: m.classId || '' }));
+  const bid = basicId(), r = { added: 0, newSchools: 0, other: 0, noClass: 0 };
+  list.forEach(m => {
+    if (!m.name || !m.classId || !clsById(m.classId)) { r.noClass++; return; }
+    if (m.classId !== bid) return;
+    if (!m.school) { r.noClass++; return; }
+    let sc = data.schools.find(x => typeOf(x) === bid && norm(x.name) === norm(m.school));
+    if (!sc) { sc = touch({ id: uid(), name: m.school, type: bid, session: 'M', ci: nextColorIdx(), createdAt: Date.now() }); data.schools.push(sc); r.newSchools++; }
+    const k = norm(m.name);
+    if (data.students.some(x => isLive(x) && x.schoolId === sc.id && norm(x.name) === k)) return;
+    if (!canRepeat(bid) && data.students.some(x => isLive(x) && norm(x.name) === k && typeOf(getSchool(x.schoolId)) === bid)) { r.other++; return; }
+    data.students.push(touch({ id: uid(), schoolId: sc.id, name: m.name, createdAt: Date.now() })); r.added++;
+  });
+  data.settings.lastMembers = Date.now(); save(); render(); modalMembersResult(r);
+}
+
 const actions = {
   tab(el) { go(() => { ui.tab = el.dataset.tab; if (ui.tab === 'schools') ui.schoolId = null; }); },
   openSchool(el) {
@@ -982,16 +1142,44 @@ const actions = {
   backToSchools() { go(() => { ui.schoolId = null; }); },
   sub(el) { go(() => { ui.sub = el.dataset.sub; }); },
 
+  clsTab(el) { ui.cls = el.dataset.id; render(); },
+  poolOpen(el) { modalPool(el.dataset.id); },
+  poolAdd() {
+    const names = [...ROOT.querySelectorAll('#modal-root .cp:checked')].map(b => b.value), sc = getSchool(mval('m-venue'));
+    if (!names.length) return toast('Tick at least one student.');
+    if (sc) tryAdd(sc, names);
+  },
+  conflictMove() {
+    const p = ui.pending, sc = getSchool(p.schoolId), mm = {}; p.conf.forEach(c => { mm[norm(c.name)] = c.id; });
+    const r = addNames(sc, p.names, mm); ui.pending = null; closeModal(); render(); toast(`${r.added} added, ${r.moved} moved`);
+  },
+  conflictSkip() {
+    const p = ui.pending, sc = getSchool(p.schoolId), skip = new Set(p.conf.map(c => norm(c.name)));
+    const r = addNames(sc, p.names.filter(n => !skip.has(norm(n))), null); ui.pending = null; closeModal(); render(); toast(`${r.added} added, ${skip.size} skipped`);
+  },
+  setupModal: modalSetup,
+  setupGo() {
+    const url = mval('m-url').trim(), key = mval('m-key').trim(), name = mval('m-coach').replace(/\s+/g, ' ').trim();
+    if (!url) return toast('Please paste the Web App URL.');
+    if (!name) return toast('Please type your coach name.');
+    data.settings.sheetsUrl = url; data.settings.sheetsKey = key;
+    let c = data.coaches.find(x => norm(x.name) === norm(name));
+    if (!c) { c = touch({ id: uid(), name, createdAt: Date.now() }); data.coaches.push(c); }
+    data.settings.coachId = c.id; save(); closeModal(); syncNow();
+  },
+  syncMembers,
+
   addSchool: modalAddSchool,
   saveAddSchool() {
     const n = mval('m-name').trim(); if (!n) return toast('Please type a name.');
-    if (data.schools.some(s => norm(s.name) === norm(n))) return toast('That school already exists.');
-    data.schools.push(touch({ id: uid(), name: n, type: mval('m-type') === 'dev' ? 'dev' : 'basic', session: mval('m-type') === 'dev' && mval('m-sess') === 'A' ? 'A' : 'M', ci: nextColorIdx(), createdAt: Date.now() })); save(); closeModal(); render(); toast('School added');
+    const t = mval('m-type') || basicId();
+    if (data.schools.some(s => norm(s.name) === norm(n) && typeOf(s) === t)) return toast('That place already exists in this class type.');
+    data.schools.push(touch({ id: uid(), name: n, type: t, session: t === devId() && mval('m-sess') === 'A' ? 'A' : 'M', ci: nextColorIdx(), createdAt: Date.now() })); ui.cls = t; save(); closeModal(); render(); toast('School added');
   },
   editSchool: modalEditSchool,
   saveSchool() {
     const n = mval('m-name').trim(); if (!n) return toast('Please type a name.');
-    const sc = getSchool(ui.schoolId); sc.name = n; sc.type = mval('m-type') === 'dev' ? 'dev' : 'basic'; sc.session = mval('m-sess') === 'A' ? 'A' : 'M'; touch(sc); save(); closeModal(); render();
+    const sc = getSchool(ui.schoolId); sc.name = n; sc.type = mval('m-type') || typeOf(sc); sc.session = mval('m-sess') === 'A' ? 'A' : 'M'; touch(sc); save(); closeModal(); render();
   },
   delSchool() {
     const sc = getSchool(ui.schoolId);
@@ -1003,9 +1191,7 @@ const actions = {
   saveStudents() {
     const names = mval('m-names').split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (!names.length) return toast('Please type at least one name.');
-    const have = new Set(sortedStudents(ui.schoolId).map(s => norm(s.name))); let added = 0, skipped = 0;
-    for (const n of names) { if (have.has(norm(n))) { skipped++; continue; } have.add(norm(n)); data.students.push(touch({ id: uid(), schoolId: ui.schoolId, name: n, createdAt: Date.now() })); added++; }
-    save(); closeModal(); render(); toast(`${added} added${skipped ? ', ' + skipped + ' duplicate skipped' : ''}`);
+    tryAdd(getSchool(ui.schoolId), names);
   },
   openStudent(el) { modalStudent(el.dataset.id); },
   saveStudentName(el) {
@@ -1086,13 +1272,11 @@ const actions = {
     save(); closeModal(); render();
   },
   copyModal() { modalCopy(); },
-  copyAll() { const boxes = [...document.querySelectorAll('#modal-root .cp:not(:disabled)')]; const all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); },
+  copyAll() { const boxes = [...ROOT.querySelectorAll('#modal-root .cp:not(:disabled)')]; const all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); },
   saveCopy() {
-    const ids = [...document.querySelectorAll('#modal-root .cp:checked')].map(b => b.value);
+    const ids = [...ROOT.querySelectorAll('#modal-root .cp:checked')].map(b => b.value);
     if (!ids.length) return toast('Tick at least one student.');
-    const have = new Set(sortedStudents(ui.schoolId).map(s => norm(s.name))); let n = 0;
-    ids.forEach(id => { const src = getStudent(id); if (!src || have.has(norm(src.name))) return; have.add(norm(src.name)); data.students.push(touch({ id: uid(), schoolId: ui.schoolId, name: src.name, createdAt: Date.now() })); n++; });
-    save(); closeModal(); render(); toast(`${n} student${n === 1 ? '' : 's'} added`);
+    tryAdd(getSchool(ui.schoolId), ids.map(id => (getStudent(id) || {}).name).filter(Boolean));
   },
   eraseAll() {
     if (!confirm('Erase ALL schools, students and attendance on this phone?')) return;
@@ -1105,29 +1289,37 @@ const actions = {
 function calSel() { const n = nowKL().date, pre = `${ui.cal.y}-${pad(ui.cal.m)}-`; ui.selDate = n.startsWith(pre) ? n : null; }
 
 /* ============ events ============ */
+const pendingEv = [], ev = (n, f) => pendingEv.push([n, f]);
 const live = { schoolsList: () => schoolsListHTML(), studentList: () => studentListHTML(getSchool(ui.schoolId)) };
-document.addEventListener('click', e => {
+ev('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = actions[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'A') e.preventDefault();
   fn(el, e);
 });
+function refreshSyncButtons() {
+  const off = !data.settings.sheetsUrl || !!(ui.sync && ui.sync.running);
+  ROOT.querySelectorAll('[data-act=syncNow],[data-act=testSync]').forEach(b => { b.disabled = off; });
+}
 function setPath(obj, path, val) { const k = path.split('.'); let o = obj; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = val; }
 function onBind(e) {
   const el = e.target.closest('[data-bind]'); if (!el) return;
   if (e.type === 'change' && !el.dataset.rerender && el.tagName !== 'SELECT' && el.type !== 'date' && el.type !== 'time') return;
   const path = el.dataset.bind; let val = el.value; if (el.dataset.num) val = Number(val);
+  if (path === 'settings.sheetsUrl' || path === 'settings.sheetsKey') val = val.trim();
   if (path.startsWith('settings.')) { setPath(data, path, val); }
   else setPath(ui, path, val);
   if (path.startsWith('take.')) { ui.take.dirty = true; return; }
   if (path === 'exp.schoolId') ui.exp.studentId = 'all';
+  if (path === 'exp.cls') { ui.exp.schoolId = 'all'; ui.exp.studentId = 'all'; }
+  if (path === 'settings.sheetsUrl' || path === 'settings.sheetsKey') refreshSyncButtons();
   if (path.startsWith('cal.')) calSel();
   if (el.dataset.save) save();
   if (el.dataset.live) { const t = $('#' + el.dataset.live); if (t) t.innerHTML = live[el.dataset.live](); return; }
   if (el.dataset.rerender && e.type === 'change') render();
 }
-document.addEventListener('input', onBind);
-document.addEventListener('change', e => {
+ev('input', onBind);
+ev('change', e => {
   if (e.target.id === 'restoreFile' && e.target.files[0]) { restoreFromFile(e.target.files[0]); return; }
   if (e.target.dataset && e.target.dataset.pc) {
     const p = e.target.dataset.pc.split('.').reduce((o, k) => o[k], ui), v = e.target.value;
@@ -1136,10 +1328,10 @@ document.addEventListener('change', e => {
     render(); return;
   }
   if (e.target.id === 'm-src') { modalCopy(e.target.value); return; }
-  if (e.target.id === 'm-type') { const r = $('#m-sess-row'); if (r) r.style.display = e.target.value === 'dev' ? '' : 'none'; return; }
+  if (e.target.id === 'm-type') { const r = $('#m-sess-row'); if (r) r.style.display = e.target.value === devId() ? '' : 'none'; return; }
   onBind(e);
 });
-document.addEventListener('keydown', e => {
+ev('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('.modal input[data-enter]')) { e.preventDefault(); const b = $('.modal .btn.primary'); if (b) b.click(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
@@ -1155,11 +1347,21 @@ function migrate() {
   sortedSchools().forEach(sc => { if (sc.ci === undefined) { sc.ci = nextColorIdx(); changed = true; } });
   if (changed) save();
 }
-(async function init() {
+let mounted = false, pendingRoute = null;
+async function mount(rootEl) {
+  if (mounted) return; mounted = true; ROOT = rootEl;
   data = await loadData(); migrate();
+  setClasses(BR().classes ? BR().classes() : null);
+  pendingEv.forEach(([n, f]) => ROOT.addEventListener(n, f));
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
-  render(false);
-  try { parent.postMessage({ type: 'ready' }, location.origin); } catch (e) { /* ignore */ }
+  if (pendingRoute) { applyRoute(pendingRoute); pendingRoute = null; } else { applyingRoute = true; render(false); applyingRoute = false; }
   window.__mt = { get data() { return data; }, ui, buildSheets, buildCombinedSheets, buildSyncSheets, buildYearSummary, classLinks, mergeData, studentStats, actions, nowKL, APP_VERSION };
-})();
+}
+window.MTAttendance = {
+  mount,
+  apply(parts) { if (mounted && data && ROOT !== document) applyRoute(parts); else pendingRoute = parts || []; },
+  closeModal() { if (mounted) closeModal(); },
+  setClasses(list) { setClasses(list); if (mounted && data) render(); },
+  version: APP_VERSION
+};
 })();

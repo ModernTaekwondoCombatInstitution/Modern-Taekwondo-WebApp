@@ -1,4 +1,4 @@
-:root{
+:host{display:block;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;
   --bg:#0d0a06;
   --panel:#1a140b;
   --panel2:#241b0e;
@@ -18,20 +18,14 @@
   --nav-h:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:16px;line-height:1.4}
-body.noscroll{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-#app{max-width:720px;margin:0 auto;min-height:100vh;
-  padding:0 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
-#app.no-nav{padding-bottom:120px}
+#app{max-width:720px;margin:0 auto;min-height:calc(100vh - 180px);min-height:calc(100dvh - 180px);display:flex;flex-direction:column;padding:0 0 12px}
+#app.wide{max-width:none}
+#app > .stack,#app > .banner{width:100%}
 
 /* header */
-.topbar{position:sticky;top:0;z-index:20;margin:0 -14px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-  background:linear-gradient(180deg,#0d0a06 80%,rgba(13,10,6,0));
-  display:flex;align-items:center;gap:10px;min-height:58px}
+.topbar{margin:0 0 12px;padding:6px 0 4px;display:flex;align-items:center;gap:10px;min-height:48px}
 .topbar img{width:38px;height:38px;object-fit:contain;flex:none}
 .topbar h1{margin:0;font-size:19px;letter-spacing:.3px;line-height:1.15}
 .topbar .sub{color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
@@ -101,9 +95,9 @@ input[type=date],input[type=time]{color-scheme:dark}
 .seg button.on{background:var(--gold-grad);color:#1b1305}
 
 /* bottom nav */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,14,7,.97);border-top:1px solid var(--line);
+.nav{position:sticky;bottom:0;z-index:30;margin-top:auto;background:rgba(18,14,7,.97);border:1px solid var(--line);border-radius:14px;
   padding-bottom:env(safe-area-inset-bottom)}
-.nav .in{max-width:720px;margin:0 auto;display:flex;height:var(--nav-h)}
+.nav .in{display:flex;height:var(--nav-h)}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   color:var(--muted);font-size:12px;font-weight:600}
 .nav button.on{color:var(--gold)}
@@ -126,7 +120,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 .day.sel .dot-ok{background:#0b5c2f} .day.sel .dot-hol{background:#10408f}
 
 /* attendance taking */
-.takebar{position:sticky;top:58px;z-index:15;background:var(--bg);padding:8px 0}
+.takebar{position:sticky;top:calc(var(--bar,64px) + env(safe-area-inset-top));z-index:15;background:var(--bg);padding:8px 0}
 .counts{display:flex;gap:8px}
 .counts .c{flex:1;text-align:center;border-radius:12px;padding:8px 4px;font-weight:700;border:1px solid var(--line);background:var(--panel)}
 .counts .c small{display:block;font-weight:500;color:var(--muted);font-size:11px}
@@ -138,9 +132,9 @@ input[type=date],input[type=time]{color-scheme:dark}
 .mk svg{width:24px;height:24px;stroke-width:3}
 .mk.yes.on{background:var(--ok);border-color:var(--ok);color:#06240f}
 .mk.no.on{background:var(--bad);border-color:var(--bad);color:#2b0805}
-.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,10,6,.98);border-top:1px solid var(--line);
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-.savebar .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.savebar{position:sticky;bottom:0;z-index:30;margin-top:auto;background:rgba(13,10,6,.98);border:1px solid var(--line);border-radius:14px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.savebar .in{display:flex;gap:10px}
 .savebar .btn.primary{flex:1}
 
 /* reports */
@@ -153,7 +147,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 .period select{min-height:44px}
 
 /* modal & toast */
-.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
 .modal{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);
   border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .modal h3{margin:0 0 12px;font-size:19px}
@@ -202,10 +196,22 @@ label.pick.dis{opacity:.45}
 
 /* v1.4 sync progress */
 .prog{height:14px;border-radius:9px;background:#120e07;border:1px solid var(--line);overflow:hidden}
-.prog i{display:block;height:100%;min-width:4px;border-radius:9px;background:var(--gold-grad);transition:width .4s ease}
-.prog.running i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,rgba(255,255,255,0) 8px 16px),var(--gold-grad);background-size:32px 32px,100% 100%;animation:stripes 1s linear infinite}
+.prog i{display:block;height:100%;min-width:4px;border-radius:9px;background:var(--gold-grad)}
 @keyframes stripes{to{background-position:32px 0,0 0}}
 
 
 /* inside the web app */
+#toast{width:max-content;max-width:calc(100% - 32px);text-align:center}
+
+/* class type tabs */
+.ctabs{overflow-x:auto;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{flex:1 0 auto;padding:0 14px;white-space:nowrap}
+.ctabs small{margin-left:6px;opacity:.7;font-weight:600}
+/* wide pages (Settings, Overview) use the whole laptop width */
+@media (min-width:900px){
+  #app.wide > .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  #app.wide > .stack > * + *{margin-top:0}
+  #app.wide > .stack > .list,#app.wide > .stack > .tiles,#app.wide > .stack > .hint,#app.wide > .stack > .empty,#app.wide > .stack > .row{grid-column:1/-1}
+}
 #toast{width:max-content;max-width:calc(100% - 32px);text-align:center}
