@@ -215,3 +215,9 @@ label.pick.dis{opacity:.45}
   #app.wide > .stack > .list,#app.wide > .stack > .tiles,#app.wide > .stack > .hint,#app.wide > .stack > .empty,#app.wide > .stack > .row{grid-column:1/-1}
 }
 #toast{width:max-content;max-width:calc(100% - 32px);text-align:center}
+
+/* laptop: smaller calendar day boxes */
+@media (min-width:900px){
+  .cal{max-width:560px;gap:4px}
+  .day{aspect-ratio:auto;height:52px;border-radius:10px;font-size:15px}
+}

@@ -4,7 +4,7 @@
 'use strict';
 
 /* ============ helpers ============ */
-const APP_VERSION = '13.1';
+const APP_VERSION = '13.2';
 const TZ = 'Asia/Kuala_Lumpur';
 const DB_NAME = 'mt-webapp-attendance', STORE = 'kv', KEY = 'data';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -238,7 +238,7 @@ const ui = {
 const opts = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 const monthOpts = sel => opts(MONTHS.map((m, i) => [i + 1, m]), sel);
 function yearList() {
-  const cy = +nowKL().date.slice(0, 4); let lo = cy - 1, hi = cy + 1;
+  const cy = +nowKL().date.slice(0, 4); let lo = cy, hi = cy + 2;
   data.sessions.forEach(s => { const y = +s.date.slice(0, 4); if (y < lo) lo = y; if (y > hi) hi = y; });
   const l = []; for (let y = lo; y <= hi; y++) l.push([y, y]); return l;
 }
@@ -485,7 +485,8 @@ function coachesCardHTML() {
 function viewSettings() {
   const s = data.settings, e = ui.exp;
   const schools = sortedSchools().filter(x => e.cls === 'all' || typeOf(x) === e.cls);
-  const studs = e.schoolId !== 'all' && e.schoolId !== '__combo' ? sortedStudents(e.schoolId) : [];
+  if (e.schoolId !== 'all' && !schools.some(x => x.id === e.schoolId)) { e.schoolId = 'all'; e.studentId = 'all'; }
+  const studs = e.schoolId !== 'all' ? sortedStudents(e.schoolId) : [];
   const sheetsOn = !!s.sheetsUrl;
   return `${topbar('Settings', 'Export · Backup · Sync')}
   <div class="stack">
@@ -493,11 +494,11 @@ function viewSettings() {
 
     <div class="card stack"><h2>Export to Excel / CSV</h2>
       <div><label class="f">Class type</label><select data-bind="exp.cls" data-rerender="1">${opts([['all', 'All class types'], ...CLS.map(c => [c.id, c.name])], e.cls)}</select></div>
-      <div><label class="f">School</label><select data-bind="exp.schoolId" data-rerender="1">${opts([['all', 'All schools (mixed together)'], ['__combo', 'Basic + Development students (combined)'], ...schools.map(x => [x.id, x.name])], e.schoolId)}</select></div>
-      ${e.schoolId !== 'all' && e.schoolId !== '__combo' ? `<div><label class="f">Student</label><select data-bind="exp.studentId">${opts([['all', 'All students'], ...studs.map(x => [x.id, x.name])], e.studentId)}</select></div>` : ''}
+      <div><label class="f">School</label><select data-bind="exp.schoolId" data-rerender="1">${opts([['all', e.cls === 'all' ? 'All schools (mixed together)' : 'All schools of this class type'], ...schools.map(x => [x.id, x.name])], e.schoolId)}</select></div>
+      ${e.schoolId !== 'all' ? `<div><label class="f">Student</label><select data-bind="exp.studentId">${opts([['all', 'All students'], ...studs.map(x => [x.id, x.name])], e.studentId)}</select></div>` : ''}
       <div><label class="f">Period</label>${periodControls('exp.period')}</div>
       <div class="row"><button class="btn primary grow" data-act="exportXlsx">Download Excel</button><button class="btn grow" data-act="exportCsv">Download CSV</button></div>
-      <div class="hint">Pick a year, then a month, to get every class date of that month as a column, with a ✓ or ✗ for each student. Excel has a Summary, All Schools (one block per school), a sheet per school, Records and Sessions. “Basic + Development” shows students who are in both a basic and a development school, side by side. CSV is the Records list.</div>
+      <div class="hint">Pick a year, then a month, to get every class date of that month as a column, with a ✓ or ✗ for each student. Excel has a Summary, All Schools (one block per school), a sheet per school, Records and Sessions. CSV is the Records list.</div>
     </div>
 
     <div class="card stack"><h2>Members Info</h2>
@@ -907,7 +908,7 @@ function buildCombinedSheets(period) {
 }
 function getExportSheets() {
   const e = ui.exp;
-  return e.schoolId === '__combo' ? buildCombinedSheets(e.period) : buildSheets({ schoolId: e.schoolId, studentId: e.studentId, period: e.period, cls: e.cls });
+  return buildSheets({ schoolId: e.schoolId, studentId: e.studentId, period: e.period, cls: e.cls });
 }
 function styledSheet(spec) {
   const rows = spec.rows, n = rows.length, w = rows.reduce((m, r) => Math.max(m, r.length), 0);
@@ -1362,6 +1363,7 @@ window.MTAttendance = {
   apply(parts) { if (mounted && data && ROOT !== document) applyRoute(parts); else pendingRoute = parts || []; },
   closeModal() { if (mounted) closeModal(); },
   setClasses(list) { setClasses(list); if (mounted && data) render(); },
+  schoolName(id) { const sc = data && data.schools.find(x => x.id === id); return sc ? sc.name : ''; },
   version: APP_VERSION
 };
 })();
