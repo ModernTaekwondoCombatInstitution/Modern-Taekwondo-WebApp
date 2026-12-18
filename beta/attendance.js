@@ -4,7 +4,7 @@
 'use strict';
 
 /* ============ helpers ============ */
-const APP_VERSION = '13.2';
+const APP_VERSION = '13.3';
 const TZ = 'Asia/Kuala_Lumpur';
 const DB_NAME = 'mt-webapp-attendance', STORE = 'kv', KEY = 'data';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -132,7 +132,16 @@ const typeOf = sc => !sc ? '' : sc.type === 'basic' ? basicId() : sc.type === 'd
 const isBasic = sc => !!sc && typeOf(sc) === basicId();
 const isDev = sc => !!sc && !!devId() && typeOf(sc) === devId();
 const classNameOf = id => (clsById(id) || {}).name || 'Other';
-const canRepeat = id => !!(clsById(id) || {}).repeat;
+const canRepeat = () => false;   // a student is in one place per class type
+/* the class type in Members Info decides where a student may be added (needs one “Sync from Members Info”).
+   Basic school: Basic or Development students. Development place: Development students. BAKAT place: BAKAT students. */
+function blockedClass(name, sc) {
+  const t = typeOf(sc); if (!clsById(t)) return null;
+  const ms = (data.members || []).filter(m => norm(m.name) === norm(name) && clsById(m.classId));
+  if (!ms.length) return null;
+  const ok = ms.some(m => t === basicId() ? (m.classId === basicId() || m.classId === devId()) : m.classId === t);
+  return ok ? null : classNameOf(ms[0].classId);
+}
 const orphanSchools = () => data.schools.filter(sc => !clsById(typeOf(sc)));
 function curCls() { if (ui.cls === '__other' && orphanSchools().length) return '__other'; return clsById(ui.cls) ? ui.cls : (basicId() || (CLS[0] && CLS[0].id) || ''); }
 /* a student may be in only one place of a class type unless the class type allows repeats */
@@ -637,11 +646,11 @@ function modalMembersResult(r) {
   const waiting = CLS.filter(c => c.id !== basicId()).map(c => [c.name, unassignedFor(c.id).length]).filter(x => x[1]);
   showModal(`<h3>Members Info synced ✓</h3><div class="card" style="padding:8px 12px">
     <div class="kv"><span>${esc(classNameOf(basicId()))}: students added</span><b>${r.added}</b></div>
-    <div class="kv"><span>New schools created</span><b>${r.newSchools}</b></div>
+    ${r.missing.size ? `<div class="kv"><span>School not added yet</span><b>${esc([...r.missing].sort().join(', '))}</b></div>` : ''}
     ${waiting.map(w => `<div class="kv"><span>${esc(w[0])}: waiting for a place</span><b>${w[1]}</b></div>`).join('')}
     ${r.other ? `<div class="kv"><span>Skipped (already in another school)</span><b>${r.other}</b></div>` : ''}
     ${r.noClass ? `<div class="kv"><span>No class type or school in Members Info</span><b>${r.noClass}</b></div>` : ''}</div>
-    <div class="hint" style="margin-top:10px">Nothing you typed was replaced or deleted.${waiting.length ? ' Open the “Not assigned yet” card on the Schools page to choose training places.' : ''}</div>
+    <div class="hint" style="margin-top:10px">${r.missing.size ? 'Students of a school you have not added are skipped. Add the school on the Basic tab, then sync again. ' : ''}Nothing you typed was replaced or deleted.${waiting.length ? ' Open the “Not assigned yet” card on the Schools page to choose training places.' : ''}</div>
     <div class="actions"><button class="btn primary" data-act="closeModal">OK</button></div>`);
 }
 
@@ -1103,12 +1112,20 @@ function addNames(sc, names, moveMap) {
   }
   save(); return { added, skipped, moved };
 }
+function modalBlocked(sc, blocked, added) {
+  showModal(`<h3>Not added</h3><div class="hint" style="margin:-6px 0 10px">${added ? esc(added + ' added. ') : ''}These students cannot go to ${esc(sc.name)} (${esc(classNameOf(typeOf(sc)))}), because of their class type in Members Info. Change it in Members Info if it is wrong, then sync again.</div>
+    <div class="list">${blocked.map(b => `<div class="item"><div class="grow"><div class="t">${esc(b.name)}</div><div class="s">Class type in Members Info: ${esc(b.cls)}</div></div></div>`).join('')}</div>
+    <div class="actions"><button class="btn primary" data-act="closeModal">OK</button></div>`);
+}
 function tryAdd(sc, names) {
-  const seen = new Set(), list = names.filter(n => { const k = norm(n); if (seen.has(k)) return false; seen.add(k); return true; });
+  const seen = new Set(), all = names.filter(n => { const k = norm(n); if (seen.has(k)) return false; seen.add(k); return true; });
+  const blocked = [], list = all.filter(n => { const c = blockedClass(n, sc); if (c) { blocked.push({ name: n, cls: c }); return false; } return true; });
+  if (!list.length && blocked.length) { modalBlocked(sc, blocked, 0); return; }
   const have = new Set(sortedStudents(sc.id).map(s => norm(s.name))), conf = [];
   list.forEach(n => { if (have.has(norm(n))) return; const hit = otherPlaceOf(n, sc); if (hit) conf.push({ name: n, id: hit.id, where: (getSchool(hit.schoolId) || {}).name || '?' }); });
-  if (conf.length) { ui.pending = { schoolId: sc.id, names: list, conf }; modalConflict(); return; }
+  if (conf.length) { ui.pending = { schoolId: sc.id, names: list, conf, blocked }; modalConflict(); return; }
   const r = addNames(sc, list, null); closeModal(); render();
+  if (blocked.length) return modalBlocked(sc, blocked, r.added);
   toast(`${r.added} added${r.skipped ? ', ' + r.skipped + ' duplicate skipped' : ''}`);
 }
 /* bring the students of Members Info into attendance (merge only: nothing is replaced or deleted) */
@@ -1117,13 +1134,14 @@ async function syncMembers() {
   toast('Reading Members Info…');
   let list; try { list = await BR().members(); } catch (e) { return toast('Could not read Members Info: ' + (e && e.message || e)); }
   data.members = list.map(m => ({ name: m.name, school: m.school || '', classId: m.classId || '' }));
-  const bid = basicId(), r = { added: 0, newSchools: 0, other: 0, noClass: 0 };
+  const bid = basicId(), did = devId(), r = { added: 0, missing: new Set(), other: 0, noClass: 0 };
   list.forEach(m => {
     if (!m.name || !m.classId || !clsById(m.classId)) { r.noClass++; return; }
-    if (m.classId !== bid) return;
-    if (!m.school) { r.noClass++; return; }
-    let sc = data.schools.find(x => typeOf(x) === bid && norm(x.name) === norm(m.school));
-    if (!sc) { sc = touch({ id: uid(), name: m.school, type: bid, session: 'M', ci: nextColorIdx(), createdAt: Date.now() }); data.schools.push(sc); r.newSchools++; }
+    // Basic and Development students go to their school's Basic list, but only to a school you already added
+    if (m.classId !== bid && m.classId !== did) return;
+    if (!m.school) { if (m.classId === bid) r.noClass++; return; }
+    const sc = data.schools.find(x => typeOf(x) === bid && norm(x.name) === norm(m.school));
+    if (!sc) { if (m.classId === bid) r.missing.add(m.school); return; }
     const k = norm(m.name);
     if (data.students.some(x => isLive(x) && x.schoolId === sc.id && norm(x.name) === k)) return;
     if (!canRepeat(bid) && data.students.some(x => isLive(x) && norm(x.name) === k && typeOf(getSchool(x.schoolId)) === bid)) { r.other++; return; }
@@ -1152,11 +1170,11 @@ const actions = {
   },
   conflictMove() {
     const p = ui.pending, sc = getSchool(p.schoolId), mm = {}; p.conf.forEach(c => { mm[norm(c.name)] = c.id; });
-    const r = addNames(sc, p.names, mm); ui.pending = null; closeModal(); render(); toast(`${r.added} added, ${r.moved} moved`);
+    const r = addNames(sc, p.names, mm); ui.pending = null; closeModal(); render(); if (p.blocked && p.blocked.length) return modalBlocked(sc, p.blocked, r.added + ' (' + r.moved + ' moved)'); toast(`${r.added} added, ${r.moved} moved`);
   },
   conflictSkip() {
     const p = ui.pending, sc = getSchool(p.schoolId), skip = new Set(p.conf.map(c => norm(c.name)));
-    const r = addNames(sc, p.names.filter(n => !skip.has(norm(n))), null); ui.pending = null; closeModal(); render(); toast(`${r.added} added, ${skip.size} skipped`);
+    const r = addNames(sc, p.names.filter(n => !skip.has(norm(n))), null); ui.pending = null; closeModal(); render(); if (p.blocked && p.blocked.length) return modalBlocked(sc, p.blocked, r.added); toast(`${r.added} added, ${skip.size} skipped`);
   },
   setupModal: modalSetup,
   setupGo() {

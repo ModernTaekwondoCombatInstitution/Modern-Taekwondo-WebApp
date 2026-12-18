@@ -20,8 +20,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-#app{max-width:720px;margin:0 auto;min-height:calc(100vh - 180px);min-height:calc(100dvh - 180px);display:flex;flex-direction:column;padding:0 0 12px}
+#app{max-width:none;margin:0 auto;min-height:calc(100vh - 180px);min-height:calc(100dvh - 180px);display:flex;flex-direction:column;padding:0 0 12px}
 #app.wide{max-width:none}
+#app:not(.wide) > *:not(.nav){width:100%;max-width:720px;margin-left:auto;margin-right:auto}
 #app > .stack,#app > .banner{width:100%}
 
 /* header */
