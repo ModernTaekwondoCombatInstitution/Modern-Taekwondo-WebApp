@@ -413,14 +413,14 @@ const CONFIG = {
   MAX_TAPS_PER_SEC: 14,
 
   // Individual series grades (20-second round). Highest first. "min" = kicks needed.
-  // These numbers and the diamond amounts are TEST VALUES, not final.
+  // Coins given for each grade (1 coin = 1 sen).
   GRADES: [
-    { name: 'S+', min: 150, diamonds: 500, color: '#e0359a' },
-    { name: 'S',  min: 120, diamonds: 300, color: '#f0a800' },
-    { name: 'A',  min: 90,  diamonds: 200, color: '#2f8bff' },
-    { name: 'B',  min: 60,  diamonds: 120, color: '#2fc46f' },
-    { name: 'C',  min: 30,  diamonds: 80,  color: '#8a6bdc' },
-    { name: 'D',  min: 0,   diamonds: 50,  color: '#8c97bd' }     // D = 0 to 29 kicks
+    { name: 'S+', min: 150, coins: 5, color: '#e0359a' },
+    { name: 'S',  min: 120, coins: 4, color: '#f0a800' },
+    { name: 'A',  min: 90,  coins: 3, color: '#2f8bff' },
+    { name: 'B',  min: 60,  coins: 2, color: '#2fc46f' },
+    { name: 'C',  min: 30,  coins: 1,  color: '#8a6bdc' },
+    { name: 'D',  min: 0,   coins: 0,  color: '#8c97bd' }     // D = 0 to 29 kicks
   ],
 
   // Individual series tapping rules. Same tempo as the green zone of the Team series, no stamina.
@@ -435,10 +435,10 @@ const CONFIG = {
     CREDIT_MAX: 2.5           // how many "saved" kicks a short burst may keep
   },
 
-  // Diamonds saved to the member's account (one small write per finished round)
+  // Coins saved to the member's account (one small write per finished round)
   SAVE: {
-    DAILY_DIAMOND_CAP: 500,  // most diamonds one member can earn from this game in one day
-    COOLDOWN_MS: 20000        // no new diamonds sooner than this after the last award
+    DAILY_COIN_CAP: 10,       // most coins one member can earn from this game in one day (Individual and Team share it). The database rules check this too: change both together
+    COOLDOWN_MS: 20000        // no new coins sooner than this after the last award
   },
 
   // Team series stamina rules
@@ -467,8 +467,8 @@ const CONFIG = {
     { label: 'pro',    tapsPerSec: 9.5 }
   ],
 
-  // Team series diamonds (TEST VALUES, not final)
-  TEAM_DIAMONDS: { win: 300, draw: 150, lose: 50 },
+  // Team series coins
+  TEAM_COINS: { win: 5, draw: 3, lose: 0 },
 
   // Sound
   MASTER_VOLUME: 1.6,
@@ -1250,9 +1250,9 @@ const dom = {
 const landscapeMQ = window.matchMedia('(orientation: landscape)');
 
 /* ---------- little graphics ---------- */
-function gemSVG(s) {
-  return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '"><path d="M6 3h12l4 6-10 12L2 9z" fill="#4fd8ff" stroke="#1b2250" stroke-width="1.8" stroke-linejoin="round"/>' +
-    '<path d="M2 9h20M9 3l-2 6 5 12M15 3l2 6-5 12" fill="none" stroke="#1b2250" stroke-width="1.1" stroke-linejoin="round" opacity=".6"/><path d="M7.4 5.2L6.2 8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+function gemSVG(s) {      // the coin picture (kept the old function name)
+  return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '"><circle cx="12" cy="12" r="9.5" fill="#ffc928" stroke="#a87000" stroke-width="1.5"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#a87000" stroke-width="1.2"/>' +
+    '<path d="M12 8.2l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.2-2.2 1.2.5-2.5-1.9-1.7 2.5-.3z" fill="#a87000"/><path d="M6.6 8.4A6.8 6.8 0 0 1 10 5.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".8"/></svg>';
 }
 function faceSVG(kind) {
   const N = '#1b2250';
@@ -1299,11 +1299,11 @@ function confetti() {
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 4200);
 }
-let diamondsTotal = 0;      // the member's real diamond total (set from the account when a result shows)
+let coinsTotal = 0;      // the member's real coin total (set from the account when a result shows)
 function flyGems(amount) {
   const src = $('gemSrc'), dst = $('gemCtr'), num = $('gemN');
-  if (!src || !dst || !num || !dst.animate) { diamondsTotal += amount; if (num) num.textContent = diamondsTotal; return; }
-  const base = diamondsTotal; diamondsTotal += amount;
+  if (!src || !dst || !num || !dst.animate) { coinsTotal += amount; if (num) num.textContent = coinsTotal; return; }
+  const base = coinsTotal; coinsTotal += amount;
   const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect(), n = 8;
   const x0 = a.left + a.width / 2 - 11, y0 = a.top + a.height / 2 - 11, x1 = b.left + 14, y1 = b.top + b.height / 2 - 11;
   let got = 0;
@@ -1599,16 +1599,21 @@ function finishRound() {
 function showResult() {
   dom.countdown.classList.add('hidden');
   let html, dia, win = false;
-  const member = !!window.MT_MEMBER;   // set by the sign-in check at the bottom of this page; visitors do not earn diamonds
+  const member = !!window.MT_MEMBER;   // set by the sign-in check at the bottom of this page; visitors do not earn coins
   const G = window.MT_GAME || null;
   let capNote = '';
   const diaBlock = (d) => '<div class="diaRow' + (member ? '' : ' guest') + '" id="gemSrc">' + gemSVG(40) + '<span>' + d + '</span></div>' +
-    (member ? (capNote ? '<div class="guestNote"><i>!</i><span>' + capNote + '</span></div>' : '') : '<div class="guestNote"><i>!</i><span>Sign in or sign up to earn diamonds. <a href="index.html#login">Sign in</a></span></div>');
+    (member ? (capNote ? '<div class="guestNote"><i>!</i><span>' + capNote + '</span></div>' : '') : '<div class="guestNote"><i>!</i><span>Sign in or sign up to earn coins. <a href="index.html#login">Sign in</a></span></div>');
   const settle = (series, score, want) => {          // member: apply the daily limit and the cooldown, then save once
     if (!member || !G) { if (G && G.saveGuest) G.saveGuest(series, score); else if (window.MT_GUEST) window.MT_GUEST(series, score); return want; }
     const give = G.allowed(want);
-    if (give < want) capNote = give === 0 ? 'Daily diamond limit reached. Come back tomorrow for more!' : 'You reached today\'s diamond limit.';
-    G.save(series, score, give);
+    if (give < want) capNote = give === 0 ? 'You\'ve reached today\'s coin limit for this game. You can still play!' : 'You reached today\'s coin limit for this game.';
+    const done = G.save(series, score, give);
+    if (done && done.catch) done.catch(() => {            // the coins could not be saved (for example the phone clock is wrong)
+      const card = dom.overlay.querySelector('.card'), row = card && card.querySelector('.row');
+      if (card && row) { const n = document.createElement('div'); n.className = 'guestNote'; n.innerHTML = '<i>!</i><span>Could not save your coins. Check that the date and time on your phone are correct.</span>'; card.insertBefore(n, row); }
+      const c = $('gemN'); if (c) c.textContent = Math.max(0, coinsTotal - give);
+    });
     return give;
   };
   if (mode === 'individual') {
@@ -1616,7 +1621,7 @@ function showResult() {
     const prevBest = loadBest();
     const isBest = k > prevBest;
     if (isBest) saveBest(k);
-    dia = settle('ind', k, g.diamonds);
+    dia = settle('ind', k, g.coins);
     html = '<div class="card"><h2>Time\'s up!</h2>' +
       '<div class="gradeBig" style="color:' + g.color + '">' + g.name + '</div>' +
       (isBest ? '<p class="newBest">New record!</p>' : '<p>Record: <b>' + prevBest + '</b></p>') +
@@ -1630,7 +1635,7 @@ function showResult() {
     const a = me.total, b = ghostModel.total;
     const res = a > b ? 'win' : (a < b ? 'lose' : 'draw');
     win = res === 'win';
-    dia = settle('team', a, CONFIG.TEAM_DIAMONDS[res]);
+    dia = settle('team', a, CONFIG.TEAM_COINS[res]);
     const title = res === 'win' ? 'YOU WIN!' : (res === 'lose' ? 'GHOST TEAM WINS' : 'DRAW');
     const sum = a + b, myPct = sum ? a / sum * 100 : 50;
     const secs = CONFIG.TEAM_SECONDS;
@@ -1655,11 +1660,11 @@ function showResult() {
   $('ovMenu').onclick = showMenu;
   $('ovAgain').onclick = () => { removeGemCtr(); startMode(mode); };
   $('ovMenu').addEventListener('click', removeGemCtr);
-  if (member) {          // only signed-in members get the diamond counter and the flying diamonds
-    if (G) diamondsTotal = G.diamonds - dia;      // start the counter at the real total, the flying diamonds add the new ones
+  if (member) {          // only signed-in members get the coin counter and the flying coins
+    if (G) coinsTotal = G.coins - dia;      // start the counter at the real total, the flying coins add the new ones
     const ctr = document.createElement('div');
     ctr.className = 'gemCtr'; ctr.id = 'gemCtr';
-    ctr.innerHTML = gemSVG(26) + '<span id="gemN">' + diamondsTotal + '</span>';
+    ctr.innerHTML = gemSVG(26) + '<span id="gemN">' + coinsTotal + '</span>';
     document.body.appendChild(ctr);
   }
   if (win) confetti();
@@ -1840,40 +1845,51 @@ function frame() {
 }
 </script>
 <script type="module">
-/* Is the player a signed-in, approved member? Members earn diamonds and their best scores are saved.
-   Visitors can play too: only their best score is kept (as "Guest 001, 002..." in the coach's list). */
+/* Is the player a signed-in, approved member? Members earn coins and their best scores are saved.
+   Visitors can play too: only their best score is kept (as "Guest 001, 002..." in the coach's list).
+   Coins: one small write per finished round, at most DAILY_COIN_CAP a day for this game. The day changes at midnight in Malaysia (UTC+8).
+   The database rules count the same daily limit, so the limit also holds if someone tries to bypass this page. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-const NAME = 'sk';
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+import { getFirestore, doc, getDoc, updateDoc, setDoc, addDoc, collection, increment } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+const NAME = 'sk', MY = 8 * 3600000;
+const dayIdx = () => Math.floor((Date.now() + MY) / 86400000);
+const yearNow = () => new Date(Date.now() + MY).getUTCFullYear();
 try {
   const app = initializeApp({
     apiKey: "AIzaSyD5PPHVQJTSwpgp3n7Pzg1ho-QvkWynedE", authDomain: "modern-taekwondo.firebaseapp.com", projectId: "modern-taekwondo",
     storageBucket: "modern-taekwondo.firebasestorage.app", messagingSenderId: "445641799573", appId: "1:445641799573:web:aae2d94a0a37f5321d689c"
   });
   const auth = getAuth(app), db = getFirestore(app);
-  let uid = null, st = { diamonds: 0, ind: 0, team: 0, day: '', today: 0, last: 0 };
-  const lim = () => (window.CONFIG_SAVE || { DAILY_DIAMOND_CAP: 500, COOLDOWN_MS: 20000 });
+  let uid = null, st = { coins: 0, coinYear: 0, coinDay: -1, daily: {}, ind: 0, team: 0, last: 0, noSave: false };
+  const lim = () => (window.CONFIG_SAVE || { DAILY_COIN_CAP: 10, COOLDOWN_MS: 20000 });
+  const logLine = (t, n, note, by) => addDoc(collection(db, 'users', uid, 'coinLog'), { t: t, n: n, note: note, by: by, at: Date.now() }).catch(function () {});
   window.MT_GAME = {
-    get diamonds() { return st.diamonds; },
-    allowed(want) {                                   // how many of the wanted diamonds may be given now
+    get coins() { return st.coins; },
+    allowed(want) {                                   // how many of the wanted coins may be given now
       const L = lim(), now = Date.now();
-      if (now - st.last < L.COOLDOWN_MS) return 0;
-      const used = st.day === today() ? st.today : 0;
-      return Math.max(0, Math.min(want, L.DAILY_DIAMOND_CAP - used));
+      if (st.noSave || now - st.last < L.COOLDOWN_MS) return 0;
+      const used = st.coinDay === dayIdx() ? (st.daily[NAME] || 0) : 0;
+      return Math.max(0, Math.min(want, L.DAILY_COIN_CAP - used));
     },
-    save(series, score, give) {                       // ONE small write per finished round
-      if (!uid) return;
-      const day = today(), used = st.day === day ? st.today : 0, patch = {};
-      const best = Math.max(st[series] || 0, score);
+    save(series, score, give) {                       // ONE small write per finished round. Returns a promise (rejects if the save failed)
+      if (!uid) return Promise.resolve();
+      const day = dayIdx(), same = st.coinDay === day, daily = same ? Object.assign({}, st.daily) : {}, used = daily[NAME] || 0, patch = {};
+      const best = Math.max(st[series] || 0, score), before = { coins: st.coins, coinYear: st.coinYear, coinDay: st.coinDay, daily: st.daily, last: st.last, best: st[series] || 0 };
       if (give > 0) {
-        patch.diamonds = increment(give);
-        patch['games.' + NAME + '.day'] = day; patch['games.' + NAME + '.today'] = used + give; patch['games.' + NAME + '.last'] = Date.now();
-        st.diamonds += give; st.day = day; st.today = used + give; st.last = Date.now();
+        daily[NAME] = used + give;
+        patch.coins = increment(give); patch.coinDay = day; patch.coinDaily = daily; patch.coinYear = yearNow();
+        patch['games.' + NAME + '.last'] = Date.now();
+        st.coins += give; st.coinDay = day; st.daily = daily; st.coinYear = yearNow(); st.last = Date.now();
       }
       if (best > (st[series] || 0) || give > 0) { patch['games.' + NAME + '.' + series] = best; st[series] = best; }
-      if (Object.keys(patch).length) updateDoc(doc(db, 'users', uid), patch).catch(function () {});
+      if (!Object.keys(patch).length) return Promise.resolve();
+      return updateDoc(doc(db, 'users', uid), patch).then(function () {
+        if (give > 0) logLine('earn', give, 'Game: Speed Kicks ' + (series === 'ind' ? 'Individual' : 'Team'), 'Game');
+      }).catch(function (e) {
+        st.coins = before.coins; st.coinYear = before.coinYear; st.coinDay = before.coinDay; st.daily = before.daily; st.last = before.last; st[series] = before.best;
+        throw e;
+      });
     },
     saveGuest(series, score) {
       try {
@@ -1897,7 +1913,13 @@ try {
       const d = s.exists() ? s.data() : null;
       if (d && d.status === 'approved') {
         const g = (d.games && d.games[NAME]) || {};
-        uid = u.uid; st = { diamonds: d.diamonds || 0, ind: g.ind || 0, team: g.team || 0, day: g.day || '', today: g.today || 0, last: g.last || 0 };
+        uid = u.uid;
+        let coins = d.coins || 0, noSave = false; const Y = yearNow(), yr = d.coinYear || 2026;
+        if (coins > 0 && yr < Y) {                    // coins of last year expire on 1 January
+          try { await updateDoc(doc(db, 'users', uid), { coins: 0, coinYear: Y }); await logLine('expired', coins, 'Coins of last year expired', 'System'); coins = 0; }
+          catch (e) { coins = 0; noSave = true; }     // could not clear them: do not add new coins on top of old ones
+        }
+        st = { coins: coins, coinYear: Math.max(yr, coins === 0 && !noSave ? Y : yr), coinDay: typeof d.coinDay === 'number' ? d.coinDay : -1, daily: d.coinDaily || {}, ind: g.ind || 0, team: g.team || 0, last: g.last || 0, noSave: noSave };
         window.MT_MEMBER = true;
       }
     } catch (e) {}

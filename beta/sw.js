@@ -1,7 +1,7 @@
 /* Modern Taekwondo: tiny service worker.
    Always asks the internet first, so a new version you upload shows up straight away.
    Only if the phone is offline does it use the last copy it saved. */
-const CACHE = 'mt-shell-v13-3';
+const CACHE = 'mt-shell-v13-4';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function(e){
