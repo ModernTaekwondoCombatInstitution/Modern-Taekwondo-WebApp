@@ -34,7 +34,7 @@ const fmtTime = t => { if (!t) return ''; const [h, mi] = t.split(':').map(Numbe
 const periodLabel = p => p.type === 'all' ? 'All time' : p.type === 'year' ? String(p.y) : `${MONTHS[p.m - 1]} ${p.y}`;
 const ago = ts => { if (!ts) return 'never'; const d = Math.floor((Date.now() - ts) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
 const agoLong = ts => { if (!ts) return 'never'; const m = Math.floor((Date.now() - ts) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.floor(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago'); const d = Math.floor(h / 24); return d === 1 ? '1 day ago' : d + ' days ago'; };
-const fmtStamp = ts => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ts)).replace(/\b(am|pm)\b/, x => x.toUpperCase());
+const fmtStamp = ts => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts)).replace(/\b(am|pm)\b/, x => x.toUpperCase());
 
 const ICON = {
   school: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
