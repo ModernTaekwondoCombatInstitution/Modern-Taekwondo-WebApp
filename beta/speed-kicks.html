@@ -294,6 +294,36 @@
   .tutRow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:600;opacity:.85}
   .tutSkip{font-family:inherit;font-weight:700;font-size:14px;color:var(--navy);background:#e8eeff;border:2px solid var(--navy);border-radius:999px;padding:3px 12px;cursor:pointer}
 
+
+  /* online tournament leaderboard (inside the game) */
+  .tbBtn{display:block;margin:8px auto 2px;font-size:clamp(16px,2.8vh,22px);padding:8px 20px}
+  .tbOv{z-index:30}
+  .tbOv .card{text-align:left}
+  .tbOv h2{text-align:center}
+  .tbSub{text-align:center;font-size:14px;font-weight:600;opacity:.7;margin:0 0 8px}
+  .tbChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+  .tbChips button{font-family:inherit;font-weight:700;font-size:14px;color:var(--navy);background:#eef3ff;border:3px solid var(--navy);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .tbChips button.on{background:var(--yellow)}
+  .tbList{max-height:46vh;overflow:auto;margin:0 -4px;padding:0 4px}
+  .tbRow{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;margin:4px 0;background:#eef3ff;border:3px solid transparent;font-weight:600}
+  .tbRow .rk{flex:0 0 34px;font-size:20px;font-weight:700;text-align:center}
+  .tbRow .nm{flex:1 1 auto;min-width:0;line-height:1.15}
+  .tbRow .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbRow .nm i{display:block;font-style:normal;font-size:12px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbRow .sc{flex:0 0 auto;font-size:20px;font-weight:700}
+  .tbRow.me{background:#fff3c4;border-color:#f0a800}
+  .tbRow.t1 .rk{color:#d99a00}
+  .tbGap{text-align:center;font-weight:700;opacity:.5;line-height:.6;margin:2px 0}
+  .tbArr{flex:0 0 auto;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:2px}
+  .tbArr.up{color:#1a9a55}.tbArr.dn{color:#e0243e}
+  .tbRow.climb{animation:tbClimb .9s ease-out}
+  .tbRow.flash{animation:tbFlash 1.4s ease-out}
+  @keyframes tbClimb{0%{transform:translateY(46px);box-shadow:0 0 0 rgba(240,168,0,0)}60%{transform:translateY(-3px);box-shadow:0 0 18px rgba(240,168,0,.9)}100%{transform:none;box-shadow:0 0 0 rgba(240,168,0,0)}}
+  @keyframes tbFlash{0%{box-shadow:0 0 0 rgba(255,210,63,0)}30%{box-shadow:0 0 26px 6px rgba(255,210,63,.95)}100%{box-shadow:0 0 0 rgba(255,210,63,0)}}
+  .tbNick{display:flex;gap:6px;margin:10px 0 0}
+  .tbNick input{flex:1 1 auto;min-width:0;font-family:inherit;font-weight:600;font-size:16px;color:var(--navy);border:3px solid var(--navy);border-radius:12px;padding:6px 10px;background:#fff;user-select:text;-webkit-user-select:text}
+  .tbNick button{font-family:inherit;font-weight:700;font-size:15px;color:var(--navy);background:var(--yellow);border:3px solid var(--navy);border-radius:12px;padding:6px 14px;cursor:pointer}
+  .tbEmpty{text-align:center;padding:14px 0;font-weight:600;opacity:.7}
   /* overlays */
   .overlay{
     position:absolute;inset:0;z-index:20;padding:16px;overflow:auto;
@@ -1687,6 +1717,7 @@ function showResult() {
   $('ovMenu').onclick = showMenu;
   $('ovAgain').onclick = () => { removeGemCtr(); startMode(mode); };
   $('ovMenu').addEventListener('click', removeGemCtr);
+  setupBoardBtn(mode === 'individual' ? 'ind' : 'team');
   if (member) {          // only signed-in members get the coin counter and the flying coins
     if (G) coinsTotal = G.coins - dia;      // start the counter at the real total, the flying coins add the new ones
     const ctr = document.createElement('div');
@@ -1698,6 +1729,86 @@ function showResult() {
   if (member && dia > 0) flyGems(dia);
 }
 function removeGemCtr() { const c = $('gemCtr'); if (c) c.remove(); }
+
+/* ---------- online tournament leaderboard (only for tournaments; never for plain practice) ---------- */
+function setupBoardBtn(series) {
+  const G = window.MT_GAME; if (!G || !G.tours) return;
+  const list = G.tours(series).filter(t => !t.off); if (!list.length) return;
+  const row = dom.overlay.querySelector('.card .row'); if (!row) return;
+  const b = document.createElement('button'); b.className = 'btn blue tbBtn'; b.id = 'ovBoard'; b.type = 'button'; b.textContent = 'Leaderboard';
+  row.parentNode.insertBefore(b, row);
+  b.onclick = () => openBoard(series, list, true);
+}
+function closeBoard() { const o = $('tbOv'); if (o) o.remove(); }
+async function openBoard(series, list, fromRound) {
+  const G = window.MT_GAME; closeBoard();
+  const ov = document.createElement('div'); ov.className = 'overlay tbOv'; ov.id = 'tbOv'; document.body.appendChild(ov);
+  let cur = list[0].id, results = {};
+  ov.innerHTML = '<div class="card"><h2>Leaderboard</h2><div class="tbEmpty">Loading...</div></div>';
+  if (fromRound) { try { results = await G.round || {}; } catch (e) { results = {}; } }
+  const nickBox = () => {
+    if (window.MT_MEMBER) return null;
+    const w = document.createElement('div'); w.className = 'tbNick';
+    const inp = document.createElement('input'); inp.maxLength = 20; inp.placeholder = 'Your nickname'; inp.value = G.nick() || '';
+    const sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save';
+    sv.onclick = async () => { await G.setNick(inp.value); sv.textContent = 'Saved'; setTimeout(() => { sv.textContent = 'Save'; }, 1200); paint(false); };
+    w.appendChild(inp); w.appendChild(sv); return w;
+  };
+  const rowEl = (r, cls, arrow) => {
+    const d = document.createElement('div'); d.className = 'tbRow' + (r.me ? ' me' : '') + (r.rank === 1 ? ' t1' : '') + (cls ? ' ' + cls : '');
+    const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = r.rank; d.appendChild(rk);
+    const nm = document.createElement('div'); nm.className = 'nm'; const b = document.createElement('b'); b.textContent = r.name; nm.appendChild(b);
+    if (r.school) { const i = document.createElement('i'); i.textContent = r.school; nm.appendChild(i); }
+    d.appendChild(nm);
+    if (arrow) { const a = document.createElement('span'); a.className = 'tbArr ' + (arrow > 0 ? 'up' : 'dn'); a.textContent = (arrow > 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(arrow); d.appendChild(a); }
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.score; d.appendChild(sc);
+    return d;
+  };
+  async function paint(animate) {
+    const t = list.find(x => x.id === cur), res = results[cur] && results[cur].series === series ? results[cur] : null;
+    const card = document.createElement('div'); card.className = 'card';
+    const h = document.createElement('h2'); h.textContent = t.name; card.appendChild(h);
+    const sub = document.createElement('p'); sub.className = 'tbSub'; sub.textContent = (series === 'ind' ? 'Individual series' : 'Team series') + ' \u00B7 top ' + t.top; card.appendChild(sub);
+    if (list.length > 1) {
+      const ch = document.createElement('div'); ch.className = 'tbChips';
+      list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.name; b.className = x.id === cur ? 'on' : ''; b.onclick = () => { cur = x.id; paint(false); }; ch.appendChild(b); });
+      card.appendChild(ch);
+    }
+    const box = document.createElement('div'); box.className = 'tbList'; box.innerHTML = '<div class="tbEmpty">Loading...</div>'; card.appendChild(box);
+    const nb = nickBox(); if (nb) card.appendChild(nb);
+    const cl = document.createElement('div'); cl.style.cssText = 'text-align:center;margin-top:12px';
+    const cb = document.createElement('button'); cb.className = 'btn white'; cb.type = 'button'; cb.textContent = 'Close'; cb.style.cssText = 'font-size:clamp(16px,2.8vh,22px);padding:8px 22px'; cb.onclick = closeBoard; cl.appendChild(cb); card.appendChild(cl);
+    ov.textContent = ''; ov.appendChild(card);
+    let data; try { data = await G.board(cur, series); } catch (e) { box.innerHTML = '<div class="tbEmpty">The leaderboard could not load. Try again later.</div>'; return; }
+    box.textContent = '';
+    const delta = res && res.before > 0 && res.after > 0 ? res.before - res.after : 0;
+    if (!data.rows.length && !data.mine) box.innerHTML = '<div class="tbEmpty">Nobody has a score yet. Be the first!</div>';
+    data.rows.forEach(r => {
+      const mine = r.me && animate && res;
+      box.appendChild(rowEl(r, mine && delta > 0 ? (r.rank === 1 ? 'climb flash' : 'climb') : (mine && r.rank === 1 && res.improved ? 'flash' : ''), r.me && animate ? delta : 0));
+    });
+    if (data.mine && data.mine.outside) {
+      const g = document.createElement('div'); g.className = 'tbGap'; g.textContent = '\u2026'; box.appendChild(g);
+      box.appendChild(rowEl(data.mine, animate && delta > 0 ? 'climb' : '', animate ? delta : 0));
+    }
+    if (animate && res && res.improved && res.after === 1 && res.before !== 1 && typeof confetti === 'function') { try { confetti(); } catch (e) {} }
+    const me = box.querySelector('.tbRow.me'); if (me && me.scrollIntoView) me.scrollIntoView({ block: 'nearest' });
+  }
+  paint(!!fromRound);
+}
+/* visitors are asked for a nickname once, only when a public tournament is running */
+let nickAsked = false;
+window.addEventListener('mt-tours', () => {
+  const G = window.MT_GAME; if (!G || window.MT_MEMBER || nickAsked || G.nick()) return;
+  let skipped = false; try { skipped = sessionStorage.getItem('mt_nick_skip') === '1'; } catch (e) {}
+  if (skipped || !(G.tours('ind').length || G.tours('team').length)) return;
+  nickAsked = true;
+  const ov = document.createElement('div'); ov.className = 'overlay tbOv'; ov.id = 'tbNickOv';
+  ov.innerHTML = '<div class="card"><h2>Join the tournament</h2><p style="text-align:center">An online tournament is on. Type a nickname to put your score on the leaderboard.</p><div class="tbNick"><input id="tbNickIn" maxlength="20" placeholder="Your nickname" autocomplete="off"><button type="button" id="tbNickOk">Join</button></div><div style="text-align:center;margin-top:12px"><button class="btn white" type="button" id="tbNickNo" style="font-size:clamp(16px,2.8vh,22px);padding:8px 22px">Skip, practice only</button></div></div>';
+  document.body.appendChild(ov);
+  $('tbNickOk').onclick = async () => { const v = $('tbNickIn').value.trim(); if (!v) { $('tbNickIn').focus(); return; } await G.setNick(v); ov.remove(); };
+  $('tbNickNo').onclick = () => { try { sessionStorage.setItem('mt_nick_skip', '1'); } catch (e) {} ov.remove(); };
+});
 
 /* ---------- pause / resume ---------- */
 function pauseGame() {
@@ -1875,10 +1986,12 @@ function frame() {
 /* Is the player a signed-in, approved member? Members earn coins and their best scores are saved.
    Visitors can play too: only their best score is kept (as "Guest 001, 002..." in the coach's list).
    Coins: one small write per finished round, at most DAILY_COIN_CAP a day for this game. The day changes at midnight in Malaysia (UTC+8).
-   The database rules count the same daily limit, so the limit also holds if someone tries to bypass this page. */
+   The database rules count the same daily limit, so the limit also holds if someone tries to bypass this page.
+   Online tournaments (collection "tournaments"): every running tournament the player may join gets the score of a round
+   (one write only when it beats the player's own best in that tournament). Guests join public tournaments with a nickname. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, setDoc, addDoc, collection, increment } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, setDoc, addDoc, collection, increment, query, where, orderBy, limit, getDocs, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 const NAME = 'sk', MY = 8 * 3600000;
 const dayIdx = () => Math.floor((Date.now() + MY) / 86400000);
 const yearNow = () => new Date(Date.now() + MY).getUTCFullYear();
@@ -1888,11 +2001,73 @@ try {
     storageBucket: "modern-taekwondo.firebasestorage.app", messagingSenderId: "445641799573", appId: "1:445641799573:web:aae2d94a0a37f5321d689c"
   });
   const auth = getAuth(app), db = getFirestore(app);
-  let uid = null, st = { coins: 0, coinYear: 0, coinDay: -1, daily: {}, ind: 0, team: 0, last: 0, noSave: false, tb: { ind: 0, team: 0 } };
-  let T = null, who = { name: '', school: '' };        // T = the online tournament (site/tournament), who = the name shown on its leaderboard
-  const tLive = () => !!(T && T.on && typeof T.start === 'number' && T.start <= Date.now() && Date.now() <= T.end);
+  let uid = null, st = { coins: 0, coinYear: 0, coinDay: -1, daily: {}, ind: 0, team: 0, last: 0, noSave: false };
+  let TOURS = [], ownT = {}, toursP = Promise.resolve(), lastPost = Promise.resolve({});
+  let who = { name: '', school: '', classId: '' };
   const lim = () => (window.CONFIG_SAVE || { DAILY_COIN_CAP: 10, COOLDOWN_MS: 20000 });
   const logLine = (t, n, note, by) => addDoc(collection(db, 'users', uid, 'coinLog'), { t: t, n: n, note: note, by: by, at: Date.now() }).catch(function () {});
+
+  /* ---- tournaments ---- */
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const guestId = () => {
+    let g = lsGet('mt_guest_id');
+    if (!g) { g = 'g' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); lsSet('mt_guest_id', g); }
+    return g;
+  };
+  const nick = () => (lsGet('mt_gnick') || '').trim().slice(0, 20);
+  const rowId = () => uid || guestId();
+  const isOff = (id) => lsGet('mt_tour_off_' + id) === '1';
+  const isLive = (t) => t.on === true && t.start <= Date.now() && Date.now() <= t.end;
+  const usesSeries = (t, s) => t.series === 'both' || t.series === s;
+  const eligible = (t) => {
+    if (t.open === 'all') return true;
+    if (!uid) return false;
+    if (t.open === 'members') return true;
+    if (t.open === 'class') return !!who.classId && (t.classes || []).indexOf(who.classId) >= 0;
+    if (t.open === 'school') return (t.schools || []).indexOf(who.school) >= 0 || (t.uids || []).indexOf(uid) >= 0;
+    return false;
+  };
+  const active = () => TOURS.filter(t => isLive(t) && eligible(t));
+  const cnt = async (tid, series, v) => (await getCountFromServer(query(collection(db, 'tscores', tid, 'rows'), where(series, '>', v)))).data().count;
+  const rkKey = (tid, s) => 'mt_rank_' + rowId() + '_' + tid + '_' + s;
+  async function loadTours() {
+    try {
+      const sn = await getDocs(query(collection(db, 'tournaments'), where('end', '>=', Date.now()), limit(20)));
+      TOURS = sn.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    } catch (e) { TOURS = []; }
+    ownT = {};
+    await Promise.all(active().map(async (t) => {
+      try { const r = await getDoc(doc(db, 'tscores', t.id, 'rows', rowId())); ownT[t.id] = r.exists() ? { ind: r.data().ind || 0, team: r.data().team || 0 } : { ind: 0, team: 0 }; }
+      catch (e) { ownT[t.id] = { ind: 0, team: 0 }; }
+    }));
+    try { window.dispatchEvent(new Event('mt-tours')); } catch (e) {}
+  }
+  async function tourPost(series, score) {            // one small write for each running tournament this score improves
+    await toursP;
+    const out = {}, rid = rowId();
+    if (!uid && !nick()) return out;
+    for (const t of active()) {
+      if (isOff(t.id) || !usesSeries(t, series)) continue;
+      const own = ownT[t.id] || (ownT[t.id] = { ind: 0, team: 0 }), prev = own[series] || 0;
+      const r = { id: t.id, name: t.name, series: series, score: score, prev: prev, before: 0, after: 0, improved: false };
+      out[t.id] = r;
+      try {
+        let before = parseInt(lsGet(rkKey(t.id, series)), 10) || 0;
+        if (!before && prev > 0) before = (await cnt(t.id, series, prev)) + 1;
+        if (score > prev) {
+          r.improved = true;
+          const row = uid ? { name: who.name, school: who.school, ind: own.ind, team: own.team, at: Date.now() } : { name: nick(), ind: own.ind, team: own.team, at: Date.now(), guest: true };
+          row[series] = score;
+          await setDoc(doc(db, 'tscores', t.id, 'rows', rid), row);
+          own[series] = score;
+        }
+        if (own[series] > 0) { r.after = (await cnt(t.id, series, own[series])) + 1; lsSet(rkKey(t.id, series), String(r.after)); r.before = before; }
+      } catch (e) { r.failed = true; }
+    }
+    return out;
+  }
+
   window.MT_GAME = {
     get coins() { return st.coins; },
     best(series) { return st[series] || 0; },
@@ -1905,12 +2080,8 @@ try {
     save(series, score, give) {                       // ONE small write per finished round. Returns a promise (rejects if the save failed)
       if (!uid) return Promise.resolve();
       const day = dayIdx(), same = st.coinDay === day, daily = same ? Object.assign({}, st.daily) : {}, used = daily[NAME] || 0, patch = {};
-      const best = Math.max(st[series] || 0, score), before = { coins: st.coins, coinYear: st.coinYear, coinDay: st.coinDay, daily: st.daily, last: st.last, best: st[series] || 0, tb: st.tb };
-      let tNew = null;
-      if (tLive() && score > (st.tb[series] || 0)) {        // a better score inside the tournament dates
-        tNew = { id: T.start, ind: st.tb.ind || 0, team: st.tb.team || 0, at: Date.now() }; tNew[series] = score;
-        patch['games.' + NAME + '.t'] = tNew; st.tb = { ind: tNew.ind, team: tNew.team };
-      }
+      const best = Math.max(st[series] || 0, score), before = { coins: st.coins, coinYear: st.coinYear, coinDay: st.coinDay, daily: st.daily, last: st.last, best: st[series] || 0 };
+      const post = () => { lastPost = tourPost(series, score); };
       if (score > (st[series] || 0)) patch['games.' + NAME + '.' + series + 'At'] = Date.now();
       if (give > 0) {
         daily[NAME] = used + give;
@@ -1919,48 +2090,78 @@ try {
         st.coins += give; st.coinDay = day; st.daily = daily; st.coinYear = yearNow(); st.last = Date.now();
       }
       if (best > (st[series] || 0) || give > 0) { patch['games.' + NAME + '.' + series] = best; st[series] = best; }
-      if (!Object.keys(patch).length) return Promise.resolve();
+      if (!Object.keys(patch).length) { post(); return Promise.resolve(); }
       return updateDoc(doc(db, 'users', uid), patch).then(function () {
         if (give > 0) logLine('earn', give, 'Game: Speed Kicks ' + (series === 'ind' ? 'Individual' : 'Team'), 'Game');
-        if (tNew) setDoc(doc(db, 'tscores', String(tNew.id), 'rows', uid), { name: who.name, school: who.school, ind: tNew.ind, team: tNew.team, at: tNew.at }).catch(function () { st.tb = before.tb; });
+        post();
       }).catch(function (e) {
-        st.coins = before.coins; st.coinYear = before.coinYear; st.coinDay = before.coinDay; st.daily = before.daily; st.last = before.last; st[series] = before.best; st.tb = before.tb;
+        st.coins = before.coins; st.coinYear = before.coinYear; st.coinDay = before.coinDay; st.daily = before.daily; st.last = before.last; st[series] = before.best;
+        post();
         throw e;
       });
     },
     saveGuest(series, score) {
+      lastPost = tourPost(series, score);
       try {
         const key = 'mt_guest_best_' + series; const prev = parseInt(localStorage.getItem(key), 10) || 0;
         if (score <= prev) return;
         localStorage.setItem(key, String(score));
-        let gid = localStorage.getItem('mt_guest_id');
-        if (!gid) { gid = 'g' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('mt_guest_id', gid); }
+        const gid = guestId();
         const o = { at: Date.now() }; o[series === 'ind' ? 'ind' : 'team'] = score;
         const other = series === 'ind' ? 'team' : 'ind';
         o[other] = parseInt(localStorage.getItem('mt_guest_best_' + other), 10) || 0;
         setDoc(doc(db, 'guestScores', gid), o, { merge: true }).catch(function () {});
       } catch (e) {}
+    },
+    /* tournaments */
+    get ready() { return toursP; },
+    get round() { return lastPost; },                // promise of the last round: { tournamentId: {before, after, improved, ...} }
+    tours(series) { return active().filter(t => usesSeries(t, series)).map(t => ({ id: t.id, name: t.name || 'Tournament', top: t.top === 50 ? 50 : 10, off: isOff(t.id) })); },
+    setOff(id, off) { lsSet('mt_tour_off_' + id, off ? '1' : '0'); },
+    nick: nick,
+    setNick(n) {
+      n = String(n || '').trim().slice(0, 20); lsSet('mt_gnick', n);
+      if (uid || !n) return Promise.resolve();
+      return Promise.all(active().filter(t => t.open === 'all' && ownT[t.id] && (ownT[t.id].ind || ownT[t.id].team)).map(t => setDoc(doc(db, 'tscores', t.id, 'rows', guestId()), { name: n }, { merge: true }).catch(function () {})));
+    },
+    async board(id, series) {                        // the top of the tournament board and the player's own place
+      const t = TOURS.find(x => x.id === id); if (!t) return { rows: [], mine: null };
+      const top = t.top === 50 ? 50 : 10, rid = rowId();
+      const sn = await getDocs(query(collection(db, 'tscores', id, 'rows'), orderBy(series, 'desc'), limit(top)));
+      const rows = []; let prevScore = -1, rk = 0;
+      sn.docs.forEach(function (d, i) {
+        const x = d.data(), v = x[series] || 0; if (v <= 0) return;
+        if (v !== prevScore) { rk = i + 1; prevScore = v; }
+        rows.push({ id: d.id, name: x.name || 'Player', school: x.school || '', score: v, rank: rk, me: d.id === rid });
+      });
+      let mine = rows.find(r => r.me) || null;
+      if (!mine) {
+        const own = (ownT[id] && ownT[id][series]) || 0;
+        if (own > 0) { try { mine = { id: rid, name: uid ? who.name : nick(), school: who.school, score: own, rank: (await cnt(id, series, own)) + 1, me: true, outside: true }; } catch (e) {} }
+      }
+      return { rows: rows, mine: mine };
     }
   };
   onAuthStateChanged(auth, async (u) => {
-    window.MT_MEMBER = false; uid = null;
-    if (!u) return;
-    try {
-      const s = await getDoc(doc(db, 'users', u.uid));
-      const d = s.exists() ? s.data() : null;
-      if (d && d.status === 'approved') {
-        const g = (d.games && d.games[NAME]) || {};
-        uid = u.uid; who = { name: d.fullName || d.username || '', school: d.school || '' };
-        try { const ts = await getDoc(doc(db, 'site', 'tournament')); T = ts.exists() ? ts.data() : null; } catch (e) { T = null; }
-        let coins = d.coins || 0, noSave = false; const Y = yearNow(), yr = d.coinYear || 2026;
-        if (coins > 0 && yr < Y) {                    // coins of last year expire on 1 January
-          try { await updateDoc(doc(db, 'users', uid), { coins: 0, coinYear: Y }); await logLine('expired', coins, 'Coins of last year expired', 'System'); coins = 0; }
-          catch (e) { coins = 0; noSave = true; }     // could not clear them: do not add new coins on top of old ones
+    window.MT_MEMBER = false; uid = null; who = { name: '', school: '', classId: '' };
+    if (u) {
+      try {
+        const s = await getDoc(doc(db, 'users', u.uid));
+        const d = s.exists() ? s.data() : null;
+        if (d && d.status === 'approved') {
+          const g = (d.games && d.games[NAME]) || {};
+          uid = u.uid; who = { name: d.fullName || d.username || '', school: d.school || '', classId: d.classId || '' };
+          let coins = d.coins || 0, noSave = false; const Y = yearNow(), yr = d.coinYear || 2026;
+          if (coins > 0 && yr < Y) {                    // coins of last year expire on 1 January
+            try { await updateDoc(doc(db, 'users', uid), { coins: 0, coinYear: Y }); await logLine('expired', coins, 'Coins of last year expired', 'System'); coins = 0; }
+            catch (e) { coins = 0; noSave = true; }     // could not clear them: do not add new coins on top of old ones
+          }
+          st = { coins: coins, coinYear: Math.max(yr, coins === 0 && !noSave ? Y : yr), coinDay: typeof d.coinDay === 'number' ? d.coinDay : -1, daily: d.coinDaily || {}, ind: g.ind || 0, team: g.team || 0, last: g.last || 0, noSave: noSave };
+          window.MT_MEMBER = true;
         }
-        st = { coins: coins, coinYear: Math.max(yr, coins === 0 && !noSave ? Y : yr), coinDay: typeof d.coinDay === 'number' ? d.coinDay : -1, daily: d.coinDaily || {}, ind: g.ind || 0, team: g.team || 0, last: g.last || 0, noSave: noSave, tb: (g.t && T && g.t.id === T.start) ? { ind: g.t.ind || 0, team: g.t.team || 0 } : { ind: 0, team: 0 } };
-        window.MT_MEMBER = true;
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
+    toursP = loadTours();
   });
 } catch (e) { window.MT_MEMBER = false; }
 </script>

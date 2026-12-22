@@ -227,3 +227,10 @@ label.pick.dis{opacity:.45}
   .cal{max-width:560px;gap:4px}
   .day{aspect-ratio:auto;height:52px;border-radius:10px;font-size:15px}
 }
+
+/* 13.6 theme: dark tick boxes with a gold tick, dark dropdown lists */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;flex:0 0 auto;margin:0;background:#0c0c0d;border:1.5px solid #6b5a22;border-radius:6px;cursor:pointer;position:relative;vertical-align:middle}
+input[type=checkbox]:checked{background:#1c1608;border-color:var(--gold)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5.5px;top:1.5px;width:6px;height:11px;border:solid var(--gold);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+input[type=checkbox]:disabled{opacity:.45}
+select option,select optgroup{background:#14110a;color:#f4efe2}
