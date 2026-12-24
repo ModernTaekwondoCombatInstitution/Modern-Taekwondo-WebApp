@@ -340,6 +340,35 @@
   #ap-coins .f input:focus{border-color:var(--gold)}
   #ap-coins .f{margin-bottom:10px}
   .lbrow.me{border-color:var(--gold)}
+  /* the student leaderboard looks like the one inside the game: blue and red glow, banner with the game's fighters */
+  #mTour .box.lbx{background:linear-gradient(160deg,#0e1d6e 0%,#1d3bb8 48%,#a81c3c 100%);border:3px solid #1b2250;color:#fff;animation:lbCard 2.4s ease-in-out infinite;padding-top:14px}
+  @keyframes lbCard{0%,100%{box-shadow:0 0 16px 2px rgba(59,115,255,.75)}50%{box-shadow:0 0 26px 6px rgba(255,64,87,.7)}}
+  #mTour .box.lbx.on,#mTour .box.lbx{max-height:92vh;overflow:auto}
+  #mTour .lbBan{position:relative;border-radius:14px;border:3px solid #1b2250;overflow:hidden;background:linear-gradient(90deg,#1f4fd8 0%,#3b73ff 28%,#fff 50%,#ff5a70 72%,#d8213a 100%);text-align:center;margin:0 0 8px}
+  #mTour .lbBan::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:lbShine 3.4s ease-in-out infinite;pointer-events:none}
+  @keyframes lbShine{0%,35%{left:-60%}75%,100%{left:130%}}
+  #mTour .lbFight{display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px 0;height:84px}
+  #mTour .lbFight svg{height:100%;width:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+  #mTour .lbFight svg.fl{transform:scaleX(-1)}
+  #mTour .lbTitle{background:#1b2250;color:#fff;font-weight:700;font-size:24px;letter-spacing:.1em;padding:3px 8px 5px;text-shadow:0 0 10px rgba(255,255,255,.35)}
+  #mTour .lbName{text-align:center;font-size:19px;margin:4px 0 0;color:#fff}
+  #mTour .exnote{color:#fff;opacity:.9;text-align:center}
+  #mTour .fc{background:#e4ecff;color:#1b2250;border:2.5px solid #1b2250;font-weight:700}
+  #mTour .fc.on{background:#ffc928}
+  #mTour .fchips{justify-content:center}
+  #mTour .lbrow{background:#eef3ff;border:2.5px solid transparent;color:#1b2250}
+  #mTour .lbrow .rk{color:#1b2250}
+  #mTour .lbrow .who span{color:#55608a}
+  #mTour .lbrow .sc{color:#1b2250}
+  #mTour .lbrow.g1{background:#fff3c4}#mTour .lbrow.g2{background:#eef1f8}#mTour .lbrow.g3{background:#fbeadd}
+  #mTour .lbrow.g1 .rk,#mTour .lbrow.g2 .rk,#mTour .lbrow.g3 .rk{width:34px;height:34px;line-height:34px;border-radius:50%;flex:0 0 34px}
+  #mTour .lbrow.g1 .rk{background:linear-gradient(#ffe27a,#f0a800);color:#5a3b00}
+  #mTour .lbrow.g2 .rk{background:linear-gradient(#f4f6fb,#aeb7cc);color:#2c3550}
+  #mTour .lbrow.g3 .rk{background:linear-gradient(#f1b384,#c07034);color:#4a2306}
+  #mTour .lbrow.me{border-color:#1f55e0}
+  #mTour .x{color:#1b2250;background:rgba(255,255,255,.85);border-color:#1b2250;z-index:2}
+  #mTour .empty{color:#fff}
+  @media (prefers-reduced-motion:reduce){#mTour .box.lbx,#mTour .lbBan::after{animation:none}}
   .lbrow input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
   .lbrow .when{display:block;color:var(--muted);font-size:12.5px}
   .dtrow{display:flex;align-items:center;gap:6px}.dtrow input{flex:1 1 auto;min-width:0}.dtrow select{width:auto!important;flex:0 0 auto}.dtrow span{color:var(--muted)}
@@ -440,6 +469,40 @@
   .pline .pl{flex:1}
   .pline .ps{color:var(--muted);font-size:14px}
   .plines{max-width:520px;margin-top:14px}
+  /* v13.8: pay fees with coins, promotions */
+  .mchips{display:flex;flex-wrap:wrap;gap:8px}
+  .mchip{font:inherit;font-size:14px;font-weight:600;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:999px;padding:7px 13px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+  .mchip small{font-size:10.5px;color:var(--muted);font-weight:600}
+  .mchip.on{background:#2a2208;border-color:var(--gold);color:var(--gold2)}
+  .mchip.paid{opacity:.45;cursor:default;text-decoration:line-through}
+  .mchip.lock{border-style:dashed}
+  .pfpromo{background:linear-gradient(135deg,#2a0b0b,#150505);border:2px solid #e02424;border-radius:14px;padding:12px 14px;margin:8px 0;display:flex;flex-direction:column;gap:3px}
+  .pfpromo.on{box-shadow:0 0 0 2px rgba(224,36,36,.35)}
+  .pfpromo .pp{font-weight:800;color:var(--gold2);font-size:16px}
+  .pfpromo small{color:var(--muted)}.pfpromo .btn{margin-top:6px;align-self:flex-start;padding:7px 16px;font-size:14px}
+  .pfsw{display:flex;align-items:center;gap:12px;margin:14px 0 8px;cursor:pointer}
+  .pfsw input{position:absolute;opacity:0;pointer-events:none}
+  .pfsw .knob{position:relative;flex:0 0 46px;height:26px;border-radius:999px;background:#3a3320;transition:background .2s}
+  .pfsw .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+  .pfsw input:checked+.knob{background:var(--gold)}.pfsw input:checked+.knob::after{transform:translateX(20px)}
+  .pfsw input:disabled+.knob{opacity:.4}
+  .pfsw .swt{display:flex;flex-direction:column}.pfsw .swt small{color:var(--muted);font-size:12.5px}
+  .pfl{background:#0c0c0d;border:1.5px solid #3a3320;border-radius:14px;padding:6px 14px;margin:10px 0}
+  .pfl .pr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #26210f;font-size:15px}
+  .pfl .pr:last-child{border-bottom:0}
+  .pfl .pr b{white-space:nowrap}
+  .pfl .pr span{display:flex;flex-direction:column}.pfl .pr small{color:var(--muted);font-size:12px}
+  .pfl .pr.disc b{color:#7ddf8a}.pfl .pr.tot{font-size:18px}.pfl .pr.tot b{color:var(--gold2)}
+  .pfstat{display:inline-block;background:#2a2208;border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+  .pfbad{color:#ff8a8a}
+  .ctlsch{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;background:#0c0c0d;border:1.5px solid #3a3320;border-radius:12px;padding:10px 12px;margin:8px 0}
+  .ctlsch>b{grid-column:1/-1}.ctlsch small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}.ctlsch input{width:100%}
+  .ctlreq h3{margin:0 0 2px}.ctlreq small{color:var(--muted)}
+  .an.feean{border:2px solid #e02424;background:linear-gradient(135deg,#2a0b0b,#120404);animation:feePulse 2.2s ease-in-out infinite;position:relative}
+  .an.feean h3{font-size:19px}
+  .feetag{display:inline-block;background:#e02424;color:#fff;font-weight:800;font-size:11.5px;letter-spacing:.12em;border-radius:999px;padding:3px 11px;margin-bottom:6px}
+  @keyframes feePulse{0%,100%{box-shadow:0 0 0 0 rgba(224,36,36,.0)}50%{box-shadow:0 0 16px 3px rgba(224,36,36,.55)}}
+  @media (prefers-reduced-motion:reduce){.an.feean{animation:none}}
   .bankbox{white-space:pre-line;background:#0c0c0d;border:1.5px solid #3a3320;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:16px}
   .qrimg{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:10px auto;background:#fff;padding:8px}
   .exnote{color:var(--muted);font-size:14px;margin:10px 0 14px}
@@ -947,7 +1010,7 @@
         <div id="anClassBox" hidden><div id="anClasses"></div></div>
         <label for="anUntil">Show until</label>
         <select id="anUntil"><option value="none">No end date</option><option value="1">1 day</option><option value="7">1 week</option><option value="30">1 month</option><option value="custom">Custom date</option></select>
-        <input type="date" id="anDate" class="datein" hidden style="margin-top:8px">
+        <div class="dtrow" id="anCustom" hidden style="margin-top:8px"><input type="date" id="anDate" class="datein"><select id="anH" aria-label="Hour"></select><span>:</span><select id="anM" aria-label="Minute"></select></div>
         <div class="hint" id="anUntilTxt" style="margin:6px 0 0"></div>
         <div class="edbar"><button class="btn gold" id="anSend">Send announcement</button><span class="amsg" id="anMsg"></span></div>
       </div>
@@ -960,6 +1023,7 @@
         <button class="cat" data-fee="reg"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.5 1.8-2.5-1.8-3 1.8V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6"/></svg></span><b>Registration fee</b><span>Paid for one year, then inactive by itself.</span></button>
         <button class="cat" data-fee="month"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h2M13.5 14.5h2"/></svg></span><b>Monthly fee</b><span>Paid for a calendar month, then inactive by itself.</span></button>
         <button class="cat" data-fee="bank"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><b>Bank details</b><span>Account and QR code for each training center.</span></button>
+        <button class="cat" data-fee="ctl"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><b>Fees control</b><span>Prices, promotions and payments waiting for you.</span></button>
       </div></div>
       <div id="feeSchools" hidden>
         <div class="shead"><button hidden class="link" id="feeBack0">&larr; Fees</button><h3 id="feeTitle0"></h3></div>
@@ -976,6 +1040,27 @@
         <p class="hint">Each training center uses one bank detail. One bank detail can be shared by several training centers. Students see only the one for their own training center when they tap Pay now.</p>
         <div id="bankList"></div>
         <div class="edbar"><button class="btn ghost" id="bkAdd" type="button">Add bank details</button><button class="btn gold" id="bkSave" type="button">Save all bank details</button><span class="amsg" id="bkMsg"></span></div>
+      </div>
+      <div id="feeCtlBox" hidden>
+        <div class="shead"><h3>Fees control</h3></div>
+        <h3 class="ah">Payments waiting for you</h3>
+        <p class="hint">A student pressed Make payment. Check your bank, then press Confirm. Only then the coins are deducted and the fee turns Active.</p>
+        <div id="ctlReqs"></div>
+        <h3 class="ah">Standard prices</h3>
+        <div class="ed ctled">
+          <label for="ctlMonth">Monthly fee (RM)</label><input type="number" id="ctlMonth" inputmode="decimal" min="0" step="0.01">
+          <label for="ctlReg">Registration fee (RM)</label><input type="number" id="ctlReg" inputmode="decimal" min="0" step="0.01">
+          <label for="ctlTxn">Transaction fee (RM)</label><input type="number" id="ctlTxn" inputmode="decimal" min="0" step="0.01">
+          <label for="ctlMin">Least coins a student must use (steps of 10)</label><input type="number" id="ctlMin" inputmode="numeric" min="10" step="10">
+          <label for="ctlMax">Most coins in one payment (empty = no limit)</label><input type="number" id="ctlMax" inputmode="numeric" min="0" step="10" placeholder="No limit">
+        </div>
+        <h3 class="ah">Prices for one training center (optional)</h3>
+        <p class="hint">Leave a box empty to use the standard price.</p>
+        <div id="ctlSchools"></div>
+        <div class="edbar"><button class="btn gold" id="ctlSave" type="button">Save prices</button><span class="amsg" id="ctlMsg"></span></div>
+        <h3 class="ah">Promotions</h3>
+        <div id="ctlPromos"></div>
+        <div class="edbar"><button class="btn ghost" id="ctlPromoAdd" type="button">Add promotion</button></div>
       </div>
     </div>
 
@@ -1270,6 +1355,37 @@
   </div>
 </div>
 
+<!-- ================= PAY FEES ================= -->
+<div class="modal" id="mPayF" role="dialog" aria-modal="true" aria-labelledby="tPayF">
+  <div class="box" style="width:min(480px,100%)">
+    <button class="x" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="tPayF">Pay fees</h2>
+    <div id="pfyBody"></div>
+  </div>
+</div>
+
+<!-- ================= PROMOTION (admin) ================= -->
+<div class="modal" id="mPromo" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+  <div class="box" style="width:min(500px,100%)">
+    <button class="x" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="prTitle">Add promotion</h2>
+    <div class="f"><label for="prName">Name</label><input type="text" id="prName" maxlength="60" placeholder="For example: January to March promotion"></div>
+    <div class="f"><label>Months it covers</label><div class="mchips" id="prMonths"></div></div>
+    <div class="f"><label for="prPrice">Promotion price for all these months (RM)</label><input type="number" id="prPrice" inputmode="decimal" min="0" step="0.01" placeholder="130.00"></div>
+    <div class="hint" id="prCmp"></div>
+    <div class="f"><label>Starts <em>(24-hour time)</em></label><div class="dtrow"><input type="date" id="prStartD"><select id="prStartH" aria-label="Hour"></select><span>:</span><select id="prStartM" aria-label="Minute"></select></div></div>
+    <div class="f"><label>Ends <em>(24-hour time)</em></label><div class="dtrow"><input type="date" id="prEndD"><select id="prEndH" aria-label="Hour"></select><span>:</span><select id="prEndM" aria-label="Minute"></select></div></div>
+    <div class="f"><label for="prDesc">Description</label><textarea id="prDesc" rows="3" maxlength="300" placeholder="For example: Pay three months together and save."></textarea></div>
+    <label class="tog"><input type="checkbox" id="prPost" checked> Post announcement</label>
+    <div id="prAnn">
+      <div class="f"><label for="prColor">Colour of the top strip</label><input type="color" id="prColor" value="#e02424"></div>
+      <div class="f"><label for="prPic">Poster picture (optional)</label><input type="file" id="prPic" accept="image/*"><img class="anpic" id="prPicTh" alt="" hidden><button class="btn ghost" id="prPicX" type="button" hidden style="margin-top:6px;padding:5px 14px;font-size:14px">Remove picture</button></div>
+    </div>
+    <div class="acts" style="gap:10px;margin-top:12px"><button class="btn ghost full" type="button" data-close>Cancel</button><button class="btn gold full" id="prSave" type="button">Save promotion</button></div>
+    <span class="amsg" id="prMsg"></span>
+  </div>
+</div>
+
 <!-- ================= PAY NOW ================= -->
 <div class="modal" id="mPay" role="dialog" aria-modal="true" aria-labelledby="tPay">
   <div class="box">
@@ -1332,9 +1448,10 @@
 
 <!-- ================= TOURNAMENT LEADERBOARD ================= -->
 <div class="modal" id="mTour" role="dialog" aria-modal="true" aria-labelledby="tnTitle">
-  <div class="box" style="width:min(460px,100%)">
+  <div class="box lbx" style="width:min(460px,100%)">
     <button class="x" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <h2 id="tnTitle">Tournament</h2>
+    <div class="lbBan"><div class="lbFight" id="lbFight"></div><div class="lbTitle">LEADERBOARD</div></div>
+    <h2 id="tnTitle" class="lbName">Tournament</h2>
     <p class="exnote" id="tnSub" style="margin-top:0"></p>
     <div class="fchips" id="tnChips" hidden></div>
     <div class="fchips" id="tnSer"><button class="fc on" data-ts="ind" type="button">Individual</button><button class="fc" data-ts="team" type="button">Team</button></div>
@@ -1508,7 +1625,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.7';
+  var APP_VERSION = '13.8';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -1649,7 +1766,20 @@
   });
   $('scrim').addEventListener('click', function(){ document.body.classList.remove('menu'); });
   window.addEventListener('hashchange', function(){ go(location.hash.replace('#', '')); });
-  go(location.hash.replace('#', '') || 'home');
+  /* coming back from the game: the game's Home button asks for the Games page. Going Back (not forward) keeps the history clean, so Back never loops into the game. */
+  var rg = null; try { rg = sessionStorage.getItem('mt_go'); sessionStorage.removeItem('mt_go'); sessionStorage.removeItem('mt_from_app'); } catch (e) {}
+  if (rg) { try { history.replaceState(history.state, '', '#' + rg); } catch (e) {} }
+  go(rg || location.hash.replace('#', '') || 'home');
+  if (rg) fillHistory();
+  window.addEventListener('pageshow', function(e){
+    if (!e.persisted) return;
+    var g = null; try { g = sessionStorage.getItem('mt_go'); sessionStorage.removeItem('mt_go'); sessionStorage.removeItem('mt_from_app'); } catch (x) {}
+    if (g) navigate(g);
+  });
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href="speed-kicks.html"]');
+    if (a) { try { sessionStorage.setItem('mt_from_app', '1'); } catch (x) {} }
+  }, true);
 
   /* ---------- slideshow (swipe on phones, drag with the mouse) ---------- */
   var slides = $('slides'), dotsEl = $('dots'), n = 0, cur = 0, timer = null, settle = null;
@@ -1705,7 +1835,7 @@
   applyContent({}); restart();
 
   /* ---------- dialogs ---------- */
-  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mCoins', 'mPay', 'mInstall', 'mConfirm', 'mReason', 'mTour', 'mReset', 'mFee', 'mProf', 'mPick', 'mEvent'];
+  var MODALS = ['mSignup', 'mLogin', 'mStudent', 'mEdit', 'mSignout', 'mForgot', 'mMatch', 'mCoins', 'mPay', 'mInstall', 'mConfirm', 'mReason', 'mTour', 'mReset', 'mFee', 'mProf', 'mPick', 'mEvent', 'mPayF', 'mPromo'];
   var lastFocus = null;
 
   /* ---------- Cloudflare Turnstile check box (shown in the sign up, sign in and forgot password boxes) ---------- */
@@ -2934,7 +3064,8 @@ async function loadAnnouncements(){
     box.textContent = '';
     if (!list.length) { box.appendChild(el('div', 'empty', 'No announcements yet.')); return; }
     list.forEach(function(a){
-      const c = el('div', 'card an'); if (a.color) c.style.setProperty('--ancol', a.color);
+      const c = el('div', 'card an' + (a.kind === 'fee' ? ' feean' : '')); if (a.color) c.style.setProperty('--ancol', a.color);
+      if (a.kind === 'fee') c.appendChild(el('span', 'feetag', 'PROMOTION'));
       c.appendChild(el('h3', '', a.title || 'Announcement')); c.appendChild(el('small', '', fmtDate(a.createdAt)));
       if (a.text) c.appendChild(el('p', '', a.text));
       if (a.img) { const t = el('button', 'antap', 'Tap to see more information'); t.type = 'button'; t.addEventListener('click', function(){ window.MTUI.lbOpen(a.img); }); c.appendChild(t); }
@@ -2977,16 +3108,18 @@ $('anPicX').addEventListener('click', function(){ anFile = null; anImg = ''; $('
 function untilDate(){            // null = no end date, undefined = custom date not picked yet
   const v = $('anUntil').value; if (v === 'none') return null;
   let d;
-  if (v === 'custom') { const s = $('anDate').value; if (!s) return undefined; const p = s.split('-'); d = new Date(+p[0], +p[1] - 1, +p[2]); }
-  else d = new Date(Date.now() + (+v) * DAY);
-  d.setHours(23, 59, 59, 999); return d;      // the whole last day counts
+  if (v === 'custom') { const s = $('anDate').value; if (!s) return undefined; return new Date(s + 'T' + $('anH').value + ':' + $('anM').value + ':00+08:00'); }   // custom: the exact minute you pick (24 Dec 00:00 = today only)
+  d = new Date(Date.now() + (+v) * DAY);
+  d.setHours(23, 59, 59, 999); return d;      // 1 day / 1 week / 1 month: the whole last day counts
 }
 function paintUntil(){
-  $('anDate').hidden = $('anUntil').value !== 'custom';
+  $('anCustom').hidden = $('anUntil').value !== 'custom';
   const d = untilDate();
-  $('anUntilTxt').textContent = d === null ? 'It stays until you delete it.' : (d === undefined ? 'Pick the last day.' : 'Members can see it until the end of ' + fmtLong(d) + '.');
+  const custom = $('anUntil').value === 'custom';
+  $('anUntilTxt').textContent = d === null ? 'It stays until you delete it.' : (d === undefined ? 'Pick the date and time (24-hour).' : (custom ? 'Members can see it until ' + fmtDT(d.getTime()) + '.' : 'Members can see it until the end of ' + fmtLong(d) + '.'));
 }
-$('anUntil').addEventListener('change', paintUntil); $('anDate').addEventListener('input', paintUntil);
+['anH', 'anM'].forEach(function(id){ const n = id === 'anH' ? 24 : 12; for (let i = 0; i < n; i++) { const o = document.createElement('option'); o.value = String(id === 'anH' ? i : i * 5).padStart(2, '0'); o.textContent = o.value; $(id).appendChild(o); } });
+$('anUntil').addEventListener('change', paintUntil); $('anDate').addEventListener('input', paintUntil); $('anH').addEventListener('change', paintUntil); $('anM').addEventListener('change', paintUntil);
 (function(){ const n = new Date(); $('anDate').min = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); })();
 async function loadAnAdm(){
   if (!current || current.profile.role !== 'admin') return;
@@ -3011,7 +3144,7 @@ async function loadAnAdm(){
     all.forEach(function(a){
       const r = el('div', 'arow'), w = el('div', 'who'), b = el('b', '', a.title || 'Announcement');
       if (a.img) b.appendChild(el('span', 'tag2', 'Picture'));
-      if (a.expiresAt) b.appendChild(el('span', isLive(a) ? 'tag2' : 'tag2 ex', isLive(a) ? 'Until ' + fmtLong(new Date(tsMs(a.expiresAt))) : 'Expired'));
+      if (a.expiresAt) b.appendChild(el('span', isLive(a) ? 'tag2' : 'tag2 ex', isLive(a) ? 'Until ' + fmtDT(tsMs(a.expiresAt)) : 'Expired'));
       w.appendChild(b);
       w.appendChild(el('span', '', fmtDate(a.createdAt) + '  ·  ' + (a.audience === 'all' ? 'Everyone' : (a.classes && a.classes.length && !(a.audience && a.audience.length) ? 'By class type' : 'By school / training center')) + (a.text ? '  ·  ' + a.text : '')));
       r.appendChild(w);
@@ -3102,6 +3235,7 @@ async function loadProfile(force){
   };
   L.appendChild(line('Registration fee', rf)); L.appendChild(line('Monthly fee', mf));
   const c = el('div', 'pline'); c.appendChild(numLine(ICON_COIN(26), effCoins(p))); L.appendChild(c);
+  { const pb = el('button', 'btn gold full', 'Pay fees'); pb.type = 'button'; pb.style.marginTop = '10px'; pb.addEventListener('click', openPayFees); L.appendChild(pb); }
   if (coinWarnOn()) L.appendChild(el('p', 'exnote', 'Your coins expire on 31 December. Use them before then.'));
   paintContact();
   paintEventsCard(p);
@@ -3249,8 +3383,8 @@ function feeInfo(m, kind){          // active or not is worked out from the paid
 function openFees(){ showFees(); }
 function showFees(){
   const lst = feeMode === 'reg' || feeMode === 'month';
-  $('feeHub').hidden = !!feeMode; $('feeSchools').hidden = !(lst && !feeSch); $('feeView').hidden = !(lst && !!feeSch); $('feeBankBox').hidden = feeMode !== 'bank';
-  if (lst) renderFees(); if (feeMode === 'bank') fillBanks();
+  $('feeHub').hidden = !!feeMode; $('feeSchools').hidden = !(lst && !feeSch); $('feeView').hidden = !(lst && !!feeSch); $('feeBankBox').hidden = feeMode !== 'bank'; $('feeCtlBox').hidden = feeMode !== 'ctl';
+  if (lst) renderFees(); if (feeMode === 'bank') fillBanks(); if (feeMode === 'ctl') fillCtl().catch(function(e){ qchk(e); });
   paintTools();
 }
 document.querySelectorAll('[data-fee]').forEach(function(b){ b.addEventListener('click', function(){ window.MTUI.go('admin/fees/' + b.getAttribute('data-fee')); }); });
@@ -3423,6 +3557,341 @@ async function bankForMe(){          // the student sees ONLY the bank detail of
   const k = schoolKey(current.profile.school);
   if (banksDoc.none) return (contact.bank && (contact.bank.bank || contact.bank.no || contact.bank.qr)) ? contact.bank : null;     // old single bank detail, until the coach sets up per-center details
   return (banksDoc.list || []).filter(function(b){ return (b.schools || []).indexOf(k) >= 0; })[0] || null;
+}
+
+/* ---------------- fees: prices, promotions and paying with coins ---------------- */
+const rm = function(sen){ return 'RM ' + (Math.max(0, Math.round(sen)) / 100).toFixed(2); };
+let feePlans = null, feePlansAt = 0;
+const planDef = function(){ return { month: 5000, reg: 0, txn: 0, minCoins: 1000, maxCoins: 0, schools: {}, promos: [] }; };
+async function loadPlans(force){
+  if (!force && feePlans && Date.now() - feePlansAt < 120000) return feePlans;
+  const d = planDef();
+  try {
+    const s = await getDoc(doc(db, 'site', 'feePlans'));
+    if (s.exists()) { const x = s.data(); ['month', 'reg', 'txn', 'minCoins', 'maxCoins'].forEach(function(k){ if (typeof x[k] === 'number') d[k] = x[k]; }); if (x.schools && typeof x.schools === 'object') d.schools = x.schools; if (Array.isArray(x.promos)) d.promos = x.promos; }
+  } catch (e) { qchk(e); }
+  feePlans = d; feePlansAt = Date.now(); return d;
+}
+async function savePlans(d){
+  const out = { month: d.month, reg: d.reg, txn: d.txn, minCoins: d.minCoins, maxCoins: d.maxCoins, schools: d.schools, promos: d.promos, updatedAt: serverTimestamp() };
+  await setDoc(doc(db, 'site', 'feePlans'), out); feePlans = d; feePlansAt = Date.now();
+}
+const ymNow = function(){ const d = new Date(Date.now() + MYMS); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1); };
+const monthLabel = function(ym){ const p = String(ym).split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+const monthEnd = function(ym){ const p = String(ym).split('-'); return ymd(new Date(+p[0], +p[1], 0)); };
+const addMonths = function(ym, n){ const p = String(ym).split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+function priceOf(plans, school, kind){ const o = plans.schools && plans.schools[schoolKey(school)]; return (o && typeof o[kind] === 'number') ? o[kind] : plans[kind]; }
+function promoLive(pr, now){ return !!pr && pr.start <= now && now <= pr.end && Array.isArray(pr.months) && pr.months.length > 0; }
+function feeCalc(plans, school, bal, o){      // everything in sen (1 coin = 1 sen). o = { kind, months[], promoId, coins: true | number }
+  const monthP = priceOf(plans, school, 'month'), regP = priceOf(plans, school, 'reg');
+  const wantM = o.kind !== 'reg', wantR = o.kind !== 'month';
+  const months = wantM ? o.months.slice().sort() : [];
+  const original = (wantM ? months.length * monthP : 0) + (wantR ? regP : 0);
+  let discount = 0, promo = null;
+  if (wantM && o.promoId) {
+    promo = (plans.promos || []).filter(function(p){ return p.id === o.promoId; })[0] || null;
+    if (promo && promoLive(promo, Date.now()) && promo.months.every(function(m){ return months.indexOf(m) >= 0; })) discount = Math.max(0, monthP * promo.months.length - promo.price); else promo = null;
+  }
+  const txn = plans.txn || 0, due = original - discount + txn;
+  let coins = 0, note = '';
+  if (o.coins === true) {
+    const cap = Math.min(bal, plans.maxCoins > 0 ? plans.maxCoins : Infinity, due);
+    coins = Math.floor(cap / 10) * 10;                       // only whole steps of 10 coins: the last 1 to 9 coins stay with the student
+    if (coins < plans.minCoins) { note = bal < plans.minCoins ? 'min' : 'low'; coins = 0; }
+  } else if (typeof o.coins === 'number') coins = o.coins;
+  return { monthP: monthP, regP: regP, months: months, original: original, discount: discount, promo: promo, txn: txn, due: due, coins: coins, total: due - coins, wantM: wantM, wantR: wantR, note: note };
+}
+function feeLinesEl(d){                                      // the price list (used by the student, and by the admin for each request)
+  const w = el('div', 'pfl');
+  const row = function(a, b, cls, small){ const r = el('div', 'pr' + (cls ? ' ' + cls : '')), l = el('span', '', a); if (small) l.appendChild(el('small', '', small)); r.appendChild(l); r.appendChild(el('b', '', b)); w.appendChild(r); };
+  if (d.kind !== 'reg') row('Monthly fee', (d.months || []).length + ' x ' + rm(d.monthPrice), '', (d.months || []).map(monthLabel).join(', '));
+  if (d.kind !== 'month') row('Registration fee', rm(d.regPrice));
+  row('Original price', rm(d.original), 'sum');
+  if (d.discount > 0) row('Promotion', '-' + rm(d.discount), 'disc', d.promoName || '');
+  if (d.coins > 0) row('Coins used', '-' + rm(d.coins), 'disc', d.coins + ' coins');
+  row('Transaction fee', rm(d.txn));
+  row('Total to pay', rm(d.total), 'tot');
+  return w;
+}
+const feeKindText = function(k){ return k === 'reg' ? 'Registration fee' : (k === 'both' ? 'Monthly fee and registration fee' : 'Monthly fee'); };
+
+/* ----- student: Pay fees ----- */
+let pfy = null;
+const myPaid = function(ym){ const u = current && current.profile.monthUntil; return !!u && monthEnd(ym) <= u; };
+async function openPayFees(){
+  if (!current) return;
+  const box = $('pfyBody'); box.textContent = ''; box.appendChild(el('p', 'lead', 'Loading...')); window.MTUI.openModal('mPayF');
+  const plans = await loadPlans(true);
+  let rq = null; try { const s = await getDoc(doc(db, 'feeRequests', current.uid)); if (s.exists()) rq = s.data(); } catch (e) { qchk(e); }
+  let first = ymNow(); for (let i = 0; i < 24 && myPaid(first); i++) first = addMonths(first, 1);
+  pfy = { plans: plans, rq: rq, kind: 'month', months: [first], promoId: '', coins: true };
+  paintPfy();
+}
+function paintPfy(){ if (!pfy) return; if (pfy.rq && pfy.rq.status === 'waiting') paintPfWait(false); else paintPfForm(); }
+async function addBankBox(box){
+  const b = await bankForMe();
+  if (!b) { box.appendChild(el('p', 'exnote', 'Your coach has not added payment details for your training center yet. Please ask your coach.')); return; }
+  box.appendChild(el('div', 'bankbox', ['Bank: ' + (b.bank || '-'), 'Account number: ' + (b.no || '-'), 'Account name: ' + (b.name || '-')].join('\n')));
+  if (b.no) { const cp = el('button', 'btn ghost', 'Copy account number'); cp.type = 'button'; cp.addEventListener('click', function(){ try { navigator.clipboard.writeText(b.no); window.MTUI.toast('Account number copied.'); } catch (_) {} }); box.appendChild(cp); }
+  if (b.qr) { const im = document.createElement('img'); im.className = 'qrimg'; im.alt = 'Payment QR code'; im.src = b.qr; box.appendChild(im); }
+  if (b.note) box.appendChild(el('p', 'exnote', b.note));
+}
+function paintPfWait(justSent){
+  const box = $('pfyBody'), rq = pfy.rq; box.textContent = '';
+  box.appendChild(el('span', 'pfstat', 'Waiting for payment'));
+  box.appendChild(el('p', 'lead', feeKindText(rq.kind)));
+  box.appendChild(feeLinesEl(rq));
+  box.appendChild(el('p', 'exnote', rq.total > 0 ? 'Please transfer ' + rm(rq.total) + ' to the account below. When your coach sees the payment he confirms it. Then your fee turns Active' + (rq.coins > 0 ? ' and your ' + rq.coins + ' coins are deducted.' : '.') : 'Your coach will confirm this soon. Then your fee turns Active and your ' + rq.coins + ' coins are deducted.'));
+  const bk = el('div'); box.appendChild(bk);
+  if (rq.total > 0) addBankBox(bk);
+  const bar = el('div', 'acts'); bar.style.cssText = 'gap:10px;margin-top:14px';
+  const done = el('button', 'btn gold full', justSent ? 'Done' : 'Back'); done.type = 'button'; done.addEventListener('click', function(){ window.MTUI.closeModals(); });
+  const cancel = el('button', 'btn ghost full', 'Cancel request'); cancel.type = 'button';
+  cancel.addEventListener('click', async function(){
+    if (!(await sure('Cancel this request?', 'Nothing is deducted. You can make a new request after this.', 'Cancel request'))) { window.MTUI.openModal('mPayF'); return; }
+    window.MTUI.openModal('mPayF'); cancel.disabled = true;
+    try { await updateDoc(doc(db, 'feeRequests', current.uid), { status: 'cancelled', resolvedAt: Date.now() }); pfy.rq = Object.assign({}, rq, { status: 'cancelled' }); paintPfy(); }
+    catch (e) { qchk(e); cancel.disabled = false; box.appendChild(el('p', 'exnote', explain(e).text)); }
+  });
+  bar.appendChild(done); bar.appendChild(cancel); box.appendChild(bar);
+}
+function paintPfForm(){
+  const box = $('pfyBody'), p = current.profile, plans = pfy.plans, now = Date.now(); box.textContent = '';
+  const last = pfy.rq;
+  if (last && last.status === 'rejected') box.appendChild(el('p', 'exnote pfbad', 'Your last request was not accepted.' + (last.reason ? ' Reason: ' + last.reason : '')));
+  if (last && last.status === 'confirmed') box.appendChild(el('p', 'exnote', 'Your last payment was confirmed. Thank you!'));
+  const f1 = el('div', 'f'); f1.appendChild(el('label', '', 'What do you want to pay?'));
+  const sel = document.createElement('select');
+  [['month', 'Monthly fee'], ['reg', 'Registration fee'], ['both', 'Monthly fee + Registration fee']].forEach(function(o){ const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (pfy.kind === o[0]) op.selected = true; sel.appendChild(op); });
+  sel.addEventListener('change', function(){ pfy.kind = sel.value; if (pfy.kind === 'reg') pfy.promoId = ''; paintPfForm(); });
+  f1.appendChild(sel); box.appendChild(f1);
+  const wantM = pfy.kind !== 'reg';
+  if (wantM) {
+    const promoMonths = []; const pr = (plans.promos || []).filter(function(x){ return promoLive(x, now) && x.months.every(function(m){ return !myPaid(m) && m >= ymNow(); }); });
+    const lockSet = {}; if (pfy.promoId) { const cur = pr.filter(function(x){ return x.id === pfy.promoId; })[0]; if (cur) cur.months.forEach(function(m){ lockSet[m] = 1; }); else pfy.promoId = ''; }
+    const f2 = el('div', 'f'); f2.appendChild(el('label', '', 'Which months?'));
+    const chips = el('div', 'mchips');
+    for (let i = 0; i < 12; i++) {
+      const ym = addMonths(ymNow(), i), paid = myPaid(ym);
+      const b = el('button', 'mchip' + (pfy.months.indexOf(ym) >= 0 ? ' on' : '') + (paid ? ' paid' : '') + (lockSet[ym] ? ' lock' : ''), monthLabel(ym)); b.type = 'button';
+      if (paid) { b.disabled = true; b.appendChild(el('small', '', 'Paid')); }
+      b.addEventListener('click', function(){
+        if (lockSet[ym]) return;
+        const at = pfy.months.indexOf(ym); if (at >= 0) pfy.months.splice(at, 1); else pfy.months.push(ym);
+        paintPfForm();
+      });
+      chips.appendChild(b);
+    }
+    f2.appendChild(chips); box.appendChild(f2);
+    if (pr.length) {
+      const pb = el('div', 'f'); pb.appendChild(el('label', '', 'Promotions'));
+      pr.forEach(function(x){
+        const monthP = priceOf(plans, p.school, 'month'), card = el('div', 'pfpromo' + (pfy.promoId === x.id ? ' on' : ''));
+        card.appendChild(el('b', '', x.name)); card.appendChild(el('span', '', x.months.map(monthLabel).join(', ')));
+        card.appendChild(el('span', 'pp', rm(x.price) + (monthP * x.months.length > x.price ? '  instead of ' + rm(monthP * x.months.length) : '')));
+        card.appendChild(el('small', '', 'Until ' + fmtDT(x.end)));
+        const t = el('button', 'btn ' + (pfy.promoId === x.id ? 'ghost' : 'gold'), pfy.promoId === x.id ? 'Remove promotion' : 'Use this promotion'); t.type = 'button';
+        t.addEventListener('click', function(){
+          if (pfy.promoId === x.id) pfy.promoId = ''; else { pfy.promoId = x.id; x.months.forEach(function(m){ if (pfy.months.indexOf(m) < 0) pfy.months.push(m); }); }
+          paintPfForm();
+        });
+        card.appendChild(t); pb.appendChild(card);
+      });
+      box.appendChild(pb);
+    }
+  }
+  const bal = effCoins(p), c0 = feeCalc(plans, p.school, bal, { kind: pfy.kind, months: pfy.months, promoId: pfy.promoId, coins: pfy.coins });
+  const sw = el('label', 'pfsw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = pfy.coins && bal >= plans.minCoins; cb.disabled = bal < plans.minCoins;
+  cb.addEventListener('change', function(){ pfy.coins = cb.checked; paintPfForm(); });
+  sw.appendChild(cb); sw.appendChild(el('i', 'knob'));
+  const tx = el('span', 'swt'); tx.appendChild(el('b', '', 'Use my coins')); tx.appendChild(el('small', '', 'You have ' + bal + ' coins' + (bal < plans.minCoins ? '. You need at least ' + plans.minCoins + ' coins to use them here.' : (c0.note === 'low' ? '. The amount to pay is too small to use coins.' : '. Coins are used in steps of 10.'))));
+  sw.appendChild(tx); box.appendChild(sw);
+  const c = feeCalc(plans, p.school, bal, { kind: pfy.kind, months: pfy.months, promoId: pfy.promoId, coins: cb.checked });
+  const data = { kind: pfy.kind, months: c.months, monthPrice: c.monthP, regPrice: c.regP, original: c.original, discount: c.discount, promoName: c.promo ? c.promo.name : '', coins: c.coins, txn: c.txn, total: c.total };
+  box.appendChild(feeLinesEl(data));
+  if (c.coins > 0) box.appendChild(el('p', 'exnote', 'After your coach confirms, you will have ' + (bal - c.coins) + ' coins left.'));
+  let blocked = '';
+  if (c.wantM && !c.months.length) blocked = 'Pick at least one month.';
+  else if ((c.wantM && c.monthP <= 0) || (c.wantR && c.regP <= 0)) blocked = 'The price is not set yet. Please ask your coach.';
+  if (blocked) box.appendChild(el('p', 'exnote pfbad', blocked));
+  const go = el('button', 'btn gold full', 'Make payment'); go.type = 'button'; go.disabled = !!blocked; go.style.marginTop = '12px';
+  go.addEventListener('click', async function(){
+    go.disabled = true; go.textContent = 'Sending...';
+    const req = { uid: current.uid, name: String(p.fullName || p.username || '').slice(0, 80), school: String(p.school || '').slice(0, 80), kind: pfy.kind, months: c.months, promoId: c.promo ? c.promo.id : '', promoName: c.promo ? String(c.promo.name).slice(0, 60) : '', original: c.original, discount: c.discount, coins: c.coins, txn: c.txn, total: c.total, regPrice: c.regP, monthPrice: c.monthP, status: 'waiting', createdAt: serverTimestamp() };
+    try { await setDoc(doc(db, 'feeRequests', current.uid), req); pfy.rq = Object.assign({}, req, { createdAt: Date.now() }); paintPfWait(true); }
+    catch (e) { qchk(e); go.disabled = false; go.textContent = 'Make payment'; box.appendChild(el('p', 'exnote pfbad', explain(e).text)); }
+  });
+  box.appendChild(go);
+}
+
+/* ----- admin: Fees control ----- */
+const moneyIn = function(id){ const v = String($(id).value).trim(); if (v === '') return null; const n = Math.round(parseFloat(v) * 100); return isFinite(n) && n >= 0 && n <= 10000000 ? n : NaN; };
+const moneyOut = function(sen){ return sen ? (sen / 100).toFixed(2) : ''; };
+let ctlPlans = null;
+async function fillCtl(){
+  if (!members.length) await loadAdmin(false);
+  ctlPlans = await loadPlans(true);
+  $('ctlMonth').value = moneyOut(ctlPlans.month); $('ctlReg').value = moneyOut(ctlPlans.reg); $('ctlTxn').value = moneyOut(ctlPlans.txn) || '0.00';
+  $('ctlMin').value = ctlPlans.minCoins; $('ctlMax').value = ctlPlans.maxCoins || '';
+  const names = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
+  const box = $('ctlSchools'); box.textContent = '';
+  Object.keys(names).sort().forEach(function(k){
+    const r = el('div', 'ctlsch'); r.appendChild(el('b', '', names[k]));
+    const o = ctlPlans.schools[k] || {};
+    [['month', 'Monthly (RM)'], ['reg', 'Registration (RM)']].forEach(function(f){
+      const w = el('label', ''); w.appendChild(el('small', '', f[1])); const i = document.createElement('input'); i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = '0.01'; i.placeholder = 'Standard'; i.value = typeof o[f[0]] === 'number' ? moneyOut(o[f[0]]) : ''; i.setAttribute('data-k', k); i.setAttribute('data-f', f[0]); w.appendChild(i); r.appendChild(w);
+    });
+    box.appendChild(r);
+  });
+  if (!Object.keys(names).length) box.appendChild(el('div', 'empty', 'No training centers yet.'));
+  renderPromos(); loadCtlReqs();
+}
+$('ctlSave').addEventListener('click', async function(){
+  const msg = $('ctlMsg'); msg.textContent = '';
+  const m = moneyIn('ctlMonth'), r = moneyIn('ctlReg'), t = moneyIn('ctlTxn');
+  if (m === null || isNaN(m) || (r !== null && isNaN(r)) || (t !== null && isNaN(t))) { msg.textContent = 'Please type the prices in ringgit, for example 50.00.'; return; }
+  const min = parseInt($('ctlMin').value, 10), max = $('ctlMax').value.trim() === '' ? 0 : parseInt($('ctlMax').value, 10);
+  if (!(min >= 10) || min % 10 !== 0 || isNaN(max) || max < 0) { msg.textContent = 'Minimum coins must be 10 or more (steps of 10). Leave the maximum empty for no limit.'; return; }
+  const schools = {}; let bad = false;
+  Array.prototype.forEach.call($('ctlSchools').querySelectorAll('input'), function(i){
+    if (i.value.trim() === '') return; const n = Math.round(parseFloat(i.value) * 100); if (!isFinite(n) || n < 0) { bad = true; return; }
+    const k = i.getAttribute('data-k'); (schools[k] = schools[k] || {})[i.getAttribute('data-f')] = n;
+  });
+  if (bad) { msg.textContent = 'Check the training center prices.'; return; }
+  const d = Object.assign({}, ctlPlans, { month: m, reg: r || 0, txn: t || 0, minCoins: min, maxCoins: max, schools: schools });
+  $('ctlSave').disabled = true; msg.textContent = 'Saving...';
+  try { await savePlans(d); ctlPlans = d; msg.textContent = 'Saved.'; } catch (e) { qchk(e); msg.textContent = explain(e).text; }
+  $('ctlSave').disabled = false;
+});
+const promoState = function(x){ const n = Date.now(); return n < x.start ? 'Starts ' + fmtDT(x.start) : (n <= x.end ? 'Running until ' + fmtDT(x.end) : 'Ended ' + fmtDT(x.end)); };
+function renderPromos(){
+  const box = $('ctlPromos'); box.textContent = '';
+  if (!ctlPlans.promos.length) { box.appendChild(el('div', 'empty', 'No promotions yet.')); return; }
+  ctlPlans.promos.slice().sort(function(a, b){ return b.start - a.start; }).forEach(function(x){
+    const r = el('div', 'arow'), w = el('div', 'who'); w.appendChild(el('b', '', x.name));
+    w.appendChild(el('span', '', x.months.map(monthLabel).join(', ') + '  ·  ' + rm(x.price) + '  ·  ' + promoState(x)));
+    r.appendChild(w); const acts = el('div', 'acts');
+    const ed = el('button', 'btn ghost', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function(){ openPromo(x); });
+    const del = el('button', 'btn ghost', 'Delete'); del.type = 'button';
+    del.addEventListener('click', async function(){
+      if (!(await sure('Delete this promotion?', 'Its announcement is removed too. Requests already sent keep their price.', 'Delete'))) return;
+      try { ctlPlans.promos = ctlPlans.promos.filter(function(p){ return p.id !== x.id; }); if (x.annId) { try { await deleteDoc(doc(db, 'announcements', x.annId)); annCache.t = 0; } catch (_) {} } await savePlans(ctlPlans); renderPromos(); }
+      catch (e) { qchk(e); tell(explain(e).text); }
+    });
+    acts.appendChild(ed); acts.appendChild(del); r.appendChild(acts); box.appendChild(r);
+  });
+}
+let prEdit = null, prFile = null, prMonths = [];
+(function(){ ['prStartH', 'prEndH'].forEach(function(id){ for (let h = 0; h < 24; h++) { const o = document.createElement('option'); o.value = pad2(h); o.textContent = o.value; $(id).appendChild(o); } }); ['prStartM', 'prEndM'].forEach(function(id){ for (let i = 0; i < 12; i++) { const o = document.createElement('option'); o.value = pad2(i * 5); o.textContent = o.value; $(id).appendChild(o); } }); })();
+function paintPrMonths(){
+  const box = $('prMonths'); box.textContent = '';
+  for (let i = 0; i < 18; i++) {
+    const ym = addMonths(ymNow(), i), b = el('button', 'mchip' + (prMonths.indexOf(ym) >= 0 ? ' on' : ''), monthLabel(ym)); b.type = 'button';
+    b.addEventListener('click', function(){ const at = prMonths.indexOf(ym); if (at >= 0) prMonths.splice(at, 1); else prMonths.push(ym); paintPrMonths(); paintPrCmp(); });
+    box.appendChild(b);
+  }
+}
+function paintPrCmp(){
+  const std = ctlPlans ? ctlPlans.month : 5000, pr = moneyIn('prPrice');
+  $('prCmp').textContent = prMonths.length ? 'Normal price for ' + prMonths.length + (prMonths.length === 1 ? ' month' : ' months') + ': ' + rm(std * prMonths.length) + (pr && !isNaN(pr) ? '.  Students save ' + rm(Math.max(0, std * prMonths.length - pr)) + '.' : '.') : '';
+}
+$('prPrice').addEventListener('input', paintPrCmp);
+function paintPrPic(){ const has = !!(prFile || (prEdit && prEdit.img && !prFile && !prEdit._noimg)); $('prPicTh').hidden = !has; $('prPicX').hidden = !has; if (prFile) $('prPicTh').src = URL.createObjectURL(prFile); else if (has) $('prPicTh').src = prEdit.img; }
+$('prPic').addEventListener('change', function(){ const f = $('prPic').files[0]; if (!f) return; prFile = f; if (prEdit) prEdit._noimg = false; paintPrPic(); });
+$('prPicX').addEventListener('click', function(){ prFile = null; $('prPic').value = ''; if (prEdit) prEdit._noimg = true; paintPrPic(); });
+function openPromo(x){
+  prEdit = x ? Object.assign({}, x) : { _new: true }; prFile = null; $('prPic').value = ''; $('prMsg').textContent = '';
+  $('prTitle').textContent = x ? 'Edit promotion' : 'Add promotion';
+  $('prName').value = x ? x.name : ''; prMonths = x ? x.months.slice() : []; $('prPrice').value = x ? moneyOut(x.price) : ''; $('prDesc').value = x ? (x.desc || '') : '';
+  $('prPost').checked = x ? !!x.post : true; $('prColor').value = (x && x.color) || '#e02424';
+  const now = Date.now(); tnSet('prStart', x ? x.start : Math.floor(now / 300000) * 300000); tnSet('prEnd', x ? x.end : Math.ceil((now + 30 * 86400000) / 300000) * 300000);
+  $('prAnn').hidden = !$('prPost').checked; paintPrMonths(); paintPrCmp(); paintPrPic(); window.MTUI.openModal('mPromo');
+}
+$('prPost').addEventListener('change', function(){ $('prAnn').hidden = !$('prPost').checked; });
+$('ctlPromoAdd').addEventListener('click', function(){ if (!ctlPlans) return; openPromo(null); });
+const promoText = function(x, std){
+  const normal = std * x.months.length;
+  return (x.desc ? x.desc + '\n\n' : '') + 'Pay ' + x.months.map(monthLabel).join(', ') + ' together for ' + rm(x.price) + (normal > x.price ? ' (normal price ' + rm(normal) + ')' : '') + '.\nPay before ' + fmtDT(x.end) + '. After that the normal price applies.\nOpen My profile and press Pay fees.';
+};
+async function syncPromoAnn(x, std){
+  if (!x.post) { if (x.annId) { try { await deleteDoc(doc(db, 'announcements', x.annId)); } catch (_) {} x.annId = ''; annCache.t = 0; } return; }
+  x.annId = 'promo-' + x.id;
+  const ref = doc(db, 'announcements', x.annId); let created = serverTimestamp();
+  try { const o = await getDoc(ref); if (o.exists() && o.data().createdAt) created = o.data().createdAt; } catch (_) {}
+  const data = { title: x.name, text: promoText(x, std), audience: 'all', color: x.color || '#e02424', kind: 'fee', promoId: x.id, expiresAt: new Date(x.end), createdAt: created };
+  if (x.img) data.img = x.img;
+  await setDoc(ref, data); annCache.t = 0;
+}
+$('prSave').addEventListener('click', async function(){
+  const msg = $('prMsg'), name = $('prName').value.trim().slice(0, 60), price = moneyIn('prPrice'), start = tnGet('prStart'), end = tnGet('prEnd');
+  if (!name) { msg.textContent = 'Please type a name.'; return; }
+  if (!prMonths.length) { msg.textContent = 'Pick the months this promotion covers.'; return; }
+  if (price === null || isNaN(price) || price <= 0) { msg.textContent = 'Type the promotion price in ringgit, for example 130.00.'; return; }
+  if (!start || !end || end <= start) { msg.textContent = 'The end must be after the start.'; return; }
+  if (end < Date.now()) { msg.textContent = 'The end has already passed.'; return; }
+  const b = $('prSave'); b.disabled = true; msg.textContent = 'Saving...';
+  try {
+    const x = { id: prEdit && prEdit.id ? prEdit.id : 'p' + Date.now().toString(36), name: name, months: prMonths.slice().sort(), price: price, start: start, end: end, desc: $('prDesc').value.trim().slice(0, 300), post: $('prPost').checked, annId: (prEdit && prEdit.annId) || '', color: $('prColor').value, img: (prEdit && !prEdit._noimg && prEdit.img) || '' };
+    if (x.post && prFile) { msg.textContent = 'Uploading picture...'; x.img = await uploadPhoto(prFile); }
+    if (!x.img) delete x.img;
+    msg.textContent = 'Saving...';
+    await syncPromoAnn(x, ctlPlans.month);
+    const list = ctlPlans.promos.filter(function(p){ return p.id !== x.id; }); list.push(x);
+    await savePlans(Object.assign({}, ctlPlans, { promos: list })); ctlPlans = feePlans;
+    window.MTUI.closeModals(); renderPromos();
+  } catch (e) { qchk(e); msg.textContent = explain(e).text; }
+  b.disabled = false;
+});
+
+async function loadCtlReqs(){
+  const box = $('ctlReqs'); box.textContent = ''; box.appendChild(el('div', 'empty', 'Loading...'));
+  try {
+    const snap = await getDocs(query(collection(db, 'feeRequests'), where('status', '==', 'waiting')));
+    box.textContent = '';
+    const list = snap.docs.map(function(d){ const x = d.data(); x.id = d.id; return x; }).sort(function(a, b){ return tsMs(a.createdAt) - tsMs(b.createdAt); });
+    if (!list.length) { box.appendChild(el('div', 'empty', 'No payments waiting.')); return; }
+    list.forEach(function(d){
+      const c = el('div', 'card ctlreq'); c.appendChild(el('h3', '', d.name || 'Student')); c.appendChild(el('small', '', (d.school || 'No school') + '  ·  ' + feeKindText(d.kind) + '  ·  sent ' + fmtDT(tsMs(d.createdAt))));
+      c.appendChild(feeLinesEl(d));
+      const exp = feeCalc(ctlPlans, d.school, 0, { kind: d.kind, months: d.months || [], promoId: d.promoId, coins: d.coins });
+      if (exp.original !== d.original) c.appendChild(el('p', 'exnote pfbad', 'The price list changed after this request was sent. The price list now says ' + rm(exp.due) + ' before coins.'));
+      c.appendChild(el('p', 'exnote', d.total > 0 ? 'Check your bank for ' + rm(d.total) + '. Confirm only when the money is in.' : 'Nothing to receive in the bank (paid with coins).'));
+      const bar = el('div', 'acts'); bar.style.gap = '10px';
+      const ok = el('button', 'btn gold', 'Confirm'), no = el('button', 'btn ghost', 'Reject'); ok.type = no.type = 'button';
+      ok.addEventListener('click', async function(){
+        if (!(await sure('Confirm this payment?', (d.name || 'The student') + ': ' + feeKindText(d.kind) + (d.coins > 0 ? '. ' + d.coins + ' coins will be deducted' : '') + ' and the fee turns Active.', 'Confirm'))) return;
+        ok.disabled = no.disabled = true;
+        try { await feeConfirm(d); loadCtlReqs(); } catch (e) { qchk(e); ok.disabled = no.disabled = false; tell(e && e.message === 'short' ? 'This student has fewer coins now than the request used. Reject it, or add coins first.' : (e && e.message === 'gone' ? 'This request is no longer waiting.' : explain(e).text)); }
+      });
+      no.addEventListener('click', async function(){
+        const why = await ask('mReason', function(){ $('rsTitle').textContent = 'Reject this payment'; $('rsOk').textContent = 'Reject'; $('rsInput').value = ''; $('rsText').textContent = 'Type a short reason for ' + (d.name || 'the student') + '. They will see it in the bell and in Pay fees.'; $('rsOk').onclick = function(){ answer($('rsInput').value.trim() || ' '); }; $('rsNo').onclick = function(){ answer(null); }; });
+        $('rsTitle').textContent = 'Decline this request'; $('rsOk').textContent = 'Decline';
+        if (why === null) return;
+        no.disabled = ok.disabled = true;
+        try { await updateDoc(doc(db, 'feeRequests', d.id), { status: 'rejected', reason: why.trim().slice(0, 200), resolvedAt: Date.now(), by: current.profile.fullName || 'Admin' }); notify(d.id, 'Your fee payment was not accepted.' + (why.trim() ? ' Reason: ' + why.trim() : ''), 'profile'); loadCtlReqs(); }
+        catch (e) { qchk(e); no.disabled = ok.disabled = false; tell(explain(e).text); }
+      });
+      bar.appendChild(ok); bar.appendChild(no); c.appendChild(bar); box.appendChild(c);
+    });
+  } catch (e) { qchk(e); box.textContent = ''; box.appendChild(el('div', 'empty', explain(e).text)); }
+}
+async function feeConfirm(d){
+  const uref = doc(db, 'users', d.id), rref = doc(db, 'feeRequests', d.id), Y = myYear(), by = current.profile.fullName || current.profile.username || 'Admin', months = (d.months || []).slice().sort();
+  let monthTxt = months.map(monthLabel).join(', ');
+  await runTransaction(db, async function(tx){
+    const rs = await tx.get(rref); if (!rs.exists() || rs.data().status !== 'waiting') throw new Error('gone');
+    const us = await tx.get(uref); if (!us.exists()) throw new Error('missing');
+    const u = us.data(), raw = Math.max(0, u.coins || 0), stale = raw > 0 && (u.coinYear || 2026) < Y, cur = stale ? 0 : raw, at = Date.now();
+    if (d.coins > cur) throw new Error('short');
+    const up = {};
+    if (d.coins > 0) { up.coins = cur - d.coins; up.coinYear = Y; if (stale) tx.set(doc(collection(db, 'users', d.id, 'coinLog')), { t: 'expired', n: raw, note: 'Coins of last year expired', by: 'System', at: at - 1 }); tx.set(doc(collection(db, 'users', d.id, 'coinLog')), { t: 'deduct', n: d.coins, note: ('Fee payment: ' + feeKindText(d.kind) + (monthTxt ? ' (' + monthTxt + ')' : '')).slice(0, 80), by: by, at: at }); }
+    if (d.kind !== 'reg' && months.length) { const until = monthEnd(months[months.length - 1]); if (!u.monthUntil || until > u.monthUntil) up.monthUntil = until; up.monthActive = true; }
+    if (d.kind !== 'month') { const t = new Date(), base = (u.regUntil && u.regUntil >= ymd(t)) ? new Date(+u.regUntil.slice(0, 4), +u.regUntil.slice(5, 7) - 1, +u.regUntil.slice(8, 10) + 1) : t; up.regUntil = ymd(new Date(base.getFullYear() + 1, base.getMonth(), base.getDate() - 1)); up.regActive = true; }
+    if (Object.keys(up).length) tx.update(uref, up);
+    tx.update(rref, { status: 'confirmed', resolvedAt: at, by: by });
+  });
+  memAt = 0; profAt = 0;
+  notify(d.id, 'Your fee payment was confirmed (' + feeKindText(d.kind) + ').' + (d.coins > 0 ? ' ' + d.coins + ' coins were deducted.' : ''), 'profile');
 }
 
 /* ---------------- admin: class types (renamable, stored by a hidden id) ---------------- */
@@ -3906,11 +4375,31 @@ function tourOpenText(t){
   return 'Everyone, members and guests';
 }
 const tourSeriesText = function(t){ return t.series === 'ind' ? 'Individual series' : (t.series === 'team' ? 'Team series' : 'Individual and Team series'); };
-function rankDocs(docs, k){                  // rank with ties: the same score shares the same place
-  const out = []; let prev = -1, rk = 0;
-  docs.forEach(function(d, i){ const x = d.data(), v = x[k] || 0; if (v <= 0) return; if (v !== prev) { rk = i + 1; prev = v; } out.push({ id: d.id, name: x.name || 'Player', school: x.school || '', guest: !!x.guest, best: v, at: x.at || 0, rank: rk }); });
-  return out;
+const atOf = function(x, k){ const v = x && x[k + 'At']; if (v && typeof v.toMillis === 'function') return v.toMillis(); if (typeof v === 'number') return v; const a = x && x.at; return typeof a === 'number' ? a : 0; };
+function rankDocs(docs, k){                  // ranks never tie: equal scores are ordered by who reached the score first
+  const rows = [];
+  docs.forEach(function(d){ const x = d.data(), v = x[k] || 0; if (v <= 0) return; rows.push({ id: d.id, name: x.name || 'Player', school: x.school || '', guest: !!x.guest, best: v, at: atOf(x, k) }); });
+  rows.sort(function(a, b){ return (b.best - a.best) || (a.at - b.at) || (a.id < b.id ? -1 : 1); });
+  rows.forEach(function(r, i){ r.rank = i + 1; });
+  return rows;
 }
+async function topDocs(col, k, top){          // the top places, with players who share the score of the last place all counted so the first to reach it stays in
+  const sn = await getDocs(query(col, orderBy(k, 'desc'), limit(top)));
+  let docs = sn.docs.filter(function(d){ return (d.data()[k] || 0) > 0; });
+  if (docs.length === top) {
+    const lastV = docs[docs.length - 1].data()[k];
+    try { const tie = await getDocs(query(col, where(k, '==', lastV), limit(300))); docs = docs.filter(function(d){ return d.data()[k] !== lastV; }).concat(tie.docs); } catch (e) {}
+  }
+  return rankDocs(docs, k).slice(0, top);
+}
+async function rankFor(col, k, v, at, rid){   // place of a player who is not in the top list
+  const greater = (await getCountFromServer(query(col, where(k, '>', v)))).data().count;
+  const tie = await getDocs(query(col, where(k, '==', v), limit(300))); let first = 0;
+  tie.docs.forEach(function(d){ if (d.id === rid) return; const a = atOf(d.data(), k); if (a < at || (a === at && d.id < rid)) first++; });
+  return greater + first + 1;
+}
+const TB_FIGHTERS = ["<g><ellipse cx=\"0\" cy=\"3\" rx=\"34.0\" ry=\"8\" fill=\"#000\" opacity=\"0.3\"></ellipse><g transform=\"translate(12.6 0.0)\"><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><g transform=\"translate(99.7 -96.5) rotate(-92.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"rotate(3.5 0 -100)\"><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><polyline stroke=\"#f4f6ff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><g transform=\"translate(34.4 -140.3)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g><path d=\"M-21,-146 Q-24,-146 -24,-140 L-22,-100 Q-22,-96 -18,-96 L18,-96 Q22,-96 22,-100 L24,-140 Q24,-146 21,-146 Z\" fill=\"#fff\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polyline points=\"-10,-146 4,-118 14,-146\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></polyline><rect x=\"-23\" y=\"-112\" width=\"46\" height=\"10\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><polygon points=\"8,-102 2,-86 10,-89 15,-102\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><rect x=\"4\" y=\"-115\" width=\"12\" height=\"14\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><g transform=\"translate(0 -180) rotate(0.0)\"><circle cx=\"0\" cy=\"0\" r=\"36\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"-30\" cy=\"6\" r=\"6\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"2.5\"></circle><path d=\"M-36,-2 C-40,-44 40,-48 36,-2 C26,-16 14,-22 4,-14 C-6,-26 -24,-18 -36,-2 Z\" fill=\"#1d1d33\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polygon points=\"-34,-8 -56,0 -48,-12 -58,-20 -36,-15\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><path d=\"M-36,-12 Q0,-30 36,-12 L36,-3 Q0,-21 -36,-3 Z\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></path><ellipse cx=\"11\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><ellipse cx=\"27\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><circle cx=\"9.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><circle cx=\"25.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><ellipse cx=\"25\" cy=\"17\" rx=\"7\" ry=\"4\" fill=\"#ff8fa3\" opacity=\"0.7\"></ellipse><path d=\"M15,18 Q21,24 29,17\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><g display=\"inline\"><ellipse cx=\"22\" cy=\"20\" rx=\"7\" ry=\"8\" fill=\"#5b1a2a\" stroke=\"#1b2250\" stroke-width=\"2.5\"></ellipse><ellipse cx=\"22\" cy=\"24\" rx=\"4\" ry=\"3\" fill=\"#ff6b81\"></ellipse></g><path d=\"M14,21 q4,-4 7,0 t7,0\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><path d=\"M-26,-26 C-32,-14 -34,-8 -28,-4 C-22,-8 -22,-14 -26,-26 Z\" fill=\"#8fd8ff\" stroke=\"#1b2250\" stroke-width=\"2.2\" stroke-linejoin=\"round\" display=\"none\"></path></g><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><g transform=\"translate(23.1 -137.0)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g></g></g></g>", "<g><ellipse cx=\"0\" cy=\"3\" rx=\"34.0\" ry=\"8\" fill=\"#000\" opacity=\"0.3\"></ellipse><g transform=\"translate(0.0 0.0)\"><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"rotate(0.0 0 -100)\"><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 11.4,-110.6 25.2,-132.7\"></polyline><polyline stroke=\"#f4f6ff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 11.4,-110.6 25.2,-132.7\"></polyline><g transform=\"translate(25.2 -132.7)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g><path d=\"M-21,-146 Q-24,-146 -24,-140 L-22,-100 Q-22,-96 -18,-96 L18,-96 Q22,-96 22,-100 L24,-140 Q24,-146 21,-146 Z\" fill=\"#fff\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polyline points=\"-10,-146 4,-118 14,-146\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></polyline><rect x=\"-23\" y=\"-112\" width=\"46\" height=\"10\" rx=\"3\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><polygon points=\"8,-102 2,-86 10,-89 15,-102\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><rect x=\"4\" y=\"-115\" width=\"12\" height=\"14\" rx=\"3\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><g transform=\"translate(0 -180) rotate(0.0)\"><path d=\"M-30,-16 C-62,-24 -66,12 -48,34 C-52,14 -44,4 -30,4 Z\" fill=\"#7a3b1d\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><circle cx=\"0\" cy=\"0\" r=\"36\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"-30\" cy=\"6\" r=\"6\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"2.5\"></circle><path d=\"M-36,-2 C-40,-44 40,-48 36,-2 C26,-16 14,-22 4,-14 C-6,-26 -24,-18 -36,-2 Z\" fill=\"#7a3b1d\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polygon points=\"-34,-8 -56,0 -48,-12 -58,-20 -36,-15\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><path d=\"M-36,-12 Q0,-30 36,-12 L36,-3 Q0,-21 -36,-3 Z\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></path><ellipse cx=\"11\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><ellipse cx=\"27\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><circle cx=\"9.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><circle cx=\"25.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><ellipse cx=\"25\" cy=\"17\" rx=\"7\" ry=\"4\" fill=\"#ff8fa3\" opacity=\"0.7\"></ellipse><path d=\"M15,18 Q21,24 29,17\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"inline\"></path><g display=\"none\"><ellipse cx=\"22\" cy=\"20\" rx=\"7\" ry=\"8\" fill=\"#5b1a2a\" stroke=\"#1b2250\" stroke-width=\"2.5\"></ellipse><ellipse cx=\"22\" cy=\"24\" rx=\"4\" ry=\"3\" fill=\"#ff6b81\"></ellipse></g><path d=\"M14,21 q4,-4 7,0 t7,0\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><path d=\"M-26,-26 C-32,-14 -34,-8 -28,-4 C-22,-8 -22,-14 -26,-26 Z\" fill=\"#8fd8ff\" stroke=\"#1b2250\" stroke-width=\"2.2\" stroke-linejoin=\"round\" display=\"none\"></path></g><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 22.5,-118.0 29.7,-143.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 22.5,-118.0 29.7,-143.0\"></polyline><g transform=\"translate(29.7 -143.0)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g></g></g></g>", "<g><ellipse cx=\"0\" cy=\"3\" rx=\"34.0\" ry=\"8\" fill=\"#000\" opacity=\"0.3\"></ellipse><g transform=\"translate(12.6 0.0)\"><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -6.5,-50.4 -6.5,-0.4\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -6.5,-50.4 -6.5,-0.4\"></polyline><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><g transform=\"translate(-6.5 -0.4) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"translate(99.7 -96.5) rotate(-92.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"rotate(3.5 0 -100)\"><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><polyline stroke=\"#f4f6ff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><g transform=\"translate(34.4 -140.3)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g><path d=\"M-21,-146 Q-24,-146 -24,-140 L-22,-100 Q-22,-96 -18,-96 L18,-96 Q22,-96 22,-100 L24,-140 Q24,-146 21,-146 Z\" fill=\"#fff\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polyline points=\"-10,-146 4,-118 14,-146\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></polyline><rect x=\"-23\" y=\"-112\" width=\"46\" height=\"10\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><polygon points=\"8,-102 2,-86 10,-89 15,-102\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><rect x=\"4\" y=\"-115\" width=\"12\" height=\"14\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><g transform=\"translate(0 -180) rotate(0.0)\"><circle cx=\"-4\" cy=\"-38\" r=\"14\" fill=\"#4a2a14\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"0\" cy=\"0\" r=\"36\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"-30\" cy=\"6\" r=\"6\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"2.5\"></circle><path d=\"M-36,-2 C-40,-44 40,-48 36,-2 C26,-16 14,-22 4,-14 C-6,-26 -24,-18 -36,-2 Z\" fill=\"#4a2a14\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polygon points=\"-34,-8 -56,0 -48,-12 -58,-20 -36,-15\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><path d=\"M-36,-12 Q0,-30 36,-12 L36,-3 Q0,-21 -36,-3 Z\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></path><ellipse cx=\"11\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><ellipse cx=\"27\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><circle cx=\"9.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><circle cx=\"25.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><ellipse cx=\"25\" cy=\"17\" rx=\"7\" ry=\"4\" fill=\"#ff8fa3\" opacity=\"0.7\"></ellipse><path d=\"M15,18 Q21,24 29,17\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><g display=\"inline\"><ellipse cx=\"22\" cy=\"20\" rx=\"7\" ry=\"8\" fill=\"#5b1a2a\" stroke=\"#1b2250\" stroke-width=\"2.5\"></ellipse><ellipse cx=\"22\" cy=\"24\" rx=\"4\" ry=\"3\" fill=\"#ff6b81\"></ellipse></g><path d=\"M14,21 q4,-4 7,0 t7,0\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><path d=\"M-26,-26 C-32,-14 -34,-8 -28,-4 C-22,-8 -22,-14 -26,-26 Z\" fill=\"#8fd8ff\" stroke=\"#1b2250\" stroke-width=\"2.2\" stroke-linejoin=\"round\" display=\"none\"></path></g><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><g transform=\"translate(23.1 -137.0)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g></g></g></g>", "<g><ellipse cx=\"0\" cy=\"3\" rx=\"34.0\" ry=\"8\" fill=\"#000\" opacity=\"0.3\"></ellipse><g transform=\"translate(12.6 0.0)\"><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 49.7,-94.8 99.7,-96.5\"></polyline><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><g transform=\"translate(99.7 -96.5) rotate(-92.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"rotate(3.5 0 -100)\"><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><polyline stroke=\"#f4f6ff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 20.7,-118.2 34.4,-140.3\"></polyline><g transform=\"translate(34.4 -140.3)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g><path d=\"M-21,-146 Q-24,-146 -24,-140 L-22,-100 Q-22,-96 -18,-96 L18,-96 Q22,-96 22,-100 L24,-140 Q24,-146 21,-146 Z\" fill=\"#fff\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polyline points=\"-10,-146 4,-118 14,-146\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></polyline><rect x=\"-23\" y=\"-112\" width=\"46\" height=\"10\" rx=\"3\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><polygon points=\"8,-102 2,-86 10,-89 15,-102\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><rect x=\"4\" y=\"-115\" width=\"12\" height=\"14\" rx=\"3\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><g transform=\"translate(0 -180) rotate(0.0)\"><circle cx=\"0\" cy=\"0\" r=\"36\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"-30\" cy=\"6\" r=\"6\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"2.5\"></circle><path d=\"M-36,-2 C-40,-44 40,-48 36,-2 C26,-16 14,-22 4,-14 C-6,-26 -24,-18 -36,-2 Z\" fill=\"#e8872a\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polygon points=\"-34,-8 -56,0 -48,-12 -58,-20 -36,-15\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><path d=\"M-36,-12 Q0,-30 36,-12 L36,-3 Q0,-21 -36,-3 Z\" fill=\"#ff4057\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></path><ellipse cx=\"11\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><ellipse cx=\"27\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><circle cx=\"9.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><circle cx=\"25.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><ellipse cx=\"25\" cy=\"17\" rx=\"7\" ry=\"4\" fill=\"#ff8fa3\" opacity=\"0.7\"></ellipse><path d=\"M15,18 Q21,24 29,17\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><g display=\"inline\"><ellipse cx=\"22\" cy=\"20\" rx=\"7\" ry=\"8\" fill=\"#5b1a2a\" stroke=\"#1b2250\" stroke-width=\"2.5\"></ellipse><ellipse cx=\"22\" cy=\"24\" rx=\"4\" ry=\"3\" fill=\"#ff6b81\"></ellipse></g><path d=\"M14,21 q4,-4 7,0 t7,0\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><path d=\"M-26,-26 C-32,-14 -34,-8 -28,-4 C-22,-8 -22,-14 -26,-26 Z\" fill=\"#8fd8ff\" stroke=\"#1b2250\" stroke-width=\"2.2\" stroke-linejoin=\"round\" display=\"none\"></path></g><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 15.9,-112.0 23.1,-137.0\"></polyline><g transform=\"translate(23.1 -137.0)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g></g></g></g>", "<g><ellipse cx=\"0\" cy=\"3\" rx=\"34.0\" ry=\"8\" fill=\"#000\" opacity=\"0.3\"></ellipse><g transform=\"translate(0.0 0.0)\"><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#1b2250\" stroke-width=\"29\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-100.0 -0.9,-50.0 -0.9,-0.0\"></polyline><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"translate(-0.9 -0.0) rotate(0.0)\"><ellipse cx=\"7\" cy=\"3\" rx=\"16\" ry=\"10\" fill=\"#1b2250\"></ellipse><ellipse cx=\"7\" cy=\"3\" rx=\"12.5\" ry=\"6.8\" fill=\"#ffd9b8\"></ellipse></g><g transform=\"rotate(0.0 0 -100)\"><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 11.4,-110.6 25.2,-132.7\"></polyline><polyline stroke=\"#f4f6ff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"0.0,-134.0 11.4,-110.6 25.2,-132.7\"></polyline><g transform=\"translate(25.2 -132.7)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g><path d=\"M-21,-146 Q-24,-146 -24,-140 L-22,-100 Q-22,-96 -18,-96 L18,-96 Q22,-96 22,-100 L24,-140 Q24,-146 21,-146 Z\" fill=\"#fff\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polyline points=\"-10,-146 4,-118 14,-146\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></polyline><rect x=\"-23\" y=\"-112\" width=\"46\" height=\"10\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><polygon points=\"8,-102 2,-86 10,-89 15,-102\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><rect x=\"4\" y=\"-115\" width=\"12\" height=\"14\" rx=\"3\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\"></rect><g transform=\"translate(0 -180) rotate(0.0)\"><circle cx=\"0\" cy=\"0\" r=\"36\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"3\"></circle><circle cx=\"-30\" cy=\"6\" r=\"6\" fill=\"#ffd9b8\" stroke=\"#1b2250\" stroke-width=\"2.5\"></circle><path d=\"M-36,-2 C-40,-44 40,-48 36,-2 C26,-16 14,-22 4,-14 C-6,-26 -24,-18 -36,-2 Z\" fill=\"#1d1d33\" stroke=\"#1b2250\" stroke-width=\"3\" stroke-linejoin=\"round\"></path><polygon points=\"-34,-8 -56,0 -48,-12 -58,-20 -36,-15\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></polygon><path d=\"M-36,-12 Q0,-30 36,-12 L36,-3 Q0,-21 -36,-3 Z\" fill=\"#2f6bff\" stroke=\"#1b2250\" stroke-width=\"2.5\" stroke-linejoin=\"round\"></path><ellipse cx=\"11\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><ellipse cx=\"27\" cy=\"4\" rx=\"4.8\" ry=\"6.4\" fill=\"#1b2250\"></ellipse><circle cx=\"9.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><circle cx=\"25.5\" cy=\"1.5\" r=\"1.9\" fill=\"#fff\"></circle><ellipse cx=\"25\" cy=\"17\" rx=\"7\" ry=\"4\" fill=\"#ff8fa3\" opacity=\"0.7\"></ellipse><path d=\"M15,18 Q21,24 29,17\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"inline\"></path><g display=\"none\"><ellipse cx=\"22\" cy=\"20\" rx=\"7\" ry=\"8\" fill=\"#5b1a2a\" stroke=\"#1b2250\" stroke-width=\"2.5\"></ellipse><ellipse cx=\"22\" cy=\"24\" rx=\"4\" ry=\"3\" fill=\"#ff6b81\"></ellipse></g><path d=\"M14,21 q4,-4 7,0 t7,0\" fill=\"none\" stroke=\"#1b2250\" stroke-width=\"2.8\" stroke-linecap=\"round\" display=\"none\"></path><path d=\"M-26,-26 C-32,-14 -34,-8 -28,-4 C-22,-8 -22,-14 -26,-26 Z\" fill=\"#8fd8ff\" stroke=\"#1b2250\" stroke-width=\"2.2\" stroke-linejoin=\"round\" display=\"none\"></path></g><polyline stroke=\"#1b2250\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 22.5,-118.0 29.7,-143.0\"></polyline><polyline stroke=\"#ffffff\" stroke-width=\"15\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" points=\"2.0,-134.0 22.5,-118.0 29.7,-143.0\"></polyline><g transform=\"translate(29.7 -143.0)\"><circle r=\"10.5\" fill=\"#1b2250\"></circle><circle r=\"7.5\" fill=\"#ffd9b8\"></circle></g></g></g></g>"];   // the game's own fighters, drawn once as pictures for the leaderboard banner
+function lbFighters(){ const fl = [0, 1, 0, 1, 0]; return TB_FIGHTERS.map(function(g, i){ return '<svg class="f' + (fl[i] ? ' fl' : '') + '" viewBox="-75 -240 150 256" aria-hidden="true">' + g + '</svg>'; }).join(''); }
 
 /* students: running tournaments they may join */
 let TLIST = [], tourAt = 0, tnCur = null, tnSeries = 'ind';
@@ -3954,13 +4443,12 @@ async function tnPaintList(){
   box.appendChild(el('div', 'empty', 'Loading...'));
   try {
     const col = collection(db, 'tscores', t.id, 'rows'), rid = myRowId();
-    const snap = await getDocs(query(col, orderBy(tnSeries, 'desc'), limit(t.top === 50 ? 50 : 10)));
-    const rows = rankDocs(snap.docs, tnSeries);
+    const rows = await topDocs(col, tnSeries, t.top === 50 ? 50 : 10);
     box.textContent = '';
     if (tnCur !== t) return;
     if (!rows.length) box.appendChild(el('div', 'empty', 'Nobody has a score yet. Be the first!'));
     const line = function(r, me){
-      const row = el('div', 'lbrow' + (me ? ' me' : '')); row.appendChild(el('span', 'rk', String(r.rank)));
+      const row = el('div', 'lbrow' + (me ? ' me' : '') + (r.rank <= 3 ? ' g' + r.rank : '')); row.appendChild(el('span', 'rk', String(r.rank)));
       const w = el('div', 'who'); w.appendChild(el('b', '', r.name)); w.appendChild(el('span', '', r.guest ? 'Guest' : (r.school || '')));
       row.appendChild(w); row.appendChild(el('span', 'sc', String(r.best))); return row;
     };
@@ -3970,7 +4458,7 @@ async function tnPaintList(){
     else if (rid) {
       const own = await getDoc(doc(db, 'tscores', t.id, 'rows', rid)); const v = own.exists() ? (own.data()[tnSeries] || 0) : 0;
       if (v > 0) {
-        const n = (await getCountFromServer(query(col, where(tnSeries, '>', v)))).data().count;
+        const n = (await rankFor(col, tnSeries, v, atOf(own.data(), tnSeries), rid)) - 1;
         if (tnCur !== t) return;
         const gap = el('div', 'empty', '...'); gap.style.padding = '2px'; box.appendChild(gap);
         box.appendChild(line({ rank: n + 1, name: own.data().name || 'You', school: own.data().school || '', guest: !!own.data().guest, best: v }, true));
@@ -3983,6 +4471,7 @@ async function openTour(id){
   await loadTours(false);
   const list = tnLive(); if (!list.length) return;
   tnCur = list.find(function(t){ return t.id === id; }) || list[0];
+  { const lf = $('lbFight'); if (lf && !lf.firstChild) lf.innerHTML = lbFighters(); }
   tnPaintHead(list); window.MTUI.openModal('mTour'); tnPaintList();
 }
 document.querySelectorAll('[data-ts]').forEach(function(b){ b.addEventListener('click', function(){ tnSeries = b.getAttribute('data-ts'); document.querySelectorAll('[data-ts]').forEach(function(x){ x.classList.toggle('on', x === b); }); tnPaintList(); }); });
@@ -4133,8 +4622,7 @@ async function tdLoadRows(force){
   try {
     for (const k of ['ind', 'team']) {
       if (!tourSeriesOn(t, k)) { tdRows[k] = []; continue; }
-      const sn = await getDocs(query(collection(db, 'tscores', t.id, 'rows'), orderBy(k, 'desc'), limit(100)));
-      tdRows[k] = rankDocs(sn.docs, k).map(function(r){ return { key: 't:' + r.id, name: r.name, school: r.guest ? 'Guest' : r.school, best: r.best, at: r.at, guest: true, rank: r.rank }; });
+      tdRows[k] = (await topDocs(collection(db, 'tscores', t.id, 'rows'), k, 100)).map(function(r){ return { key: 't:' + r.id, name: r.name, school: r.guest ? 'Guest' : r.school, best: r.best, at: r.at, guest: true, rank: r.rank }; });
     }
     tdRows.n = (await getCountFromServer(collection(db, 'tscores', t.id, 'rows'))).data().count;
   } catch (e) { qchk(e); $('tdSum').textContent = explain(e).text; }
@@ -4471,6 +4959,7 @@ async function refreshNotifs(force){            // messages and announcements ar
     try {
       const snap = await getDocs(query(collection(db, 'notifs'), where('uid', '==', uid)));
       snap.docs.forEach(function(d){ const x = d.data(); if (x.uid === uid) sl.push({ key: 'n-' + d.id, text: x.text, route: x.route || 'profile', time: tsMs(x.createdAt) || now }); });
+      if (p.role === 'admin') { try { const fs = await getDocs(query(collection(db, 'feeRequests'), where('status', '==', 'waiting'))); fs.docs.forEach(function(d){ const x = d.data(); sl.push({ key: 'fee-' + d.id + '-' + tsMs(x.createdAt), text: 'Fee payment waiting: ' + (x.name || 'Student'), route: 'admin/fees/ctl', time: tsMs(x.createdAt) || now }); }); } catch (_) {} }
       if (p.role !== 'admin') (await fetchAnnouncements()).filter(annVisible).forEach(function(a){ sl.push({ key: 'ann-' + a.id, text: 'New announcement: ' + (a.title || 'Announcement'), route: 'announcements', time: tsMs(a.createdAt) || now }); });
       srvList = sl; srvAt = Date.now();
     } catch (e) { qchk(e); srvAt = Date.now() - 120000; }
