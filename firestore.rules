@@ -38,17 +38,21 @@ service cloud.firestore {
     }
 
     // Speed Kicks scores: whole numbers inside the real range of the game (same limits as the guest scores)
-    function skOk(sk) {
+    // Individual scores above 165 are refused. An old higher score that is already saved may stay unchanged,
+    // so that student can still receive coins and save Team scores.
+    function skOk(sk, os) {
       return sk is map
-        && sk.get('ind', 0) is int && sk.get('ind', 0) >= 0 && sk.get('ind', 0) <= 250
+        && sk.get('ind', 0) is int && sk.get('ind', 0) >= 0
+        && (sk.get('ind', 0) <= 165 || sk.get('ind', 0) == os.get('ind', 0))
         && sk.get('team', 0) is int && sk.get('team', 0) >= 0 && sk.get('team', 0) <= 400
         && sk.get('last', 0) is int && sk.get('indAt', 0) is int && sk.get('teamAt', 0) is int
         && (!('t' in sk) || (sk.t is map
               && sk.t.get('id', 0) is int && sk.t.get('at', 0) is int
-              && sk.t.get('ind', 0) is int && sk.t.get('ind', 0) >= 0 && sk.t.get('ind', 0) <= 250
+              && sk.t.get('ind', 0) is int && sk.t.get('ind', 0) >= 0
+              && (sk.t.get('ind', 0) <= 165 || sk.t.get('ind', 0) == os.get('t', {}).get('ind', 0))
               && sk.t.get('team', 0) is int && sk.t.get('team', 0) >= 0 && sk.t.get('team', 0) <= 400));
     }
-    function gamesOk(n) { return !('games' in n) || (n.games is map && (!('sk' in n.games) || skOk(n.games.sk))); }
+    function gamesOk(o, n) { return !('games' in n) || (n.games is map && (!('sk' in n.games) || skOk(n.games.sk, o.get('games', {}).get('sk', {})))); }
 
     function coinsOk(o, n) {
       return n.get('coins', 0) is int && n.get('coins', 0) >= 0
@@ -87,7 +91,7 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid && isApproved()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins','coinDay','coinDaily','coinYear','games'])
         && coinsOk(resource.data, request.resource.data)
-        && gamesOk(request.resource.data);
+        && gamesOk(resource.data, request.resource.data);
 
       // coin history: a member reads their own lines, the admin reads all
       match /coinLog/{lineId} {
@@ -134,7 +138,8 @@ service cloud.firestore {
         || (t.open == 'school' && (myDoc().get('school', '') in t.get('schools', []) || request.auth.uid in t.get('uids', [])));
     }
     function rangeOk(t) {
-      return request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
+      return request.resource.data.ind is int && request.resource.data.ind >= 0
+        && (request.resource.data.ind <= 165 || (resource != null && request.resource.data.ind == resource.data.ind))
         && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
         && request.resource.data.at is int
         && (t.series != 'team' || request.resource.data.ind == 0)
@@ -244,7 +249,8 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow create, update: if id.size() >= 10 && id.size() <= 40
         && request.resource.data.keys().hasOnly(['ind','team','at'])
-        && request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
+        && request.resource.data.ind is int && request.resource.data.ind >= 0
+        && (request.resource.data.ind <= 165 || (resource != null && request.resource.data.ind == resource.data.ind))
         && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
         && request.resource.data.at is int;
     }

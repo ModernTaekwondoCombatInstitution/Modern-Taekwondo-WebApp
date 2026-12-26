@@ -791,6 +791,10 @@
   .ctlsch input{font-family:inherit;font-size:16px;color:var(--text);background:#0c0c0d;border:1.5px solid #3a3320;border-radius:8px;padding:9px 12px;outline:none}
   .ctlsch input:focus{border-color:var(--gold)}
   .lvl{margin:6px 0;color:var(--gold2);font-size:13px}
+  .fkind{border:1.5px solid #3a3320;border-radius:12px;padding:10px 12px;margin:10px 0}
+  .fkind h4{margin:0 0 6px;color:var(--gold2);font-size:16px}
+  .ctlsch label.tog{grid-column:1/-1}.ctlsch label.tog input{width:auto}
+  .ctlsch .btn{grid-column:1/-1;justify-self:start;padding:6px 14px;font-size:14px}
   #ap-coins .vcard h3,#ap-coins .ccrow,#ap-coins .ccrow b,#ap-coins .ccrow span{color:var(--gold2)}
   #ccMode [data-m="add"]{border-color:#2fbf6a;color:#6fe3a0}
   #ccMode [data-m="add"].on{background:#1f9d55;border-color:#1f9d55;color:#fff}
@@ -1073,21 +1077,52 @@
         <div id="ctlReqs"></div>
         <button class="ah fold" type="button" data-fold="foldStd" aria-expanded="false">Standard prices</button>
         <div id="foldStd" hidden>
-        <div class="ed ctled">
-          <label for="ctlMonth">Monthly fee (RM)</label><input type="number" id="ctlMonth" inputmode="decimal" min="0" step="0.01">
-          <label for="ctlReg">Registration fee (RM)</label><input type="number" id="ctlReg" inputmode="decimal" min="0" step="0.01">
-          <label for="ctlTxn">Transaction fee (RM)</label><input type="number" id="ctlTxn" inputmode="decimal" min="0" step="0.01">
-          <label for="ctlMin">Minimum coins to use (steps of 10)</label><input type="number" id="ctlMin" inputmode="numeric" min="10" step="10">
-          <label for="ctlMax">Maximum coins to use</label><input type="number" id="ctlMax" inputmode="numeric" min="0" step="10" >
-        </div>
+          <div class="fkind" data-kind="basic"><h4>Basic class</h4><div class="ed ctled">
+            <label for="c_basic_month">Monthly fee (RM)</label><input type="number" id="c_basic_month" inputmode="decimal" min="0" step="0.01">
+            <label for="c_basic_reg">Registration fee (RM)</label><input type="number" id="c_basic_reg" inputmode="decimal" min="0" step="0.01">
+            <label for="c_basic_txn">Transaction fee (RM)</label><input type="number" id="c_basic_txn" inputmode="decimal" min="0" step="0.01">
+            <label for="c_basic_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_basic_minCoins" inputmode="numeric" min="0" step="10">
+            <label for="c_basic_maxCoins">Maximum coins to use</label><input type="number" id="c_basic_maxCoins" inputmode="numeric" min="0" step="10">
+          </div></div>
+          <div class="fkind" data-kind="dev"><h4>Development class</h4><div class="ed ctled">
+            <label for="c_dev_reg">Registration fee (RM)</label><input type="number" id="c_dev_reg" inputmode="decimal" min="0" step="0.01">
+            <label for="c_dev_txn">Transaction fee (RM)</label><input type="number" id="c_dev_txn" inputmode="decimal" min="0" step="0.01">
+            <label for="c_dev_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_dev_minCoins" inputmode="numeric" min="0" step="10">
+            <label for="c_dev_maxCoins">Maximum coins to use</label><input type="number" id="c_dev_maxCoins" inputmode="numeric" min="0" step="10">
+            <p class="hint">Monthly fee: from the monthly price list.</p>
+          </div></div>
+          <div class="fkind" data-kind="bakat"><h4>BAKAT</h4><div class="ed ctled">
+            <label for="c_bakat_reg">Registration fee (RM)</label><input type="number" id="c_bakat_reg" inputmode="decimal" min="0" step="0.01">
+            <label for="c_bakat_txn">Transaction fee (RM)</label><input type="number" id="c_bakat_txn" inputmode="decimal" min="0" step="0.01">
+            <label for="c_bakat_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_bakat_minCoins" inputmode="numeric" min="0" step="10">
+            <label for="c_bakat_maxCoins">Maximum coins to use</label><input type="number" id="c_bakat_maxCoins" inputmode="numeric" min="0" step="10">
+            <p class="hint">Monthly fee: from the monthly price list.</p>
+          </div></div>
+          <div class="fkind" data-kind="both"><h4>Basic + Development class</h4><div class="ed ctled">
+            <label for="c_both_reg">Registration fee (RM)</label><input type="number" id="c_both_reg" inputmode="decimal" min="0" step="0.01">
+            <label for="c_both_txn">Transaction fee (RM)</label><input type="number" id="c_both_txn" inputmode="decimal" min="0" step="0.01">
+            <label for="c_both_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_both_minCoins" inputmode="numeric" min="0" step="10">
+            <label for="c_both_maxCoins">Maximum coins to use</label><input type="number" id="c_both_maxCoins" inputmode="numeric" min="0" step="10">
+            <p class="hint">Monthly fee: Basic monthly fee + the Development price of that month.</p>
+          </div></div>
         <div class="edbar"><button class="btn gold" id="ctlSaveStd" type="button">Save</button><span class="amsg" id="ctlMsgStd"></span></div>
+        </div>
+        <button class="ah fold" type="button" data-fold="foldMon" aria-expanded="false">Development and BAKAT monthly prices</button>
+        <div id="foldMon" hidden>
+        <div class="ed ctled">
+          <label for="ctlDeduct">Deduction for each informed absence (RM)</label><input type="number" id="ctlDeduct" inputmode="decimal" min="0" step="0.01">
+          <label class="tog"><input type="checkbox" id="ctlBakatSame"> BAKAT: same price as Development (afternoon)</label>
+        </div>
+        <div class="tabs" id="ctlYears"></div>
+        <div id="ctlMonths"></div>
+        <div class="edbar"><button class="btn gold" id="ctlSaveMon" type="button">Save</button><span class="amsg" id="ctlMsgMon"></span></div>
         </div>
         <button class="ah fold" type="button" data-fold="foldSch" aria-expanded="false">Prices for one training center</button>
         <div id="foldSch" hidden>
         <div id="ctlSchools"></div>
         <div class="edbar"><button class="btn gold" id="ctlSave" type="button">Save</button><span class="amsg" id="ctlMsg"></span></div>
         </div>
-        <h3 class="ah">Promotions</h3>
+        <h3 class="ah">Basic class promotions</h3>
         <div id="ctlPromos"></div>
         <div class="edbar"><button class="btn ghost" id="ctlPromoAdd" type="button">Add promotion</button></div>
       </div>
@@ -1396,17 +1431,13 @@
     <button class="x" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2 id="prTitle">Add promotion</h2>
     <div class="f"><label for="prName">Name</label><input type="text" id="prName" maxlength="60" placeholder="For example: January to March promotion"></div>
-    <div class="f"><label>Months it covers</label><div class="mchips" id="prMonths"></div></div>
-    <div class="f"><label for="prPrice">Promotion price for all these months (RM)</label><input type="number" id="prPrice" inputmode="decimal" min="0" step="0.01" placeholder="130.00"></div>
-    <div class="hint" id="prCmp"></div>
+    <div class="hint">For the Basic class fee. Basic + Development students get it on their Basic part only.</div>
+    <div id="prPacks"></div>
+    <div class="edbar"><button class="btn ghost" id="prPackAdd" type="button">Add pack</button></div>
     <div class="f"><label>Starts <em>(24-hour time)</em></label><div class="dtrow"><input type="date" id="prStartD"><select id="prStartH" aria-label="Hour"></select><span>:</span><select id="prStartM" aria-label="Minute"></select></div></div>
     <div class="f"><label>Ends <em>(24-hour time)</em></label><div class="dtrow"><input type="date" id="prEndD"><select id="prEndH" aria-label="Hour"></select><span>:</span><select id="prEndM" aria-label="Minute"></select></div></div>
     <div class="f"><label for="prDesc">Description</label><textarea id="prDesc" rows="3" maxlength="300" placeholder="For example: Pay three months together and save."></textarea></div>
-    <label class="tog"><input type="checkbox" id="prPost" checked> Post announcement</label>
-    <div id="prAnn">
-      <div class="f"><label for="prColor">Colour of the top strip</label><input type="color" id="prColor" value="#e02424"></div>
-      <div class="f"><label for="prPic">Poster picture (optional)</label><input type="file" id="prPic" accept="image/*"><img class="anpic" id="prPicTh" alt="" hidden><button class="btn ghost" id="prPicX" type="button" hidden style="margin-top:6px;padding:5px 14px;font-size:14px">Remove picture</button></div>
-    </div>
+    <div class="f"><label for="prPic">Poster picture (optional)</label><input type="file" id="prPic" accept="image/*"><img class="anpic" id="prPicTh" alt="" hidden><button class="btn ghost" id="prPicX" type="button" hidden style="margin-top:6px;padding:5px 14px;font-size:14px">Remove picture</button></div>
     <div class="acts" style="gap:10px;margin-top:12px"><button class="btn ghost full" type="button" data-close>Cancel</button><button class="btn gold full" id="prSave" type="button">Save promotion</button></div>
     <span class="amsg" id="prMsg"></span>
   </div>
@@ -1656,7 +1687,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.10';
+  var APP_VERSION = '13.11';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -3769,18 +3800,39 @@ function paintPfForm(){
 /* ----- admin: Fees control ----- */
 const moneyIn = function(id){ const v = String($(id).value).trim(); if (v === '') return null; const n = Math.round(parseFloat(v) * 100); return isFinite(n) && n >= 0 && n <= 10000000 ? n : NaN; };
 const moneyOut = function(sen){ return sen ? (sen / 100).toFixed(2) : ''; };
-let ctlPlans = null;
+let ctlPlans = null, fees2 = null, ctlYear = 0, ctlMon = {};
+const KINDS = ['basic', 'dev', 'bakat', 'both'];
+const STDF = ['month', 'reg', 'txn', 'minCoins', 'maxCoins'];
+// The new price list lives in its own record (site/fees2), so the main version keeps its old one (site/feePlans) while this is tested.
+async function loadFees2(){
+  const snap = await getDoc(doc(db, 'site', 'fees2'));
+  if (snap.exists()) { const x = snap.data(); return { std: x.std || {}, schools: x.schools || {}, months: x.months || {}, deduct: typeof x.deduct === 'number' ? x.deduct : 1500, bakatSame: x.bakatSame !== false, promos: Array.isArray(x.promos) ? x.promos : [] }; }
+  const old = ctlPlans;                                           // first time: start from the prices already in use
+  const basic = { month: old.month, reg: old.reg, txn: old.txn, minCoins: old.minCoins, maxCoins: old.maxCoins };
+  const other = { reg: 0, txn: 0, minCoins: 1000, maxCoins: 0 };
+  return { std: { basic: basic, dev: Object.assign({}, other), bakat: Object.assign({}, other), both: Object.assign({}, other) }, schools: old.schools || {}, months: {}, deduct: 1500, bakatSame: true, promos: [] };
+}
+async function saveFees2(d){
+  await setDoc(doc(db, 'site', 'fees2'), { std: d.std, schools: d.schools, months: d.months, deduct: d.deduct, bakatSame: d.bakatSame, promos: d.promos, updatedAt: serverTimestamp() });
+  fees2 = d;
+}
+function fillStd(){
+  KINDS.forEach(function(k){ const o = fees2.std[k] || {}; STDF.forEach(function(f){ const i = $('c_' + k + '_' + f); if (!i) return; if (f === 'minCoins') i.value = o[f] || 1000; else if (f === 'maxCoins') i.value = o[f] || ''; else i.value = moneyOut(o[f]) || (f === 'txn' ? '0.00' : ''); }); });
+}
 async function fillCtl(){
   if (!members.length) await loadAdmin(false);
   ctlPlans = await loadPlans(true);
-  $('ctlMonth').value = moneyOut(ctlPlans.month); $('ctlReg').value = moneyOut(ctlPlans.reg); $('ctlTxn').value = moneyOut(ctlPlans.txn) || '0.00';
-  $('ctlMin').value = ctlPlans.minCoins; $('ctlMax').value = ctlPlans.maxCoins || '';
+  try { fees2 = await loadFees2(); }
+  catch (e) { qchk(e); fees2 = null; $('ctlPromos').textContent = explain(e).text; loadCtlReqs(); return; }       // never show (and later save) empty prices if they could not be read
+  fillStd();
+  $('ctlDeduct').value = moneyOut(fees2.deduct) || '0.00'; $('ctlBakatSame').checked = fees2.bakatSame;
+  ctlMon = JSON.parse(JSON.stringify(fees2.months)); const next = new Date(Date.now() + MYMS); next.setUTCMonth(next.getUTCMonth() + 1, 1); ctlYear = next.getUTCFullYear(); paintYears(); paintMonths();
   const names = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
   const box = $('ctlSchools'); box.textContent = '';
   Object.keys(names).sort().forEach(function(k){
     const r = el('div', 'ctlsch'); r.appendChild(el('b', '', names[k]));
-    const o = ctlPlans.schools[k] || {};
-    [['month', 'Monthly (RM)'], ['reg', 'Registration (RM)']].forEach(function(f){
+    const o = fees2.schools[k] || {};
+    [['month', 'Basic monthly (RM)'], ['reg', 'Basic registration (RM)']].forEach(function(f){
       const w = el('label', ''); w.appendChild(el('small', '', f[1])); const i = document.createElement('input'); i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = '0.01'; i.placeholder = 'Standard'; i.value = typeof o[f[0]] === 'number' ? moneyOut(o[f[0]]) : ''; i.setAttribute('data-k', k); i.setAttribute('data-f', f[0]); w.appendChild(i); r.appendChild(w);
     });
     box.appendChild(r);
@@ -3789,98 +3841,151 @@ async function fillCtl(){
   renderPromos(); loadCtlReqs();
 }
 function ctlFold(id, open){ $(id).hidden = !open; const h = document.querySelector('[data-fold="' + id + '"]'); h.classList.toggle('open', open); h.setAttribute('aria-expanded', String(open)); }
-document.querySelectorAll('[data-fold]').forEach(function(b){ b.addEventListener('click', function(){ const id = b.getAttribute('data-fold'); $('ctlMsg').textContent = ''; $('ctlMsgStd').textContent = ''; ctlFold(id, $(id).hidden); }); });
-async function saveCtl(btn, msg, fold){
+document.querySelectorAll('[data-fold]').forEach(function(b){ b.addEventListener('click', function(){ const id = b.getAttribute('data-fold'); ['ctlMsg', 'ctlMsgStd', 'ctlMsgMon'].forEach(function(m){ $(m).textContent = ''; }); ctlFold(id, $(id).hidden); }); });
+async function saveSection(btn, msg, fold, change){
+  if (!fees2) { msg.textContent = 'The prices did not load. Reopen this page.'; return; }
   msg.textContent = '';
-  const m = moneyIn('ctlMonth'), r = moneyIn('ctlReg'), t = moneyIn('ctlTxn');
-  if (m === null || isNaN(m) || (r !== null && isNaN(r)) || (t !== null && isNaN(t))) { msg.textContent = 'Please type the prices in ringgit, for example 50.00.'; return; }
-  const min = parseInt($('ctlMin').value, 10), max = $('ctlMax').value.trim() === '' ? 0 : parseInt($('ctlMax').value, 10);
-  if (!(min >= 10) || min % 10 !== 0 || isNaN(max) || max < 0) { msg.textContent = 'Minimum coins must be 10 or more (steps of 10). Leave the maximum empty for no limit.'; return; }
-  const schools = {}; let bad = false;
-  Array.prototype.forEach.call($('ctlSchools').querySelectorAll('input'), function(i){
-    if (i.value.trim() === '') return; const n = Math.round(parseFloat(i.value) * 100); if (!isFinite(n) || n < 0) { bad = true; return; }
-    const k = i.getAttribute('data-k'); (schools[k] = schools[k] || {})[i.getAttribute('data-f')] = n;
-  });
-  if (bad) { msg.textContent = 'Check the training center prices.'; return; }
-  const d = Object.assign({}, ctlPlans, { month: m, reg: r || 0, txn: t || 0, minCoins: min, maxCoins: max, schools: schools });
+  const d = Object.assign({}, fees2), err = change(d);
+  if (err) { msg.textContent = err; return; }
   btn.disabled = true; msg.textContent = 'Saving...';
-  try { await savePlans(d); ctlPlans = d; msg.textContent = 'Saved.'; setTimeout(function(){ msg.textContent = ''; ctlFold(fold, false); }, 700); } catch (e) { qchk(e); msg.textContent = explain(e).text; }
+  try { await saveFees2(d); msg.textContent = 'Saved.'; setTimeout(function(){ msg.textContent = ''; ctlFold(fold, false); }, 700); } catch (e) { qchk(e); msg.textContent = explain(e).text; }
   btn.disabled = false;
 }
-$('ctlSaveStd').addEventListener('click', function(){ saveCtl($('ctlSaveStd'), $('ctlMsgStd'), 'foldStd'); });
-$('ctlSave').addEventListener('click', function(){ saveCtl($('ctlSave'), $('ctlMsg'), 'foldSch'); });
+const PRICE_ERR = 'Please type the prices in ringgit, for example 50.00.';
+$('ctlSaveStd').addEventListener('click', function(){
+  saveSection($('ctlSaveStd'), $('ctlMsgStd'), 'foldStd', function(d){
+    const std = {}; let err = '';
+    KINDS.forEach(function(k){
+      const o = {};
+      STDF.forEach(function(f){
+        const id = 'c_' + k + '_' + f, i = $(id); if (!i) return;
+        if (f === 'minCoins' || f === 'maxCoins') { const n = i.value.trim() === '' && f === 'maxCoins' ? 0 : parseInt(i.value, 10); if (isNaN(n) || n < 0 || (f === 'minCoins' && (n < 10 || n % 10 !== 0))) err = 'Minimum coins must be 10 or more (steps of 10). Leave the maximum empty for no limit.'; o[f] = n; }
+        else { const v = moneyIn(id); if ((v !== null && isNaN(v)) || (f === 'month' && v === null)) err = PRICE_ERR; o[f] = v || 0; }
+      });
+      std[k] = o;
+    });
+    d.std = std; return err;
+  });
+});
+$('ctlSave').addEventListener('click', function(){
+  saveSection($('ctlSave'), $('ctlMsg'), 'foldSch', function(d){
+    const schools = {}; let bad = false;
+    Array.prototype.forEach.call($('ctlSchools').querySelectorAll('input'), function(i){
+      if (i.value.trim() === '') return; const n = Math.round(parseFloat(i.value) * 100); if (!isFinite(n) || n < 0) { bad = true; return; }
+      const k = i.getAttribute('data-k'); (schools[k] = schools[k] || {})[i.getAttribute('data-f')] = n;
+    });
+    d.schools = schools; return bad ? 'Check the training center prices.' : '';
+  });
+});
+/* monthly prices: what is typed is kept while you change year; a month with no price is not saved (students see it as not ready) */
+function paintYears(){
+  const box = $('ctlYears'); box.textContent = ''; const now = new Date(Date.now() + MYMS).getUTCFullYear();
+  [now, now + 1].forEach(function(y){ const b = el('button', 'fc' + (y === ctlYear ? ' on' : ''), String(y)); b.type = 'button'; b.addEventListener('click', function(){ ctlYear = y; paintYears(); paintMonths(); }); box.appendChild(b); });
+}
+function paintMonths(){
+  const box = $('ctlMonths'), bakat = !$('ctlBakatSame').checked; box.textContent = '';
+  for (let n = 1; n <= 12; n++) {
+    const ym = ctlYear + '-' + pad2(n), o = ctlMon[ym] || {}, r = el('div', 'ctlsch'); r.setAttribute('data-ym', ym); r.appendChild(el('b', '', monthLabel(ym)));
+    const inputs = {};
+    const field = function(f, label){
+      const w = el('label', ''); w.appendChild(el('small', '', label)); const i = document.createElement('input'); i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = '0.01'; i.placeholder = 'Not set'; i.setAttribute('data-f', f);
+      i.value = typeof o[f] === 'number' ? (o[f] / 100).toFixed(2) : ''; inputs[f] = i;
+      i.addEventListener('input', function(){ put(f, i.value); if (f === 'am' && same.checked) { inputs.pm.value = i.value; put('pm', i.value); } });
+      w.appendChild(i); r.appendChild(w);
+    };
+    const put = function(f, v){ const m = ctlMon[ym] || (ctlMon[ym] = {}); if (String(v).trim() === '') delete m[f]; else m[f] = Math.round(parseFloat(v) * 100); };
+    const lab = el('label', 'tog'), same = document.createElement('input'); same.type = 'checkbox'; same.checked = !!o.same; lab.appendChild(same); lab.appendChild(document.createTextNode(' Afternoon same as Morning'));
+    field('am', 'Morning (RM)'); field('pm', 'Afternoon (RM)'); if (bakat) field('bakat', 'BAKAT (RM)');
+    inputs.pm.disabled = same.checked;
+    same.addEventListener('change', function(){ (ctlMon[ym] || (ctlMon[ym] = {})).same = same.checked; inputs.pm.disabled = same.checked; if (same.checked) { inputs.pm.value = inputs.am.value; put('pm', inputs.am.value); } });
+    r.appendChild(lab); box.appendChild(r);
+  }
+}
+$('ctlBakatSame').addEventListener('change', paintMonths);
+$('ctlSaveMon').addEventListener('click', function(){
+  saveSection($('ctlSaveMon'), $('ctlMsgMon'), 'foldMon', function(d){
+    const v = moneyIn('ctlDeduct'); if (v !== null && isNaN(v)) return PRICE_ERR;
+    const months = {}; let bad = false;
+    Object.keys(ctlMon).forEach(function(ym){
+      const m = ctlMon[ym], o = {};
+      ['am', 'pm', 'bakat'].forEach(function(f){ if (m[f] === undefined) return; if (!isFinite(m[f]) || m[f] < 0 || m[f] > 10000000) bad = true; else o[f] = m[f]; });
+      if (Object.keys(o).length) { if (m.same) o.same = true; months[ym] = o; }
+    });
+    if (bad) return PRICE_ERR;
+    d.months = months; d.deduct = v || 0; d.bakatSame = $('ctlBakatSame').checked; return '';
+  });
+});
+/* Basic class promotions, each with one or more packs */
 const promoState = function(x){ const n = Date.now(); return n < x.start ? 'Starts ' + fmtDT(x.start) : (n <= x.end ? 'Running until ' + fmtDT(x.end) : 'Ended ' + fmtDT(x.end)); };
+const packName = function(i){ return 'Pack ' + String.fromCharCode(65 + i); };
 function renderPromos(){
   const box = $('ctlPromos'); box.textContent = '';
-  if (!ctlPlans.promos.length) { box.appendChild(el('div', 'empty', 'No promotions yet.')); return; }
-  ctlPlans.promos.slice().sort(function(a, b){ return b.start - a.start; }).forEach(function(x){
+  if (!fees2.promos.length) { box.appendChild(el('div', 'empty', 'No promotions yet.')); return; }
+  fees2.promos.slice().sort(function(a, b){ return b.start - a.start; }).forEach(function(x){
     const r = el('div', 'arow'), w = el('div', 'who'); w.appendChild(el('b', '', x.name));
-    w.appendChild(el('span', '', x.months.map(monthLabel).join(', ') + '  ·  ' + rm(x.price) + '  ·  ' + promoState(x)));
+    (x.packs || []).forEach(function(k, i){ w.appendChild(el('span', '', (x.packs.length > 1 ? packName(i) + ': ' : '') + k.months + (k.months === 1 ? ' month ' : ' months ') + rm(k.price) + (typeof k.reg === 'number' ? ' + registration ' + rm(k.reg) : ''))); });
+    w.appendChild(el('span', '', promoState(x)));
     r.appendChild(w); const acts = el('div', 'acts');
     const ed = el('button', 'btn ghost', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function(){ openPromo(x); });
     const del = el('button', 'btn ghost', 'Delete'); del.type = 'button';
     del.addEventListener('click', async function(){
-      if (!(await sure('Delete this promotion?', 'Its announcement is removed too. Requests already sent keep their price.', 'Delete'))) return;
-      try { ctlPlans.promos = ctlPlans.promos.filter(function(p){ return p.id !== x.id; }); if (x.annId) { try { await deleteDoc(doc(db, 'announcements', x.annId)); annCache.t = 0; } catch (_) {} } await savePlans(ctlPlans); renderPromos(); }
+      if (!(await sure('Delete this promotion?', x.name, 'Delete'))) return;
+      try { await saveFees2(Object.assign({}, fees2, { promos: fees2.promos.filter(function(p){ return p.id !== x.id; }) })); renderPromos(); }
       catch (e) { qchk(e); tell(explain(e).text); }
     });
     acts.appendChild(ed); acts.appendChild(del); r.appendChild(acts); box.appendChild(r);
   });
 }
-let prEdit = null, prFile = null, prMonths = [];
+let prEdit = null, prFile = null, prPacks = [];
 (function(){ ['prStartH', 'prEndH'].forEach(function(id){ for (let h = 0; h < 24; h++) { const o = document.createElement('option'); o.value = pad2(h); o.textContent = o.value; $(id).appendChild(o); } }); ['prStartM', 'prEndM'].forEach(function(id){ for (let i = 0; i < 12; i++) { const o = document.createElement('option'); o.value = pad2(i * 5); o.textContent = o.value; $(id).appendChild(o); } }); })();
-function paintPrMonths(){
-  const box = $('prMonths'); box.textContent = '';
-  for (let i = 0; i < 18; i++) {
-    const ym = addMonths(ymNow(), i), b = el('button', 'mchip' + (prMonths.indexOf(ym) >= 0 ? ' on' : ''), monthLabel(ym)); b.type = 'button';
-    b.addEventListener('click', function(){ const at = prMonths.indexOf(ym); if (at >= 0) prMonths.splice(at, 1); else prMonths.push(ym); paintPrMonths(); paintPrCmp(); });
-    box.appendChild(b);
-  }
+function paintPacks(){
+  const box = $('prPacks'); box.textContent = '';
+  prPacks.forEach(function(k, n){
+    const r = el('div', 'ctlsch'); r.appendChild(el('b', '', packName(n)));
+    [['months', 'Number of months', '1', '1'], ['price', 'Price for these months (RM)', '0.01', '130.00'], ['reg', 'Registration fee (RM)', '0.01', 'Not included']].forEach(function(f){
+      const w = el('label', ''); w.appendChild(el('small', '', f[1])); const i = document.createElement('input'); i.type = 'number'; i.inputMode = f[0] === 'months' ? 'numeric' : 'decimal'; i.min = '0'; i.step = f[2]; i.placeholder = f[3]; i.value = k[f[0]]; i.setAttribute('data-pk', f[0]);
+      i.addEventListener('input', function(){ k[f[0]] = i.value; }); w.appendChild(i); r.appendChild(w);
+    });
+    if (prPacks.length > 1) { const x = el('button', 'btn ghost', 'Remove this pack'); x.type = 'button'; x.addEventListener('click', function(){ prPacks.splice(n, 1); paintPacks(); }); r.appendChild(x); }
+    box.appendChild(r);
+  });
+  $('prPackAdd').hidden = prPacks.length >= 6;
 }
-function paintPrCmp(){
-  const std = ctlPlans ? ctlPlans.month : 5000, pr = moneyIn('prPrice');
-  $('prCmp').textContent = prMonths.length ? 'Normal price for ' + prMonths.length + (prMonths.length === 1 ? ' month' : ' months') + ': ' + rm(std * prMonths.length) + (pr && !isNaN(pr) ? '.  Students save ' + rm(Math.max(0, std * prMonths.length - pr)) + '.' : '.') : '';
-}
-$('prPrice').addEventListener('input', paintPrCmp);
+$('prPackAdd').addEventListener('click', function(){ prPacks.push({ months: '', price: '', reg: '' }); paintPacks(); });
 function paintPrPic(){ const has = !!(prFile || (prEdit && prEdit.img && !prFile && !prEdit._noimg)); $('prPicTh').hidden = !has; $('prPicX').hidden = !has; if (prFile) $('prPicTh').src = URL.createObjectURL(prFile); else if (has) $('prPicTh').src = prEdit.img; }
 $('prPic').addEventListener('change', function(){ const f = $('prPic').files[0]; if (!f) return; prFile = f; if (prEdit) prEdit._noimg = false; paintPrPic(); });
 $('prPicX').addEventListener('click', function(){ prFile = null; $('prPic').value = ''; if (prEdit) prEdit._noimg = true; paintPrPic(); });
 function openPromo(x){
-  prEdit = x ? Object.assign({}, x) : { _new: true }; prFile = null; $('prPic').value = ''; $('prMsg').textContent = '';
+  prEdit = x ? Object.assign({}, x) : {}; prFile = null; $('prPic').value = ''; $('prMsg').textContent = '';
   $('prTitle').textContent = x ? 'Edit promotion' : 'Add promotion';
-  $('prName').value = x ? x.name : ''; prMonths = x ? x.months.slice() : []; $('prPrice').value = x ? moneyOut(x.price) : ''; $('prDesc').value = x ? (x.desc || '') : '';
-  $('prPost').checked = x ? !!x.post : true; $('prColor').value = (x && x.color) || '#e02424';
+  $('prName').value = x ? x.name : ''; $('prDesc').value = x ? (x.desc || '') : '';
+  prPacks = x && x.packs ? x.packs.map(function(k){ return { months: k.months, price: moneyOut(k.price), reg: typeof k.reg === 'number' ? (k.reg / 100).toFixed(2) : '' }; }) : [{ months: '', price: '', reg: '' }];
   const now = Date.now(); tnSet('prStart', x ? x.start : Math.floor(now / 300000) * 300000); tnSet('prEnd', x ? x.end : Math.ceil((now + 30 * 86400000) / 300000) * 300000);
-  $('prAnn').hidden = !$('prPost').checked; paintPrMonths(); paintPrCmp(); paintPrPic(); window.MTUI.openModal('mPromo');
+  paintPacks(); paintPrPic(); window.MTUI.openModal('mPromo');
 }
-$('prPost').addEventListener('change', function(){ $('prAnn').hidden = !$('prPost').checked; });
-$('ctlPromoAdd').addEventListener('click', function(){ if (!ctlPlans) return; openPromo(null); });
+$('ctlPromoAdd').addEventListener('click', function(){ if (fees2) openPromo(null); });
 const promoText = function(x){ return x.desc || ''; };
-async function syncPromoAnn(x, std){
-  if (!x.post) { if (x.annId) { try { await deleteDoc(doc(db, 'announcements', x.annId)); } catch (_) {} x.annId = ''; annCache.t = 0; } return; }
-  x.annId = 'promo-' + x.id;
-  const ref = doc(db, 'announcements', x.annId); let created = serverTimestamp();
-  try { const o = await getDoc(ref); if (o.exists() && o.data().createdAt) created = o.data().createdAt; } catch (_) {}
-  const data = { title: x.name, text: promoText(x), audience: 'all', color: x.color || '#e02424', kind: 'fee', promoId: x.id, expiresAt: new Date(x.end), createdAt: created };
-  if (x.img) data.img = x.img;
-  await setDoc(ref, data); annCache.t = 0;
-}
 $('prSave').addEventListener('click', async function(){
-  const msg = $('prMsg'), name = $('prName').value.trim().slice(0, 60), price = moneyIn('prPrice'), start = tnGet('prStart'), end = tnGet('prEnd');
+  const msg = $('prMsg'), name = $('prName').value.trim().slice(0, 60), start = tnGet('prStart'), end = tnGet('prEnd');
   if (!name) { msg.textContent = 'Please type a name.'; return; }
-  if (!prMonths.length) { msg.textContent = 'Pick the months this promotion covers.'; return; }
-  if (price === null || isNaN(price) || price <= 0) { msg.textContent = 'Type the promotion price in ringgit, for example 130.00.'; return; }
+  const packs = []; let bad = '';
+  prPacks.forEach(function(k, n){
+    const months = Number(k.months), price = Math.round(parseFloat(k.price) * 100), o = { months: months, price: price };
+    if (!(months >= 1 && months <= 24 && Math.floor(months) === months)) bad = bad || packName(n) + ': type the number of months (1 to 24).';
+    else if (!(price > 0 && price <= 10000000)) bad = bad || packName(n) + ': type the price in ringgit, for example 130.00.';
+    if (String(k.reg).trim() !== '') { o.reg = Math.round(parseFloat(k.reg) * 100); if (!(o.reg >= 0 && o.reg <= 10000000)) bad = bad || packName(n) + ': check the registration fee.'; }
+    packs.push(o);
+  });
+  if (bad) { msg.textContent = bad; return; }
   if (!start || !end || end <= start) { msg.textContent = 'The end must be after the start.'; return; }
   if (end < Date.now()) { msg.textContent = 'The end has already passed.'; return; }
   const b = $('prSave'); b.disabled = true; msg.textContent = 'Saving...';
   try {
-    const x = { id: prEdit && prEdit.id ? prEdit.id : 'p' + Date.now().toString(36), name: name, months: prMonths.slice().sort(), price: price, start: start, end: end, desc: $('prDesc').value.trim().slice(0, 300), post: $('prPost').checked, annId: (prEdit && prEdit.annId) || '', color: $('prColor').value, img: (prEdit && !prEdit._noimg && prEdit.img) || '' };
-    if (x.post && prFile) { msg.textContent = 'Uploading picture...'; x.img = await uploadPhoto(prFile); }
+    const x = { id: prEdit.id || 'p' + Date.now().toString(36), name: name, packs: packs, start: start, end: end, desc: $('prDesc').value.trim().slice(0, 300), img: (!prEdit._noimg && prEdit.img) || '' };
+    if (prFile) { msg.textContent = 'Uploading picture...'; x.img = await uploadPhoto(prFile); msg.textContent = 'Saving...'; }
     if (!x.img) delete x.img;
-    msg.textContent = 'Saving...';
-    await syncPromoAnn(x, ctlPlans.month);
-    const list = ctlPlans.promos.filter(function(p){ return p.id !== x.id; }); list.push(x);
-    await savePlans(Object.assign({}, ctlPlans, { promos: list })); ctlPlans = feePlans;
+    const list = fees2.promos.filter(function(p){ return p.id !== x.id; }); list.push(x);
+    await saveFees2(Object.assign({}, fees2, { promos: list }));
     window.MTUI.closeModals(); renderPromos();
   } catch (e) { qchk(e); msg.textContent = explain(e).text; }
   b.disabled = false;
@@ -4462,7 +4567,7 @@ async function tnCheck(){        // one glowing strip inside the Speed Kicks car
   list.forEach(function(t){
     const row = el('div', 'tnrow2'), left = el('div', 'tnleft'), top = el('div', 'tntop'), st = tourState(t);
     const key = st === 'live' ? 'live' : (st === 'soon' ? 'up' : 'end');
-    const tag = el('span', 'tnlive ' + key); tag.appendChild(document.createElement('i')); tag.appendChild(document.createTextNode(key === 'live' ? 'LIVE' : (key === 'up' ? 'UPCOMING' : 'FINISHED')));
+    const tag = el('span', 'tnlive ' + key); tag.appendChild(document.createElement('i')); tag.appendChild(document.createTextNode(key === 'live' ? 'LIVE' : (key === 'up' ? 'UPCOMING' : 'ENDED')));
     top.appendChild(el('b', 'tnname', t.name || 'Tournament')); top.appendChild(tag); row.appendChild(top);
     left.appendChild(el('span', 'tnuntil', fmtDT(t.start) + ' \u2013 ' + fmtDT(t.end)));
     const bt = el('button', 'tnlb', 'Leaderboard'); bt.type = 'button'; bt.addEventListener('click', function(){ openTour(t.id); }); left.appendChild(bt);
@@ -4480,7 +4585,7 @@ function tnPaintHead(list){
   const t = tnCur, ch = $('tnChips'); ch.textContent = ''; ch.hidden = list.length < 2;
   list.forEach(function(x){ const b = el('button', 'fc' + (x.id === t.id ? ' on' : ''), x.name || 'Tournament'); b.type = 'button'; b.addEventListener('click', function(){ tnCur = x; tnPaintHead(list); tnPaintList(); }); ch.appendChild(b); });
   $('tnTitle').textContent = t.name || 'Tournament';
-  $('tnSub').textContent = tourState(t) === 'ended' ? 'Finished ' + fmtDT(t.end) : tourState(t) === 'soon' ? 'Starts ' + fmtDT(t.start) : 'Ends ' + fmtDT(t.end) + '. Only scores played in the tournament count.' + (lsGet('mt_tour_off_' + t.id) === '1' ? ' You are playing this one for practice only.' : '');
+  $('tnSub').textContent = tourState(t) === 'ended' ? 'Ended ' + fmtDT(t.end) : tourState(t) === 'soon' ? 'Starts ' + fmtDT(t.start) : 'Ends ' + fmtDT(t.end) + '. Only scores played in the tournament count.' + (lsGet('mt_tour_off_' + t.id) === '1' ? ' You are playing this one for practice only.' : '');
   if (!tourSeriesOn(t, tnSeries)) tnSeries = tourSeriesOn(t, 'ind') ? 'ind' : 'team';
   document.querySelectorAll('[data-ts]').forEach(function(b){ const k = b.getAttribute('data-ts'); b.hidden = !tourSeriesOn(t, k); b.classList.toggle('on', k === tnSeries); });
 }
