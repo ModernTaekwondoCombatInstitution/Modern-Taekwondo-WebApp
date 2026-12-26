@@ -497,7 +497,7 @@ function viewSettings() {
   if (e.schoolId !== 'all' && !schools.some(x => x.id === e.schoolId)) { e.schoolId = 'all'; e.studentId = 'all'; }
   const studs = e.schoolId !== 'all' ? sortedStudents(e.schoolId) : [];
   const sheetsOn = !!s.sheetsUrl;
-  return `${topbar('Settings', 'Export · Backup · Sync')}
+  return `${topbar('Settings')}
   <div class="stack">
     ${coachesCardHTML()}
 
@@ -507,17 +507,16 @@ function viewSettings() {
       ${e.schoolId !== 'all' ? `<div><label class="f">Student</label><select data-bind="exp.studentId">${opts([['all', 'All students'], ...studs.map(x => [x.id, x.name])], e.studentId)}</select></div>` : ''}
       <div><label class="f">Period</label>${periodControls('exp.period')}</div>
       <div class="row"><button class="btn primary grow" data-act="exportXlsx">Download Excel</button><button class="btn grow" data-act="exportCsv">Download CSV</button></div>
-      <div class="hint">Pick a year, then a month, to get every class date of that month as a column, with a ✓ or ✗ for each student. Excel has a Summary, All Schools (one block per school), a sheet per school, Records and Sessions. CSV is the Records list.</div>
     </div>
 
     <div class="card stack"><h2>Members Info</h2>
-      <div class="hint">Brings the students from Members Info into attendance. Basic class students go to their school by themselves. Students of the other class types wait in “Not assigned yet”, so you choose their training place. Nothing you typed is replaced or deleted.</div>
+      <div class="hint">Nothing you typed is replaced or deleted.</div>
       <button class="btn primary block" data-act="syncMembers">Sync from Members Info</button>
       <div class="hint">Last sync: <b>${s.lastMembers ? agoLong(s.lastMembers) : 'never'}</b></div>
     </div>
 
     <div class="card stack"><h2>Google Sheets sync</h2>
-      <div class="hint">Sync downloads the other coach’s attendance, merges it with yours, then uploads everything to your Google Sheet. ${sheetsOn ? '' : '<b>Not set up yet.</b> Fill in the two boxes below first.'}</div>
+      ${sheetsOn ? '' : '<div class="hint"><b>Not set up yet.</b> Fill in the two boxes below first.</div>'}
       <div><label class="f">Web App URL</label><input type="url" value="${esc(s.sheetsUrl)}" data-bind="settings.sheetsUrl" data-save="1" placeholder="https://script.google.com/macros/s/…/exec"></div>
       <div><label class="f">Secret key (same as in the script)</label><input type="text" value="${esc(s.sheetsKey)}" data-bind="settings.sheetsKey" data-save="1" placeholder="your-secret-word"></div>
       <div class="row"><button class="btn primary grow" data-act="syncNow" ${sheetsOn && !(ui.sync && ui.sync.running) ? '' : 'disabled'}>Sync now</button><button class="btn grow" data-act="testSync" ${sheetsOn && !(ui.sync && ui.sync.running) ? '' : 'disabled'}>Test</button></div>
