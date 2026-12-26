@@ -1,0 +1,252 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && myDoc().role == 'admin'; }
+    function isApproved() { return signedIn() && myDoc().status == 'approved'; }
+
+    // ---- coins (1 coin = 1 sen) -------------------------------------------------------------------
+    // The Malaysia day (UTC+8) and the Malaysia year, taken from the server clock (not from the phone).
+    function dayOk(d) {
+      return d is int
+        && d * 86400000 <= request.time.toMillis() + 28800000
+        && request.time.toMillis() + 28800000 < (d + 1) * 86400000;
+    }
+    function myYear() { return (request.time + duration.value(8, 'h')).year(); }
+
+    // coins this student already got today from Speed Kicks (the old record counts only if it is from today)
+    function usedToday(o) { return dayOk(o.get('coinDay', -1)) ? o.get('coinDaily', {}).get('sk', 0) : 0; }
+
+    // coins of last year expire on 1 January: the year can only move to this year,
+    // and only when the coins are cleared (or there were none)
+    function yearOk(o, n) {
+      return n.get('coinYear', 2026) == o.get('coinYear', 2026)
+        || (n.get('coinYear', 2026) == myYear() && (o.get('coins', 0) == 0 || n.get('coins', 0) == 0));
+    }
+
+    // the game may add coins only inside today's limit for this game (10 a day for Speed Kicks)
+    function capOk(o, n) {
+      return dayOk(n.get('coinDay', -1))
+        && n.get('coinDaily', {}) is map
+        && n.get('coinDaily', {}).keys().hasOnly(['sk'])
+        && n.get('coinDaily', {}).get('sk', 0) is int
+        && n.get('coinDaily', {}).get('sk', 0) >= usedToday(o)
+        && n.get('coinDaily', {}).get('sk', 0) <= 10
+        && n.get('coins', 0) - o.get('coins', 0) <= n.get('coinDaily', {}).get('sk', 0) - usedToday(o);
+    }
+
+    // Speed Kicks scores: whole numbers inside the real range of the game (same limits as the guest scores)
+    function skOk(sk) {
+      return sk is map
+        && sk.get('ind', 0) is int && sk.get('ind', 0) >= 0 && sk.get('ind', 0) <= 250
+        && sk.get('team', 0) is int && sk.get('team', 0) >= 0 && sk.get('team', 0) <= 400
+        && sk.get('last', 0) is int && sk.get('indAt', 0) is int && sk.get('teamAt', 0) is int
+        && (!('t' in sk) || (sk.t is map
+              && sk.t.get('id', 0) is int && sk.t.get('at', 0) is int
+              && sk.t.get('ind', 0) is int && sk.t.get('ind', 0) >= 0 && sk.t.get('ind', 0) <= 250
+              && sk.t.get('team', 0) is int && sk.t.get('team', 0) >= 0 && sk.t.get('team', 0) <= 400));
+    }
+    function gamesOk(n) { return !('games' in n) || (n.games is map && (!('sk' in n.games) || skOk(n.games.sk))); }
+
+    function coinsOk(o, n) {
+      return n.get('coins', 0) is int && n.get('coins', 0) >= 0
+        && yearOk(o, n)
+        && (
+          (n.get('coins', 0) <= o.get('coins', 0)
+            && n.get('coinDay', -1) == o.get('coinDay', -1)
+            && n.get('coinDaily', {}) == o.get('coinDaily', {}))
+          || (n.get('coins', 0) > o.get('coins', 0) && capOk(o, n))
+        );
+    }
+
+    match /users/{uid} {
+      // a member reads only their own record; the admin reads everyone
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // the admin can add student records (from the paper form) with no login yet
+      allow create: if isAdmin();
+
+      // sign up: a new member can only create their OWN record, as pending, student
+      // (an older copy of the page may still send diamonds: 0, so that is still accepted)
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.role == 'student'
+        && request.resource.data.get('diamonds', 0) == 0
+        && request.resource.data.keys().hasOnly(['username','fullName','parentName','school','ic','isMember','status','role','diamonds','createdAt'])
+        && request.resource.data.fullName is string && request.resource.data.fullName.size() <= 80
+        && request.resource.data.school is string && request.resource.data.school.size() <= 80
+        && request.resource.data.parentName is string && request.resource.data.parentName.size() <= 80
+        && request.resource.data.ic is string && request.resource.data.ic.size() <= 14;
+
+      // the admin can change or delete anything
+      allow update, delete: if isAdmin();
+
+      // an approved student's game can save ONLY coins (inside the daily limit), the year/day counters and game records
+      allow update: if signedIn() && request.auth.uid == uid && isApproved()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins','coinDay','coinDaily','coinYear','games'])
+        && coinsOk(resource.data, request.resource.data)
+        && gamesOk(request.resource.data);
+
+      // coin history: a member reads their own lines, the admin reads all
+      match /coinLog/{lineId} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if isAdmin()
+          || (signedIn() && request.auth.uid == uid && isApproved()
+              && request.resource.data.keys().hasOnly(['t','n','note','by','at'])
+              && request.resource.data.n is int && request.resource.data.n >= 0
+              && request.resource.data.note is string && request.resource.data.note.size() <= 80
+              && request.resource.data.by is string && request.resource.data.by.size() <= 40
+              && request.resource.data.at is int
+              && ((request.resource.data.t == 'earn' && request.resource.data.n <= 10) || request.resource.data.t == 'expired'));
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // website text and photos: everyone can read the live page (site/content)
+    // site/members (WhatsApp number): approved members only; site/draft: admin only
+    // site/members, site/banks, site/classes: approved members only
+    match /site/{docId} {
+      allow read: if docId == 'content' || ((docId == 'members' || docId == 'banks' || docId == 'classes' || docId == 'tournament' || docId == 'feePlans') && isApproved()) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // online tournaments (Speed Kicks): each tournament is a document in "tournaments" (anyone can read the dates and who may join,
+    // only the admin writes). Scores live in tscores/{tournament id}/rows/{player}. Rules for a score row:
+    //  - only while the tournament is on and between its start and end,
+    //  - members write only their own row (the document id is their user id) and only if the tournament is open to them
+    //    (everyone / members / their class type / their school or a picked student),
+    //  - guests (not signed in) write only one row with an id like g + 24 letters or digits and only in tournaments open to everyone,
+    //  - only whole numbers inside the game's range, only for a series the tournament uses, and a score can only go up,
+    //  - only the admin deletes. Approved members and the admin read every board, everyone reads boards of tournaments open to everyone.
+    match /tournaments/{tid} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    function tourDoc(tid) { return get(/databases/$(database)/documents/tournaments/$(tid)).data; }
+    function tourLive(t) {
+      return t.on == true && request.time.toMillis() >= t.start && request.time.toMillis() <= t.end;
+    }
+    function tourMemberOk(t) {
+      return t.open == 'all' || t.open == 'members'
+        || (t.open == 'class' && myDoc().get('classId', '') in t.get('classes', []))
+        || (t.open == 'school' && (myDoc().get('school', '') in t.get('schools', []) || request.auth.uid in t.get('uids', [])));
+    }
+    function rangeOk(t) {
+      return request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
+        && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
+        && request.resource.data.at is int
+        && (t.series != 'team' || request.resource.data.ind == 0)
+        && (t.series != 'ind' || request.resource.data.team == 0);
+    }
+    function patOk() {              // the speed pattern of a Team round (kicks in each 2 seconds), used so another player can race a real opponent
+      return !('pat' in request.resource.data) || (request.resource.data.pat is list && request.resource.data.pat.size() <= 12);
+    }
+    function memberRowOk(tid, rid) {
+      return signedIn() && request.auth.uid == rid && isApproved() && tourLive(tourDoc(tid)) && tourMemberOk(tourDoc(tid))
+        && request.resource.data.keys().hasOnly(['name','school','ind','team','at','pat','indAt','teamAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.school == myDoc().get('school', '')
+        && patOk() && rangeOk(tourDoc(tid));
+    }
+    function guestRowOk(tid, rid) {
+      return rid.matches('g[0-9a-f]{24}') && tourLive(tourDoc(tid)) && tourDoc(tid).open == 'all'
+        && request.resource.data.keys().hasOnly(['name','ind','team','at','guest','pat','indAt','teamAt'])
+        && request.resource.data.guest == true
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && patOk() && rangeOk(tourDoc(tid));
+    }
+    // who reached a score first (so two equal scores never share a place): the time of a new score is the SERVER time, a phone clock cannot change it
+    function stampsCreate() {
+      let d = request.resource.data;
+      return ((d.ind == 0 && !('indAt' in d)) || (d.ind > 0 && d.indAt == request.time))
+        && ((d.team == 0 && !('teamAt' in d)) || (d.team > 0 && d.teamAt == request.time));
+    }
+    function stampsUpdate() {
+      let d = request.resource.data; let o = resource.data;
+      return ((d.ind == o.ind && d.get('indAt', null) == o.get('indAt', null)) || (d.ind > o.ind && d.indAt == request.time))
+        && ((d.team == o.team && d.get('teamAt', null) == o.get('teamAt', null)) || (d.team > o.team && d.teamAt == request.time));
+    }
+    match /tscores/{tid}/rows/{rid} {
+      allow read: if isApproved() || isAdmin() || tourDoc(tid).open == 'all';
+      allow create: if (memberRowOk(tid, rid) || guestRowOk(tid, rid)) && stampsCreate();
+      allow update: if (memberRowOk(tid, rid) || guestRowOk(tid, rid))
+        && request.resource.data.ind >= resource.data.ind && request.resource.data.team >= resource.data.team && stampsUpdate();
+      allow delete: if isAdmin();
+    }
+
+    // security alerts (wrong reset numbers): admin only. The reset helper writes them with its own key.
+    match /alerts/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // automatic messages for the bell: a member reads only their own, only the admin writes
+    match /notifs/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // fee payments with coins: one request per student (document id = the student's uid).
+    // The student creates it as "waiting" (nothing is deducted and no fee changes yet), can cancel it while it waits, and can only start a new one when the last one is finished.
+    // Only the admin confirms (deducts the coins and activates the fee) or rejects it.
+    function feeMin() { return exists(/databases/$(database)/documents/site/feePlans) ? get(/databases/$(database)/documents/site/feePlans).data.get('minCoins', 1000) : 1000; }
+    function feeReqOk(uid) {
+      let d = request.resource.data;
+      return signedIn() && request.auth.uid == uid && isApproved()
+        && d.keys().hasOnly(['uid','name','school','kind','months','promoId','promoName','original','discount','coins','txn','total','regPrice','monthPrice','status','createdAt'])
+        && d.uid == uid && d.status == 'waiting' && d.kind in ['month','reg','both']
+        && d.months is list && d.months.size() <= 24
+        && d.name is string && d.name.size() <= 80 && d.school is string && d.school.size() <= 80
+        && d.original is int && d.discount is int && d.coins is int && d.txn is int && d.total is int
+        && d.regPrice is int && d.monthPrice is int && d.original >= 0 && d.discount >= 0 && d.txn >= 0 && d.coins >= 0
+        && d.coins % 10 == 0 && d.total >= 0 && d.total == d.original - d.discount + d.txn - d.coins
+        && (d.coins == 0 || (d.coins >= feeMin() && d.coins <= myDoc().get('coins', 0)))
+        && d.createdAt == request.time;
+    }
+    match /feeRequests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if feeReqOk(uid);
+      allow update: if isAdmin()
+        || (resource.data.status != 'waiting' && feeReqOk(uid))
+        || (signedIn() && request.auth.uid == uid && resource.data.status == 'waiting'
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resolvedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // announcements: approved members read, only the admin writes
+    match /announcements/{id} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
+    }
+
+    // profile change requests: one per student (document id = the student's uid)
+    match /requests/{id} {
+      allow read: if signedIn() && (id == request.auth.uid || isAdmin());
+      allow create: if signedIn() && id == request.auth.uid && isApproved()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid','username','fullName','changes','old','status','createdAt'])
+        && request.resource.data.changes.keys().hasOnly(['fullName','username','school','parentName','parentPhone']);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && id == request.auth.uid);
+    }
+
+    // club events (what was held, who could join, who joined): approved members read, only the admin writes
+    match /events/{id} {
+      allow read: if isApproved() || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // guest scores from the game (one small record per device); only the admin reads or clears them
+    match /guestScores/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if id.size() >= 10 && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['ind','team','at'])
+        && request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
+        && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
+        && request.resource.data.at is int;
+    }
+  }
+}
