@@ -38,21 +38,17 @@ service cloud.firestore {
     }
 
     // Speed Kicks scores: whole numbers inside the real range of the game (same limits as the guest scores)
-    // Individual scores above 165 are refused. An old higher score that is already saved may stay unchanged,
-    // so that student can still receive coins and save Team scores.
-    function skOk(sk, os) {
+    function skOk(sk) {
       return sk is map
-        && sk.get('ind', 0) is int && sk.get('ind', 0) >= 0
-        && (sk.get('ind', 0) <= 165 || sk.get('ind', 0) == os.get('ind', 0))
+        && sk.get('ind', 0) is int && sk.get('ind', 0) >= 0 && sk.get('ind', 0) <= 250
         && sk.get('team', 0) is int && sk.get('team', 0) >= 0 && sk.get('team', 0) <= 400
         && sk.get('last', 0) is int && sk.get('indAt', 0) is int && sk.get('teamAt', 0) is int
         && (!('t' in sk) || (sk.t is map
               && sk.t.get('id', 0) is int && sk.t.get('at', 0) is int
-              && sk.t.get('ind', 0) is int && sk.t.get('ind', 0) >= 0
-              && (sk.t.get('ind', 0) <= 165 || sk.t.get('ind', 0) == os.get('t', {}).get('ind', 0))
+              && sk.t.get('ind', 0) is int && sk.t.get('ind', 0) >= 0 && sk.t.get('ind', 0) <= 250
               && sk.t.get('team', 0) is int && sk.t.get('team', 0) >= 0 && sk.t.get('team', 0) <= 400));
     }
-    function gamesOk(o, n) { return !('games' in n) || (n.games is map && (!('sk' in n.games) || skOk(n.games.sk, o.get('games', {}).get('sk', {})))); }
+    function gamesOk(n) { return !('games' in n) || (n.games is map && (!('sk' in n.games) || skOk(n.games.sk))); }
 
     function coinsOk(o, n) {
       return n.get('coins', 0) is int && n.get('coins', 0) >= 0
@@ -91,7 +87,7 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid && isApproved()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins','coinDay','coinDaily','coinYear','games'])
         && coinsOk(resource.data, request.resource.data)
-        && gamesOk(resource.data, request.resource.data);
+        && gamesOk(request.resource.data);
 
       // coin history: a member reads their own lines, the admin reads all
       match /coinLog/{lineId} {
@@ -112,7 +108,7 @@ service cloud.firestore {
     // site/members (WhatsApp number): approved members only; site/draft: admin only
     // site/members, site/banks, site/classes: approved members only
     match /site/{docId} {
-      allow read: if docId == 'content' || ((docId == 'members' || docId == 'banks' || docId == 'classes' || docId == 'tournament' || docId == 'feePlans') && isApproved()) || isAdmin();
+      allow read: if docId == 'content' || ((docId == 'members' || docId == 'banks' || docId == 'classes' || docId == 'tournament' || docId == 'feePlans' || docId == 'fees2') && isApproved()) || isAdmin();
       allow write: if isAdmin();
     }
 
@@ -138,8 +134,7 @@ service cloud.firestore {
         || (t.open == 'school' && (myDoc().get('school', '') in t.get('schools', []) || request.auth.uid in t.get('uids', [])));
     }
     function rangeOk(t) {
-      return request.resource.data.ind is int && request.resource.data.ind >= 0
-        && (request.resource.data.ind <= 165 || (resource != null && request.resource.data.ind == resource.data.ind))
+      return request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
         && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
         && request.resource.data.at is int
         && (t.series != 'team' || request.resource.data.ind == 0)
@@ -196,17 +191,23 @@ service cloud.firestore {
     // The student creates it as "waiting" (nothing is deducted and no fee changes yet), can cancel it while it waits, and can only start a new one when the last one is finished.
     // Only the admin confirms (deducts the coins and activates the fee) or rejects it.
     function feeMin() { return exists(/databases/$(database)/documents/site/feePlans) ? get(/databases/$(database)/documents/site/feePlans).data.get('minCoins', 1000) : 1000; }
+    function feeMinFor(d) {
+      return !('cls' in d) ? feeMin()
+        : get(/databases/$(database)/documents/site/fees2).data.std.get(d.cls, {}).get('minCoins', 1000);
+    }
     function feeReqOk(uid) {
       let d = request.resource.data;
       return signedIn() && request.auth.uid == uid && isApproved()
-        && d.keys().hasOnly(['uid','name','school','kind','months','promoId','promoName','original','discount','coins','txn','total','regPrice','monthPrice','status','createdAt'])
+        && d.keys().hasOnly(['uid','name','school','kind','months','promoId','promoName','original','discount','coins','txn','total','regPrice','monthPrice','status','createdAt','cls','sess','basic','dev','deduct','inf','pack'])
+        && (!('cls' in d) || d.cls in ['basic','dev','bakat','both'])
+        && d.get('deduct', 0) is int && d.get('deduct', 0) >= 0
         && d.uid == uid && d.status == 'waiting' && d.kind in ['month','reg','both']
         && d.months is list && d.months.size() <= 24
         && d.name is string && d.name.size() <= 80 && d.school is string && d.school.size() <= 80
         && d.original is int && d.discount is int && d.coins is int && d.txn is int && d.total is int
         && d.regPrice is int && d.monthPrice is int && d.original >= 0 && d.discount >= 0 && d.txn >= 0 && d.coins >= 0
-        && d.coins % 10 == 0 && d.total >= 0 && d.total == d.original - d.discount + d.txn - d.coins
-        && (d.coins == 0 || (d.coins >= feeMin() && d.coins <= myDoc().get('coins', 0)))
+        && d.coins % 10 == 0 && d.total >= 0 && d.total == d.original - d.get('deduct', 0) - d.discount + d.txn - d.coins
+        && (d.coins == 0 || (d.coins >= feeMinFor(d) && d.coins <= myDoc().get('coins', 0)))
         && d.createdAt == request.time;
     }
     match /feeRequests/{uid} {
@@ -249,8 +250,7 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow create, update: if id.size() >= 10 && id.size() <= 40
         && request.resource.data.keys().hasOnly(['ind','team','at'])
-        && request.resource.data.ind is int && request.resource.data.ind >= 0
-        && (request.resource.data.ind <= 165 || (resource != null && request.resource.data.ind == resource.data.ind))
+        && request.resource.data.ind is int && request.resource.data.ind >= 0 && request.resource.data.ind <= 250
         && request.resource.data.team is int && request.resource.data.team >= 0 && request.resource.data.team <= 400
         && request.resource.data.at is int;
     }
