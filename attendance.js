@@ -45,6 +45,7 @@ const ICON = {
   plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
   check: '<polyline points="20 6 9 17 4 12"/>',
   x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  informed: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
 };
@@ -131,6 +132,7 @@ const basicId = () => roleId('c1', /basic/i, 0), devId = () => roleId('c2', /dev
 const typeOf = sc => !sc ? '' : sc.type === 'basic' ? basicId() : sc.type === 'dev' ? devId() : sc.type;
 const isBasic = sc => !!sc && typeOf(sc) === basicId();
 const isDev = sc => !!sc && !!devId() && typeOf(sc) === devId();
+const isBakat = sc => { const b = roleId('c3', /bakat/i, 2); return !!sc && !!b && typeOf(sc) === b; };
 const classNameOf = id => (clsById(id) || {}).name || 'Other';
 const canRepeat = () => false;   // a student is in one place per class type
 /* the class type in Members Info decides where a student may be added (needs one “Sync from Members Info”).
@@ -413,13 +415,16 @@ function viewCalendar(sc) {
 /* ---- Take attendance ---- */
 function viewTake() {
   const t = ui.take, sc = getSchool(t.schoolId), studs = sortedStudents(t.schoolId);
+  const inform = isDev(sc) || isBakat(sc); if (!t.inf) t.inf = {};
   let p = 0, a = 0, u = 0;
   studs.forEach(s => { const v = t.marks[s.id]; if (v === true) p++; else if (v === false) a++; else u++; });
   const rows = studs.map(s => {
     const v = t.marks[s.id];
-    return `<div class="srow"><div class="nm">${esc(s.name)}</div>
+    const i = inform && v === false && t.inf[s.id];
+    return `<div class="srow${inform ? ' three' : ''}"><div class="nm">${esc(s.name)}${i ? '<small class="inftxt">Informed</small>' : ''}</div>
       <button class="mk yes ${v === true ? 'on' : ''}" data-act="mark" data-id="${s.id}" data-v="1" aria-label="Present">${icon('check')}</button>
-      <button class="mk no ${v === false ? 'on' : ''}" data-act="mark" data-id="${s.id}" data-v="0" aria-label="Absent">${icon('x')}</button></div>`;
+      <button class="mk no ${v === false && !i ? 'on' : ''}" data-act="mark" data-id="${s.id}" data-v="0" aria-label="Absent">${icon('x')}</button>${inform ? `
+      <button class="mk inf ${i ? 'on' : ''}" data-act="mark" data-id="${s.id}" data-v="i" aria-label="Informed the coach">${icon('informed')}</button>` : ''}</div>`;
   }).join('');
   return `${topbar(sc ? sc.name : 'Attendance', t.id ? 'Edit attendance' : 'Take attendance', 'cancelTake')}
   <div class="stack">
@@ -1068,18 +1073,46 @@ async function syncNow() {
     data.settings.lastSync = Date.now(); save();
     setSync(100, 'Done ✓ Synced with Google Sheets');
     ui.sync.running = false; render(); toast('Synced with Google Sheets ✓');
+    await updateFees();
   } catch (e) {
     if (prev === undefined) delete data.syncLog[me.id]; else data.syncLog[me.id] = prev;
     save(); ui.sync = { running: false, pct: (ui.sync && ui.sync.pct) || 0, msg: '', err: e.message }; render(); toast('Sync failed');
   } finally { try { if (lock) lock.release(); } catch (e) { /* ignore */ } }
 }
 
+/* what the fees page needs from attendance, one line per student name */
+function feeSummary() {
+  const out = new Map(), low = (+nowKL().date.slice(0, 4) - 2) + '-01';
+  const marked = new Map(); data.sessions.forEach(x => { if (x.holiday || x.date.slice(0, 7) < low) return; if (!marked.has(x.schoolId)) marked.set(x.schoolId, []); marked.get(x.schoolId).push(x); });
+  data.students.forEach(st => {
+    const sc = getSchool(st.schoolId); if (!sc) return;
+    const k = norm(st.name), e = out.get(k) || { name: st.name, b: false, s: '', m: {} }; out.set(k, e);
+    if (isLive(st)) { if (isBasic(sc)) e.b = true; if (isDev(sc)) e.s = sc.session === 'A' ? 'A' : 'M'; }
+    (marked.get(sc.id) || []).forEach(x => {
+      const v = x.marks && x.marks[st.id], ym = x.date.slice(0, 7);
+      const inf = v === false && x.inf && x.inf[st.id] && (isDev(sc) || isBakat(sc));
+      if (v !== true && !inf) return;
+      const r = e.m[ym] || (e.m[ym] = { p: 0, i: 0 });
+      if (v === true) r.p = 1; else r.i++;
+    });
+  });
+  return [...out.values()];
+}
+async function updateFees() {
+  if (!BR().pushFees) return;
+  try {
+    const r = await BR().pushFees(feeSummary());
+    if (r.same.length) alert('Fees not updated for these names, because two students in Members Info have the same name: ' + r.same.join(', '));
+    else toast(r.n ? 'Fees updated for ' + r.n + (r.n === 1 ? ' student' : ' students') : 'Synced. Fees are already up to date ✓');
+  } catch (e) { alert('Synced with Google Sheets, but Fees could not be updated. Check your internet and tap Sync now again.'); }
+}
+
 /* ============ actions ============ */
 function openTake(schoolId, sessionId, date) {
   if (ui.draft && ui.draft.schoolId === schoolId) ui.draft = null;
   const s = sessionId && getSession(sessionId), n = nowKL();
-  ui.take = s ? { id: s.id, schoolId: s.schoolId, date: s.date, time: s.time, note: s.note || '', marks: Object.assign({}, s.marks), dirty: false }
-              : { id: null, schoolId, date: date || n.date, time: n.time, note: '', marks: {}, dirty: false };
+  ui.take = s ? { id: s.id, schoolId: s.schoolId, date: s.date, time: s.time, note: s.note || '', marks: Object.assign({}, s.marks), inf: Object.assign({}, s.inf), dirty: false }
+              : { id: null, schoolId, date: date || n.date, time: n.time, note: '', marks: {}, inf: {}, dirty: false };
 }
 function saveTake() {
   const t = ui.take, studs = sortedStudents(t.schoolId);
@@ -1094,7 +1127,7 @@ function saveTake() {
   }
   let s = t.id && getSession(t.id);
   if (!s) { s = { id: uid(), schoolId: t.schoolId, createdAt: Date.now() }; data.sessions.push(s); }
-  Object.assign(s, { date: t.date, time: t.time, note: t.note.trim(), holiday: false, label: '', marks: Object.assign({}, t.marks), coach: myCoachName() || s.coach || '' });
+  Object.assign(s, { date: t.date, time: t.time, note: t.note.trim(), holiday: false, label: '', marks: Object.assign({}, t.marks), inf: Object.assign({}, t.inf), coach: myCoachName() || s.coach || '' });
   touch(s); save();
   ui.selDate = t.date; ui.cal = { y: +t.date.slice(0, 4), m: +t.date.slice(5, 7) };
   ui.take = null; ui.tab = 'schools'; ui.schoolId = t.schoolId; ui.sub = 'attendance';
@@ -1230,12 +1263,14 @@ const actions = {
   take(el) { go(() => openTake(ui.schoolId, null, el.dataset.date)); },
   editSession(el) { const s = getSession(el.dataset.id); go(() => openTake(s.schoolId, s.id)); },
   mark(el) {
-    const t = ui.take, v = el.dataset.v === '1';
-    if (t.marks[el.dataset.id] === v) delete t.marks[el.dataset.id]; else t.marks[el.dataset.id] = v;
+    const t = ui.take, id = el.dataset.id, kind = el.dataset.v, v = kind === '1'; if (!t.inf) t.inf = {};
+    const same = t.marks[id] === v && !!t.inf[id] === (kind === 'i');      // informed is an absence with a note, so older records stay correct
+    delete t.inf[id];
+    if (same) delete t.marks[id]; else { t.marks[id] = v; if (kind === 'i') t.inf[id] = true; }
     t.dirty = true; render();
   },
   markAll(el) {
-    const t = ui.take; t.dirty = true;
+    const t = ui.take; t.dirty = true; t.inf = {};
     sortedStudents(t.schoolId).forEach(s => { if (el.dataset.v === '') delete t.marks[s.id]; else t.marks[s.id] = el.dataset.v === '1'; });
     render();
   },

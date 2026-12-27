@@ -138,6 +138,9 @@ input[type=date],input[type=time]{color-scheme:dark}
 .mk svg{width:24px;height:24px;stroke-width:3}
 .mk.yes.on{background:var(--ok);border-color:var(--ok);color:#06240f}
 .mk.no.on{background:var(--bad);border-color:var(--bad);color:#2b0805}
+.mk.inf.on{background:var(--gold-grad);border-color:transparent;color:#1b1305}
+.srow.three{gap:7px}.srow.three .mk{width:48px;flex:0 0 48px}
+.inftxt{display:block;font-size:12px;font-weight:600;color:#ffc928}
 .savebar{position:sticky;bottom:0;z-index:30;margin-top:auto;background:rgba(13,10,6,.98);border:1px solid var(--line);border-radius:14px;
   padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .savebar .in{display:flex;gap:10px}
