@@ -374,7 +374,11 @@ function viewCalendar(sc) {
   const first = dowOf(`${y}-${pad(m)}-01`), lead = (first - ws + 7) % 7, dim = daysInMonth(y, m);
   const today = nowKL().date, prefix = `${y}-${pad(m)}-`;
   const by = {};
-  sessionsOfSchool(sc.id).forEach(s => { if (s.date.startsWith(prefix)) (by[s.date] = by[s.date] || []).push(s); });
+  sessionsOfSchool(sc.id).forEach(s => { if (s.date.startsWith(prefix) && !s.whole) (by[s.date] = by[s.date] || []).push(s); });
+  const whole = sessionsOfSchool(sc.id).find(s => s.whole && s.date.startsWith(prefix));
+  const month = whole ? `<div class="card stack"><div><b>Whole month holiday</b><div class="hint">${MONTHS[m - 1]} ${y} · ${esc(whole.label || 'No class')}. No monthly fee for this place.</div></div>
+      <button class="btn" data-act="delMonth">Remove month holiday</button></div>`
+    : `<button class="btn" data-act="monthModal">Mark whole ${MONTHS[m - 1]} as holiday</button>`;
   let cells = '';
   for (let i = 0; i < 7; i++) cells += `<div class="dow">${DOWS[(ws + i) % 7]}</div>`;
   for (let i = 0; i < lead; i++) cells += `<div class="day blank"></div>`;
@@ -409,7 +413,8 @@ function viewCalendar(sc) {
     </div>
     <div class="cal">${cells}</div>
     <div class="row hint"><span class="pill ok">● class</span><span class="pill hol">● holiday</span><span class="grow"></span><button class="btn small" data-act="calToday">Today</button></div>
-    ${panel}</div>`;
+    ${panel}
+    ${month}</div>`;
 }
 
 /* ---- Take attendance ---- */
@@ -693,6 +698,13 @@ function modalHoliday(date, id) {
     ${s ? '' : `<label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="m-all" style="width:22px;height:22px"> <span>Apply to all schools</span></label>`}
     <div class="actions">${s ? `<button class="btn danger" data-act="delHoliday" data-id="${s.id}">Remove</button>` : `<button class="btn" data-act="closeModal">Cancel</button>`}
     <button class="btn primary" data-act="saveHoliday" data-date="${date}" data-id="${s ? s.id : ''}">Save</button></div>`);
+}
+function modalMonth() {
+  const { y, m } = ui.cal, sc = getSchool(ui.schoolId);
+  showModal(`<h3>Whole month holiday</h3><div class="hint" style="margin:-6px 0 12px">${MONTHS[m - 1]} ${y}. No class in the whole month, so students do not pay the monthly fee for it.</div>
+    <label class="f">Reason</label><input type="text" id="m-label" data-enter="1" value="School holiday">
+    <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="m-all" style="width:22px;height:22px"> <span>Apply to all places in ${esc(classNameOf(typeOf(sc)))}</span></label>
+    <div class="actions"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="saveMonth">Save</button></div>`);
 }
 function modalSheetsHelp() {
   showModal(`<h3>Google Sheets setup</h3><ol class="steps">
@@ -1083,17 +1095,19 @@ async function syncNow() {
 /* what the fees page needs from attendance, one line per student name */
 function feeSummary() {
   const out = new Map(), low = (+nowKL().date.slice(0, 4) - 2) + '-01';
-  const marked = new Map(); data.sessions.forEach(x => { if (x.holiday || x.date.slice(0, 7) < low) return; if (!marked.has(x.schoolId)) marked.set(x.schoolId, []); marked.get(x.schoolId).push(x); });
+  const marked = new Map(); data.sessions.forEach(x => { if (x.date.slice(0, 7) < low) return; if (!marked.has(x.schoolId)) marked.set(x.schoolId, []); marked.get(x.schoolId).push(x); });
   data.students.forEach(st => {
     const sc = getSchool(st.schoolId); if (!sc) return;
     const k = norm(st.name), e = out.get(k) || { name: st.name, b: false, s: '', m: {} }; out.set(k, e);
     if (isLive(st)) { if (isBasic(sc)) e.b = true; if (isDev(sc)) e.s = sc.session === 'A' ? 'A' : 'M'; }
-    (marked.get(sc.id) || []).forEach(x => {
-      const v = x.marks && x.marks[st.id], ym = x.date.slice(0, 7);
-      const inf = v === false && x.inf && x.inf[st.id] && (isDev(sc) || isBakat(sc));
-      if (v !== true && !inf) return;
-      const r = e.m[ym] || (e.m[ym] = { p: 0, i: 0 });
-      if (v === true) r.p = 1; else r.i++;
+    const side = isBasic(sc) ? 'b' : (isDev(sc) || isBakat(sc) ? 'd' : ''); if (!side) return;
+    const month = ym => e.m[ym] || (e.m[ym] = {});
+    (marked.get(sc.id) || []).forEach(x => {          // p = attended, a = missed, h = whole month holiday, i = informed
+      const ym = x.date.slice(0, 7);
+      if (x.holiday) { if (x.whole && isLive(st)) month(ym)[side + 'h'] = 1; return; }
+      const v = x.marks && x.marks[st.id];
+      if (v === true) month(ym)[side + 'p'] = 1;
+      else if (v === false) { const r = month(ym); r[side + 'a'] = 1; if (side === 'd' && x.inf && x.inf[st.id]) r.i = (r.i || 0) + 1; }
     });
   });
   return [...out.values()];
@@ -1295,6 +1309,22 @@ const actions = {
     save(); closeModal(); render(); toast('Holiday saved');
   },
   delHoliday(el) { deleteSession(el.dataset.id); save(); closeModal(); render(); toast('Holiday removed'); },
+  monthModal: modalMonth,
+  saveMonth() {
+    const label = mval('m-label').trim() || 'Holiday', all = $('#m-all') && $('#m-all').checked, date = `${ui.cal.y}-${pad(ui.cal.m)}-01`, t = typeOf(getSchool(ui.schoolId));
+    const targets = all ? data.schools.filter(s => typeOf(s) === t).map(s => s.id) : [ui.schoolId];
+    targets.forEach(sid => {
+      if (data.sessions.some(s => s.schoolId === sid && s.whole && s.date === date)) return;
+      data.sessions.push(touch({ id: uid(), schoolId: sid, date, time: '', note: '', holiday: true, whole: true, label, marks: {}, coach: myCoachName(), createdAt: Date.now() }));
+    });
+    save(); closeModal(); render(); toast('Month marked as holiday. Sync to update Fees.');
+  },
+  delMonth() {
+    if (!confirm('Remove the holiday for this month?')) return;
+    const pre = `${ui.cal.y}-${pad(ui.cal.m)}-`;
+    data.sessions.filter(s => s.schoolId === ui.schoolId && s.whole && s.date.startsWith(pre)).forEach(s => deleteSession(s.id));
+    save(); render(); toast('Removed. Sync to update Fees.');
+  },
 
   exportXlsx, exportCsv, backup: backupNow,
   restorePick() { const f = $('#restoreFile'); f.value = ''; f.click(); },

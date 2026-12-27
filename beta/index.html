@@ -557,9 +557,9 @@
   .slide .cap.c-k b,.slide .cap.c-k span{color:#111}
   .cimg{cursor:zoom-in}
   .lb{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.93);display:flex;flex-direction:column}
-  .lbs{flex:1;overflow:auto;display:flex;padding:60px 12px 78px;touch-action:pan-x pan-y pinch-zoom}
-  .lbs img{margin:auto;max-width:100%;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);border-radius:10px;cursor:zoom-in}
-  .lbs.z img{max-width:none;max-height:none;width:var(--zw,180%);cursor:zoom-out}
+  .lbs{flex:1;overflow:hidden;position:relative;display:flex;padding:60px 12px 78px;touch-action:none}
+  .lbs img{margin:auto;max-width:100%;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);border-radius:10px;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .lbs.z img{cursor:zoom-out}
   .lb .x{top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;background:rgba(0,0,0,.6)}
   .lbz{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;z-index:2}
   .lbz button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:rgba(0,0,0,.65);color:var(--gold);font-size:24px;cursor:pointer;line-height:1}
@@ -665,6 +665,9 @@
   .betatag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--gold);border-radius:999px;padding:2px 9px 2px 7px;vertical-align:middle}
   .betatag[hidden]{display:none}
   .an{border-top:6px solid var(--ancol,transparent)}
+  .an.haspic{cursor:pointer;display:flow-root}
+  .an .anthumb{float:right;width:68px;height:68px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line);margin:0 0 8px 12px}
+  .an.haspic h3{overflow-wrap:anywhere}
   .antap{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--gold2);border:1.5px solid var(--line);border-radius:999px;padding:3px 11px;background:transparent;font-family:inherit;cursor:pointer}
   .colrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .colrow input[type=color]{width:54px;height:40px;padding:2px;border:1.5px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
@@ -1123,6 +1126,7 @@
         <div class="ed ctled">
           <label for="ctlRegEarly">Registration fee can be paid again (months before it ends)</label><input type="number" id="ctlRegEarly" min="0" max="12" step="1">
           <label for="ctlFrom">Count unpaid months from</label><input type="month" id="ctlFrom">
+          <label for="ctlDue">Monthly fee deadline (day of the month)</label><input type="number" id="ctlDue" min="1" max="28" step="1">
         </div>
         <div class="edbar"><button class="btn gold" id="ctlSaveStd" type="button">Save</button><span class="amsg" id="ctlMsgStd"></span></div>
         </div>
@@ -1711,7 +1715,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.13';
+  var APP_VERSION = '13.14';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -2090,19 +2094,44 @@
   }, 9000);
 
   /* ---------- tap an achievement photo to see it big (zoom with + and -, or pinch on a phone) ---------- */
-  var lbZoom = 1;
-  function lbSet(z){
-    lbZoom = Math.max(1, Math.min(3.5, z));
-    $('lbS').classList.toggle('z', lbZoom > 1); $('lbS').style.setProperty('--zw', (lbZoom * 100) + '%');
+  var lbZoom = 1, lbX = 0, lbY = 0, lbPts = {}, lbFrom = null, lbMoved = false;
+  function lbBox(){          // where the picture sits when it is not zoomed
+    var i = $('lbImg'), r = $('lbS').getBoundingClientRect(), w = i.offsetWidth, h = i.offsetHeight;
+    return { x: r.left + i.offsetLeft + w / 2, y: r.top + i.offsetTop + h / 2, w: w, h: h };
   }
-  function lbOpen(src){ $('lbImg').src = src; lbSet(1); $('lb').hidden = false; $('lbS').scrollTo(0, 0); }
+  function lbDraw(){
+    var b = lbBox(), mx = (lbZoom - 1) * b.w / 2, my = (lbZoom - 1) * b.h / 2;
+    lbX = Math.max(-mx, Math.min(mx, lbX)); lbY = Math.max(-my, Math.min(my, lbY));
+    $('lbImg').style.transform = lbZoom > 1 ? 'translate(' + lbX + 'px,' + lbY + 'px) scale(' + lbZoom + ')' : '';
+    $('lbS').classList.toggle('z', lbZoom > 1);
+  }
+  function lbSet(z){ var old = lbZoom; lbZoom = Math.max(1, Math.min(4, z)); var k = old ? lbZoom / old : 1; lbX *= k; lbY *= k; lbDraw(); }
+  function lbAt(z, x, y){          // zoom so the part under the mouse stays under the mouse
+    lbZoom = Math.max(1, Math.min(4, z)); var b = lbBox(); lbX = (b.x - x) * (lbZoom - 1); lbY = (b.y - y) * (lbZoom - 1); lbDraw();
+  }
+  function lbOpen(src){ lbPts = {}; lbZoom = 1; lbX = lbY = 0; $('lbImg').src = src; $('lbImg').style.transform = ''; $('lbS').classList.remove('z'); $('lb').hidden = false; }
   function lbClose(){ $('lb').hidden = true; $('lbImg').removeAttribute('src'); }
   $('achHome').addEventListener('click', function(e){ var im = e.target.closest ? e.target.closest('.cimg') : null; if (im) lbOpen(im.currentSrc || im.src); });
   $('lbX').addEventListener('click', lbClose);
   $('lbPlus').addEventListener('click', function(){ lbSet(lbZoom + 0.8); });
   $('lbMinus').addEventListener('click', function(){ lbSet(lbZoom - 0.8); });
-  $('lbImg').addEventListener('click', function(e){ e.stopPropagation(); lbSet(lbZoom > 1 ? 1 : 2); });
-  $('lbS').addEventListener('click', function(e){ if (e.target === $('lbS')) lbClose(); });
+  var lbMouse = 'mouse';
+  $('lbImg').addEventListener('click', function(e){ e.stopPropagation(); if (lbMouse === 'mouse') lbAt(lbZoom > 1 ? 1 : 1.6, e.clientX, e.clientY); });
+  $('lbS').addEventListener('wheel', function(e){ e.preventDefault(); lbAt(lbZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+  $('lbImg').addEventListener('dragstart', function(e){ e.preventDefault(); });
+  function lbMid(){ var k = Object.keys(lbPts), a = lbPts[k[0]], c = lbPts[k[1]] || a; return { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2, d: Math.hypot(a.x - c.x, a.y - c.y), n: k.length }; }
+  function lbStart(){ if (!Object.keys(lbPts).length) { lbFrom = null; return; } var m = lbMid(); lbFrom = { m: m, z: lbZoom, x: lbX, y: lbY }; }
+  $('lbS').addEventListener('pointerdown', function(e){ lbMouse = e.pointerType; if (e.pointerType === 'mouse') return; if (!Object.keys(lbPts).length) lbMoved = false; lbPts[e.pointerId] = { x: e.clientX, y: e.clientY }; lbStart(); });
+  $('lbS').addEventListener('pointermove', function(e){
+    if (e.pointerType === 'mouse') { if (lbZoom > 1) lbAt(lbZoom, e.clientX, e.clientY); return; }
+    if (!lbPts[e.pointerId] || !lbFrom) return;
+    lbPts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var m = lbMid(), f = lbFrom, z = (m.n > 1 && f.m.d > 0) ? Math.max(1, Math.min(4, f.z * m.d / f.m.d)) : f.z, b = lbBox(), k = z / f.z;
+    if (Math.abs(m.x - f.m.x) + Math.abs(m.y - f.m.y) > 6 || k !== 1) lbMoved = true;
+    lbZoom = z; lbX = m.x - b.x - k * (f.m.x - b.x - f.x); lbY = m.y - b.y - k * (f.m.y - b.y - f.y); lbDraw();
+  });
+  ['pointerup', 'pointercancel'].forEach(function(n){ window.addEventListener(n, function(e){ if (lbPts[e.pointerId]) { delete lbPts[e.pointerId]; lbStart(); } }); });
+  $('lbS').addEventListener('click', function(e){ if (e.target === $('lbS') && !lbMoved) lbClose(); lbMoved = false; });
   window.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('lb').hidden) lbClose(); });
 
   /* ---------- install as an app ---------- */
@@ -2460,7 +2489,7 @@ async function linkRecord(req, rec){          // join a sign-up request to a pap
     fullName: pick(rec.fullName, req.fullName), school: pick(rec.school, req.school), age: pick(rec.age, ''), belt: pick(rec.belt, ''),
     coins: rec.coins || 0, parentName: pick(rec.parentName, req.parentName || ''), parentPhone: rec.parentPhone || '',
     isMember: rec.isMember !== undefined ? !!rec.isMember : !!req.isMember, notes: rec.notes || '', ic: pick(rec.ic, req.ic || ''), tm: rec.tm || '' };
-  ['regActive', 'monthActive', 'monthDue', 'regUntil', 'monthUntil', 'classId', 'games', 'coinYear', 'att'].forEach(function(k){ if (rec[k] !== undefined) data[k] = rec[k]; });
+  ['regActive', 'monthActive', 'monthDue', 'regUntil', 'monthUntil', 'classId', 'games', 'coinYear', 'att', 'feeSkip'].forEach(function(k){ if (rec[k] !== undefined) data[k] = rec[k]; });
   if (/^\d{12}$/.test(data.ic)) data.icHash = await hashNum(req.uid, data.ic);
   if (/^\d{8}$/.test(data.tm)) data.tmHash = await hashNum(req.uid, data.tm);
   await updateDoc(doc(db, 'users', req.uid), data);
@@ -2762,7 +2791,7 @@ document.addEventListener('mt:view', function(ev){
   if (adm && d.sub === 'announcements') loadAnAdm();
   if (adm && d.sub === 'website') startEditor();
   if (adm && d.sub === 'security') openSecurity();
-  if (adm && d.sub === 'fees') { feeMode = args[0] || null; feeSch = args[1] || null; $('feeSearch').value = ''; showFees(); if (!members.length) loadAdmin(false).then(showFees); }
+  if (adm && d.sub === 'fees') { feeMode = args[0] || null; feeSch = args[1] || null; $('feeSearch').value = ''; showFees(); if (feeMode === 'reg' || feeMode === 'month') loadAdmin(false).then(function(){ if (feeMode === 'reg' || feeMode === 'month') renderFees(); }); else if (!members.length) loadAdmin(false).then(showFees); }
   if (adm && d.sub === 'games') { gmGame = args[0] || null; gmTid = args[1] || null; gmShow(); }
   if (d.name === 'games') tnCheck();
   if (adm && d.sub === 'coins') { loadAdmin(false).then(ccInit); }
@@ -3164,10 +3193,11 @@ async function loadAnnouncements(){
     list.forEach(function(a){
       const fp = annFeeInfo(a, plans);
       const c = el('div', 'card an' + (a.kind === 'fee' ? ' feean' : '')); if (a.color) c.style.setProperty('--ancol', a.color);
+      if (a.img) { const im = document.createElement('img'); im.className = 'anthumb'; im.alt = ''; im.loading = 'lazy'; im.src = a.img; c.appendChild(im); c.classList.add('haspic'); c.addEventListener('click', function(){ window.MTUI.lbOpen(a.img); }); }
       if (a.kind === 'fee') c.appendChild(el('span', 'feetag', 'PROMOTION'));
       c.appendChild(el('h3', '', a.title || 'Announcement')); c.appendChild(el('small', '', fp.when || fmtDate(a.createdAt)));
       if (fp.text) c.appendChild(el('p', '', fp.text));
-      if (a.img) { const t = el('button', 'antap', 'Tap to see more information'); t.type = 'button'; t.addEventListener('click', function(){ window.MTUI.lbOpen(a.img); }); c.appendChild(t); }
+      if (a.img) { const t = el('button', 'antap', 'Tap to see more information'); t.type = 'button'; c.appendChild(t); }
       box.appendChild(c);
     });
   } catch (e) { qchk(e); box.textContent = ''; box.appendChild(el('div', 'empty', explain(e).text)); }
@@ -3320,12 +3350,7 @@ async function loadProfile(force){
   B.appendChild(card('Parent', [['Name', p.parentName], ['Phone', p.parentPhone]]));
   const W = $('pfWarn'); W.textContent = '';
   const rf = feeInfo(p, 'reg'), mf = feeInfo(p, 'month');
-  const bad = [rf.on === false ? 'registration fee' : '', mf.on === false ? 'monthly fee' : ''].filter(Boolean);
-  if (bad.length) {
-    const w = el('div', 'warn'); w.appendChild(el('span', 'tg', 'Important'));
-    w.appendChild(el('span', 'tx', 'Your ' + bad.join(' and ') + (bad.length > 1 ? ' are' : ' is') + ' inactive. Please make the payment now. If you already paid, please tell your coach.'));
-    const b = el('button', 'btn gold', 'Pay now'); b.type = 'button'; b.addEventListener('click', openPay); w.appendChild(b); W.appendChild(w);
-  }
+  const dset = await feeDueSet(), owed = feeOwed(p, dset);
   const L = $('pfLines'); L.textContent = '';
   const line = function(label, fi){
     const st = fi.on === true ? { c: 'g', t: 'Active' } : (fi.on === false ? { c: 'r', t: 'Inactive' } : { c: 'n', t: 'Not set' });
@@ -3335,8 +3360,10 @@ async function loadProfile(force){
   };
   L.appendChild(line('Registration fee', rf)); L.appendChild(line('Monthly fee', mf));
   const c = el('div', 'pline'); c.appendChild(numLine(ICON_COIN(26), effCoins(p))); L.appendChild(c);
-  { const pb = el('button', 'btn gold full', 'Pay fees'); pb.type = 'button'; pb.style.marginTop = '10px'; pb.addEventListener('click', openPayFees); L.appendChild(pb); }
   if (coinWarnOn()) L.appendChild(el('p', 'exnote cwbig' + (coinWarnRed() ? ' cwred' : ''), 'Your coins expire on 31 December. Use them before then.'));
+  { const pb = el('button', 'btn gold full', 'Pay fees'); pb.type = 'button'; pb.style.marginTop = '10px'; pb.addEventListener('click', openPayFees); L.appendChild(pb); }
+  if (rf.on === false) L.appendChild(el('p', 'exnote cwbig cwred', 'Your registration fee is inactive. Please make the payment.'));
+  if (owed.length) L.appendChild(el('p', 'exnote cwbig cwred', feeOwedText(owed, dset).text));
   paintContact();
   paintEventsCard(p);
 }
@@ -3517,6 +3544,7 @@ async function markFee(m, kind, on){
   if (on) {
     const until = await askFeePeriod(m, kind); if (!until) return;
     data[uk] = until; data[flag] = true;
+    if (kind === 'month' && m.feeSkip) { data.feeSkip = m.feeSkip.filter(function(x){ return monthEnd(x) > until; }); m.feeSkip = data.feeSkip; }
     await updateDoc(doc(db, 'users', m.uid), data); m[uk] = until; m[flag] = true;
     if (m.status === 'approved') notify(m.uid, 'Your ' + name + ' is active until ' + fmtYMD(until) + '.', 'profile');
   } else {
@@ -3722,27 +3750,46 @@ const feeClassName = { basic: 'Basic class', dev: 'Development class', bakat: 'B
 const stdOf = function(f, cls){ return (f.std && f.std[cls]) || {}; };
 function schoolPrice(f, school, k){ const o = f.schools && f.schools[schoolKey(school)]; return (o && typeof o[k] === 'number') ? o[k] : (stdOf(f, 'basic')[k] || 0); }
 function regPriceOf(f, cls, school){ return cls === 'basic' ? schoolPrice(f, school, 'reg') : (stdOf(f, cls).reg || 0); }
-function monthParts(f, cls, u, ym){          // ready = every part of this month has a price
-  const o = { ym: ym, basic: 0, dev: 0, deduct: 0, inf: 0, ready: true }, att = u.att || {}, rec = (att.m && att.m[ym]) || {};
-  if (cls === 'basic' || cls === 'both') { o.basic = schoolPrice(f, u.school, 'month'); if (!(o.basic > 0)) o.ready = false; }
-  if (cls !== 'basic') {
+/* A month counts for a class only if there is a class for this student: a whole-month holiday never counts, a past month needs at least one attended class,
+   the current month counts until attendance shows only absences, and future months can be paid ahead. */
+const attRec = function(u, ym){ return (u.att && u.att.m && u.att.m[ym]) || {}; };
+function monthOn(u, ym, side){          // side: 'b' = Basic class, 'd' = Development or BAKAT
+  const r = attRec(u, ym), now = ymNow();
+  if (r[side + 'h']) return false;
+  return ym < now ? !!r[side + 'p'] : (ym === now ? !!(r[side + 'p'] || !r[side + 'a']) : true);
+}
+const wentIn = function(u, ym){ const r = attRec(u, ym); return !!((r.bp && !r.bh) || (r.dp && !r.dh)); };
+function isPaid(u, ym){          // a month that was jumped over when paying stays unpaid if the student turns out to have attended it
+  return !!u.monthUntil && monthEnd(ym) <= u.monthUntil && !((u.feeSkip || []).indexOf(ym) >= 0 && wentIn(u, ym));
+}
+function monthParts(f, cls, u, ym){          // null = nothing to pay in this month; ready = every part has a price
+  const useB = (cls === 'basic' || cls === 'both') && monthOn(u, ym, 'b'), useD = cls !== 'basic' && monthOn(u, ym, 'd');
+  if (!useB && !useD) return null;
+  const o = { ym: ym, basic: 0, dev: 0, deduct: 0, inf: 0, ready: true }, att = u.att || {};
+  if (useB) { o.basic = schoolPrice(f, u.school, 'month'); if (!(o.basic > 0)) o.ready = false; }
+  if (useD) {
     const m = (f.months && f.months[ym]) || {};
     const p = cls === 'bakat' ? (f.bakatSame ? m.pm : m.bakat) : (att.s === 'A' ? m.pm : (att.s === 'M' ? m.am : undefined));
-    if (typeof p !== 'number') o.ready = false; else { o.dev = p; o.inf = rec.i || 0; o.deduct = Math.min(p, o.inf * (f.deduct || 0)); }
+    if (typeof p !== 'number') o.ready = false; else { o.dev = p; o.inf = attRec(u, ym).i || 0; o.deduct = Math.min(p, o.inf * (f.deduct || 0)); }
   }
   return o;
 }
-function payableMonths(f, cls, u){           // oldest first. A past month is owed only if the student attended at least one class in it
-  const now = ymNow(), att = u.att || {}, list = []; let from = f.from || '2027-01', stop = '';
+function payableMonths(f, cls, u){           // oldest first
+  const now = ymNow(), list = []; let from = f.from || '2027-01', stop = '';
   if (from < addMonths(now, -24)) from = addMonths(now, -24);
   for (let ym = from < now ? from : now, i = 0; i < 48 && ym <= addMonths(now, 11); ym = addMonths(ym, 1), i++) {
-    if (u.monthUntil && monthEnd(ym) <= u.monthUntil) continue;
-    if (ym < now && !(att.m && att.m[ym] && att.m[ym].p)) continue;
+    if (isPaid(u, ym)) continue;
     const p = monthParts(f, cls, u, ym);
+    if (!p) continue;
     if (!p.ready) { stop = ym; break; }
     list.push(p);
   }
   return { list: list, stop: stop };
+}
+function packLen(list, cls, k){          // how many months a pack takes: it covers k.months months of the Basic class
+  let n = 0;
+  for (let i = 0; i < list.length; i++) { if (list[i].basic > 0 && ++n === k.months) return i + 1; }
+  return 0;
 }
 function regFrom(f, u){           // the first day the registration fee can be paid again ('' = now)
   if (!u.regUntil) return '';
@@ -3757,7 +3804,7 @@ function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
   let discount = 0, promo = null;
   if (o.promoId && (cls === 'basic' || cls === 'both')) {
     const pr = (f.promos || []).filter(function(p){ return p.id === o.promoId; })[0], k = pr && pr.packs && pr.packs[o.pack];
-    if (k && pr.start <= Date.now() && Date.now() <= pr.end && wantM && use.length === k.months && (typeof k.reg !== 'number' || wantR)) {
+    if (k && pr.start <= Date.now() && Date.now() <= pr.end && wantM && use.length === packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || wantR)) {
       promo = pr;
       discount = Math.max(0, basic - k.price);
       if (typeof k.reg === 'number') discount += Math.max(0, schoolPrice(f, u.school, 'reg') - k.reg);      // the Basic part only
@@ -3782,9 +3829,9 @@ function feeLinesEl(d){                                      // the price list (
     row('Original price', rm(d.original), 'sum');
   } else {
     if (d.kind !== 'reg') {
-      const n = ms.length + (ms.length === 1 ? ' month' : ' months') + ' · ' + monthsText(ms);
-      if (d.cls === 'basic' || d.cls === 'both') row(d.cls === 'both' ? 'Basic class monthly fee' : 'Monthly fee', rm(d.basic), '', n);
-      if (d.cls !== 'basic') row(d.cls === 'bakat' ? 'BAKAT monthly fee' : 'Development monthly fee' + (d.sess === 'A' ? ' (Afternoon)' : ' (Morning)'), rm(d.dev), '', n);
+      const n = d.cls === 'both' ? monthsText(ms) : ms.length + (ms.length === 1 ? ' month' : ' months') + ' · ' + monthsText(ms);
+      if (d.cls === 'basic' || (d.cls === 'both' && d.basic > 0)) row(d.cls === 'both' ? 'Basic class monthly fee' : 'Monthly fee', rm(d.basic), '', n);
+      if (d.cls !== 'basic' && !(d.cls === 'both' && d.dev === 0)) row(d.cls === 'bakat' ? 'BAKAT monthly fee' : 'Development monthly fee' + (d.sess === 'A' ? ' (Afternoon)' : ' (Morning)'), rm(d.dev), '', n);
     }
     if (d.kind !== 'month') row('Registration fee', rm(d.regPrice));
     if (d.deduct > 0) row('Informed absence', '-' + rm(d.deduct), 'disc', d.inf + (d.inf === 1 ? ' time' : ' times'));
@@ -3797,6 +3844,24 @@ function feeLinesEl(d){                                      // the price list (
   return w;
 }
 const feeKindText = function(k){ return k === 'reg' ? 'Registration fee' : (k === 'both' ? 'Monthly fee and registration fee' : 'Monthly fee'); };
+
+/* ----- "please pay" notices: only for months the student really attended and has not paid ----- */
+let dueSet = null, dueSetAt = 0;
+async function feeDueSet(){
+  if (dueSet && Date.now() - dueSetAt < 600000) return dueSet;
+  let x = {}; try { const s = await getDoc(doc(db, 'site', 'fees2')); if (s.exists()) x = s.data(); } catch (e) { qchk(e); }
+  dueSet = { from: x.from || '2027-01', due: x.due || 12 }; dueSetAt = Date.now(); return dueSet;
+}
+function feeOwed(u, set){
+  const now = ymNow(), list = []; let ym = set.from; if (ym < addMonths(now, -24)) ym = addMonths(now, -24);
+  for (let i = 0; i < 30 && ym <= now; i++, ym = addMonths(ym, 1)) if (!isPaid(u, ym) && wentIn(u, ym)) list.push(ym);
+  return list;
+}
+function feeOwedText(list, set){
+  const day = list[0] + '-' + pad2(set.due), late = ymd(new Date()) > day;
+  return { late: late, text: late ? 'Your monthly fee for ' + monthsText(list) + ' is not paid. The deadline was ' + shortDay(day) + '. Please make the payment now.'
+    : 'Please pay your monthly fee for ' + monthsText(list) + ' before ' + shortDay(day) + '.' };
+}
 
 /* ----- student: Pay fees ----- */
 async function openPayFees(){
@@ -3854,13 +3919,13 @@ function paintPfForm(){
   const packs = [];
   if (cls === 'basic' || cls === 'both') (f.promos || []).forEach(function(pr){
     if (!(pr.start <= now && now <= pr.end)) return;
-    (pr.packs || []).forEach(function(k, i){ if (k.months <= ready && (typeof k.reg !== 'number' || canReg)) packs.push({ pr: pr, k: k, i: i }); });
+    (pr.packs || []).forEach(function(k, i){ if (packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || canReg)) packs.push({ pr: pr, k: k, i: i }); });
   });
   let sel = packs.filter(function(x){ return x.pr.id === pfy.promoId && x.i === pfy.pack; })[0] || null;
   if (!sel) pfy.promoId = '';
   // what to pay: three circles
   const ok = { reg: canReg, month: canMonth, both: canReg && canMonth };
-  if (sel) { pfy.n = sel.k.months; if (typeof sel.k.reg === 'number') pfy.kind = 'both'; else if (pfy.kind === 'reg' || !pfy.kind) pfy.kind = 'month'; }
+  if (sel) { pfy.n = packLen(pay.list, cls, sel.k); if (typeof sel.k.reg === 'number') pfy.kind = 'both'; else if (pfy.kind === 'reg' || !pfy.kind) pfy.kind = 'month'; }
   if (!ok[pfy.kind]) pfy.kind = ok.month ? 'month' : (ok.reg ? 'reg' : '');
   const f1 = el('div', 'f'); f1.appendChild(el('label', '', 'What do you want to pay?'));
   [['reg', 'Registration fee only'], ['month', 'Monthly fee only'], ['both', 'Registration fee + monthly fee']].forEach(function(o){
@@ -3927,18 +3992,18 @@ const STDF = ['month', 'reg', 'txn', 'minCoins', 'maxCoins'];
 // The new price list lives in its own record (site/fees2), so the main version keeps its old one (site/feePlans) while this is tested.
 async function loadFees2(){
   const snap = await getDoc(doc(db, 'site', 'fees2'));
-  if (snap.exists()) { const x = snap.data(); return { std: x.std || {}, schools: x.schools || {}, months: x.months || {}, deduct: typeof x.deduct === 'number' ? x.deduct : 1500, bakatSame: x.bakatSame !== false, regEarly: typeof x.regEarly === 'number' ? x.regEarly : 1, from: x.from || '2027-01', promos: Array.isArray(x.promos) ? x.promos : [] }; }
+  if (snap.exists()) { const x = snap.data(); return { std: x.std || {}, schools: x.schools || {}, months: x.months || {}, deduct: typeof x.deduct === 'number' ? x.deduct : 1500, bakatSame: x.bakatSame !== false, regEarly: typeof x.regEarly === 'number' ? x.regEarly : 1, from: x.from || '2027-01', due: x.due || 12, promos: Array.isArray(x.promos) ? x.promos : [] }; }
   const old = ctlPlans;                                           // first time: start from the prices already in use
   const basic = { month: old.month, reg: old.reg, txn: old.txn, minCoins: old.minCoins, maxCoins: old.maxCoins };
   const other = { reg: 0, txn: 0, minCoins: 1000, maxCoins: 0 };
-  return { std: { basic: basic, dev: Object.assign({}, other), bakat: Object.assign({}, other), both: Object.assign({}, other) }, schools: old.schools || {}, months: {}, deduct: 1500, bakatSame: true, regEarly: 1, from: '2027-01', promos: [] };
+  return { std: { basic: basic, dev: Object.assign({}, other), bakat: Object.assign({}, other), both: Object.assign({}, other) }, schools: old.schools || {}, months: {}, deduct: 1500, bakatSame: true, regEarly: 1, from: '2027-01', due: 12, promos: [] };
 }
 async function saveFees2(d){
-  await setDoc(doc(db, 'site', 'fees2'), { std: d.std, schools: d.schools, months: d.months, deduct: d.deduct, bakatSame: d.bakatSame, regEarly: d.regEarly, from: d.from, promos: d.promos, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, 'site', 'fees2'), { std: d.std, schools: d.schools, months: d.months, deduct: d.deduct, bakatSame: d.bakatSame, regEarly: d.regEarly, from: d.from, due: d.due || 12, promos: d.promos, updatedAt: serverTimestamp() });
   fees2 = d;
 }
 function fillStd(){
-  $('ctlRegEarly').value = fees2.regEarly; $('ctlFrom').value = fees2.from;
+  $('ctlRegEarly').value = fees2.regEarly; $('ctlFrom').value = fees2.from; $('ctlDue').value = fees2.due || 12;
   KINDS.forEach(function(k){ const o = fees2.std[k] || {}; STDF.forEach(function(f){ const i = $('c_' + k + '_' + f); if (!i) return; if (f === 'minCoins') i.value = o[f] || 1000; else if (f === 'maxCoins') i.value = o[f] || ''; else i.value = moneyOut(o[f]) || (f === 'txn' ? '0.00' : ''); }); });
 }
 async function fillCtl(){
@@ -3986,7 +4051,12 @@ $('ctlSaveStd').addEventListener('click', function(){
       });
       std[k] = o;
     });
-    d.std = std; return err;
+    d.std = std;
+    const early = parseInt($('ctlRegEarly').value, 10), due = parseInt($('ctlDue').value, 10);
+    if (!(early >= 0 && early <= 12)) err = 'Type 0 to 12 months for the registration fee.';
+    if (!(due >= 1 && due <= 28)) err = 'Type a deadline day from 1 to 28.';
+    d.regEarly = early; d.due = due; d.from = $('ctlFrom').value || '2027-01';
+    return err;
   });
 });
 $('ctlSave').addEventListener('click', function(){
@@ -4179,12 +4249,16 @@ async function feeConfirm(d){
     if (d.coins > cur) throw new Error('short');
     const up = {};
     if (d.coins > 0) { up.coins = cur - d.coins; up.coinYear = Y; if (stale) tx.set(doc(collection(db, 'users', d.id, 'coinLog')), { t: 'expired', n: raw, note: 'Coins of last year expired', by: 'System', at: at - 1 }); tx.set(doc(collection(db, 'users', d.id, 'coinLog')), { t: 'deduct', n: d.coins, note: ('Fee payment: ' + feeKindText(d.kind) + (monthTxt ? ' (' + monthTxt + ')' : '')).slice(0, 80), by: by, at: at }); }
-    if (d.kind !== 'reg' && months.length) { const until = monthEnd(months[months.length - 1]); if (!u.monthUntil || until > u.monthUntil) up.monthUntil = until; up.monthActive = true; }
+    if (d.kind !== 'reg' && months.length) { const until = monthEnd(months[months.length - 1]); if (!u.monthUntil || until > u.monthUntil) up.monthUntil = until; up.monthActive = true;
+      const skip = (u.feeSkip || []).filter(function(m){ return months.indexOf(m) < 0; });
+      let ym = u.monthUntil ? addMonths(u.monthUntil.slice(0, 7), 1) : (months[0] < ymNow() ? months[0] : ymNow());
+      for (let i = 0; i < 36 && ym < months[months.length - 1]; i++, ym = addMonths(ym, 1)) if (months.indexOf(ym) < 0 && skip.indexOf(ym) < 0) skip.push(ym);
+      up.feeSkip = skip.slice(-24); }
     if (d.kind !== 'month') { const t = new Date(), base = (u.regUntil && u.regUntil >= ymd(t)) ? new Date(+u.regUntil.slice(0, 4), +u.regUntil.slice(5, 7) - 1, +u.regUntil.slice(8, 10) + 1) : t; up.regUntil = ymd(new Date(base.getFullYear() + 1, base.getMonth(), base.getDate() - 1)); up.regActive = true; }
     if (Object.keys(up).length) tx.update(uref, up);
     tx.update(rref, { status: 'confirmed', resolvedAt: at, by: by });
   });
-  memAt = 0; profAt = 0;
+  memAt = 0; profAt = 0; try { const us = await getDoc(uref), m = members.filter(function(x){ return x.uid === d.id; })[0]; if (m && us.exists()) { const x = us.data(); ['coins', 'monthUntil', 'monthActive', 'regUntil', 'regActive', 'feeSkip'].forEach(function(k){ if (x[k] !== undefined) m[k] = x[k]; }); memSave(); } } catch (_) {}
   notify(d.id, 'Your fee payment was confirmed (' + feeKindText(d.kind) + ').' + (d.coins > 0 ? ' ' + d.coins + ' coins were deducted.' : ''), 'profile');
 }
 
@@ -5252,16 +5326,11 @@ function ago(ms){
 function feeNotes(p, now, list){          // fee messages are worked out from the paid-until dates, so they cost no reads
   const today = new Date(new Date().toDateString());
   const days = (u) => Math.round((new Date(u + 'T00:00:00') - today) / DAY);
-  [['month', 'monthly fee', 5], ['reg', 'registration fee', 14]].forEach(function(f){
+  [['reg', 'registration fee', 14]].forEach(function(f){
     const u = p[f[0] + 'Until']; if (!u) return; const d = days(u);
     if (d >= 0 && d <= f[2]) list.push({ key: 'fee-' + f[0] + '-' + u + '-soon', text: 'Your ' + f[1] + ' ends in ' + d + (d === 1 ? ' day' : ' days') + ' (' + fmtYMD(u) + '). Please make the payment.', route: 'profile', time: now });
     else if (d < 0 && d > -60) list.push({ key: 'fee-' + f[0] + '-' + u + '-off', text: 'Your ' + f[1] + ' is now inactive (it ended on ' + fmtYMD(u) + '). Please make the payment.', route: 'profile', time: new Date(u + 'T23:59:59').getTime() + 1000 });
   });
-  if (!p.monthUntil && p.monthDue && p.monthActive !== false) {
-    const due = new Date(p.monthDue + 'T00:00:00'), dd = Math.round((due - today) / DAY);
-    if (dd >= 0 && dd <= 5) list.push({ key: 'fee-' + p.monthDue + '-soon', text: dd === 0 ? 'Your monthly fee is due today. Please make the payment.' : 'Your monthly fee is due in ' + dd + (dd === 1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
-    else if (dd < 0 && dd > -30) list.push({ key: 'fee-' + p.monthDue + '-late', text: 'Your monthly fee is overdue by ' + (-dd) + (dd === -1 ? ' day' : ' days') + '. Please make the payment.', route: 'profile', time: now });
-  }
 }
 async function refreshNotifs(force){            // messages and announcements are read at most once a minute (or every 3 minutes when nobody asked); the rest is worked out here
   if (!current) { notifs = []; paintBell(); return; }
@@ -5280,7 +5349,7 @@ async function refreshNotifs(force){            // messages and announcements ar
   }
   srvList.forEach(function(x){ list.push(x); });
   if (coinWarnOn()) list.push({ key: 'coins-expire-' + myYear(), text: 'Your coins expire on 31 December. Use them before then.', route: 'profile', time: now });
-  if (p.role !== 'admin') feeNotes(p, now, list);
+  if (p.role !== 'admin') { feeNotes(p, now, list); const dset = await feeDueSet(), owed = feeOwed(p, dset); if (owed.length) { const t = feeOwedText(owed, dset); list.push({ key: 'fee-owed-' + owed[owed.length - 1] + (t.late ? '-late' : ''), text: t.text, route: 'profile', time: now }); } }
   else {
     members.filter(function(m){ return m.status === 'pending'; }).forEach(function(m){ list.push({ key: 'req-' + m.uid, text: 'New sign-up request: ' + (m.fullName || m.username), route: 'admin/members', time: tsMs(m.createdAt) || now }); });
     reqs.forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/members', time: r.createdAt || now }); });
