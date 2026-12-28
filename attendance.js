@@ -1102,12 +1102,12 @@ function feeSummary() {
     if (isLive(st)) { if (isBasic(sc)) e.b = true; if (isDev(sc)) e.s = sc.session === 'A' ? 'A' : 'M'; }
     const side = isBasic(sc) ? 'b' : (isDev(sc) || isBakat(sc) ? 'd' : ''); if (!side) return;
     const month = ym => e.m[ym] || (e.m[ym] = {});
-    (marked.get(sc.id) || []).forEach(x => {          // p = attended, a = missed, h = whole month holiday, i = informed
+    (marked.get(sc.id) || []).forEach(x => {          // p = attended, a = missed, du = missed without telling, h = whole month holiday, i = informed
       const ym = x.date.slice(0, 7);
       if (x.holiday) { if (x.whole && isLive(st)) month(ym)[side + 'h'] = 1; return; }
       const v = x.marks && x.marks[st.id];
       if (v === true) month(ym)[side + 'p'] = 1;
-      else if (v === false) { const r = month(ym); r[side + 'a'] = 1; if (side === 'd' && x.inf && x.inf[st.id]) r.i = (r.i || 0) + 1; }
+      else if (v === false) { const r = month(ym); r[side + 'a'] = 1; if (side === 'd') { if (x.inf && x.inf[st.id]) r.i = (r.i || 0) + 1; else r.du = 1; } }
     });
   });
   return [...out.values()];

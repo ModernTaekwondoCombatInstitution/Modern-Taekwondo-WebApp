@@ -484,7 +484,7 @@
   .pfpromo .pp{font-weight:800;color:var(--gold2);font-size:16px}
   .pfpromo small{color:var(--muted)}.pfpromo .btn{margin-top:6px;align-self:flex-start;padding:7px 16px;font-size:14px}
   .pfsw{display:flex;align-items:center;gap:12px;margin:14px 0 8px;cursor:pointer}
-  .pfsw input{position:absolute;opacity:0;pointer-events:none}
+  label.pfsw input[type=checkbox]{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
   .pfsw .knob{position:relative;flex:0 0 46px;height:26px;border-radius:999px;background:#3a3320;transition:background .2s}
   .pfsw .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
   .pfsw input:checked+.knob{background:var(--gold)}.pfsw input:checked+.knob::after{transform:translateX(20px)}
@@ -495,7 +495,7 @@
   .pfl .pr:last-child{border-bottom:0}
   .pfl .pr b{white-space:nowrap}
   .pfl .pr span{display:flex;flex-direction:column}.pfl .pr small{color:var(--muted);font-size:12px}
-  .pfl .pr b{color:#fff}.pfl .pr.disc b{color:#7ddf8a}.pfl .pr.tot{font-size:18px}.pfl .pr.tot b{color:var(--gold2)}
+  .pfl .pr b{color:#fff;font-family:Roboto,system-ui,Arial,sans-serif;font-weight:500;font-size:17px;letter-spacing:.6px;font-variant-numeric:tabular-nums lining-nums}.pfl .pr.disc b{color:#7ddf8a}.pfl .pr.tot{font-size:18px;align-items:center}.pfl .pr.tot b{color:var(--gold2);font-size:23px;font-weight:700}
   .pfstat{display:inline-block;background:#2a2208;border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
   .pfbad{color:#ff8a8a}
   .pftag{border:1.5px solid var(--gold);background:#2a2208;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700;font-size:14px}
@@ -509,6 +509,19 @@
   .pfpack{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;font:inherit;color:var(--text);text-align:left;background:#0c0c0d;border:1.5px solid #5a2020;border-radius:10px;padding:10px 12px;margin-top:6px;cursor:pointer}
   .pfpack em{font-style:normal;font-weight:800;color:#fff;white-space:nowrap}
   .pfpack.on{border-color:var(--gold);background:#2a2208}
+  .pfpack span{display:flex;flex-direction:column}.pfpack span small{color:var(--muted);font-size:12.5px}
+  .pfpack em{display:flex;flex-direction:column;align-items:flex-end;font-family:Roboto,system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:17px}
+  .pfpack em s{font-weight:400;font-size:13.5px;color:var(--muted)}.pfpack em.save b{color:#5fe07a}
+  .pfsoon{border:2px solid #ffb020;background:#3a2800;color:#ffe2a6;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700}
+  .dchips{display:flex;flex-wrap:wrap;gap:6px}
+  .dchip{font:inherit;font-size:14px;font-weight:600;min-width:66px;padding:7px 10px;border-radius:10px;border:1.5px solid #3a3320;background:#0c0c0d;color:var(--muted);cursor:pointer}
+  .dchip.on{border-color:var(--gold);background:#2a2208;color:var(--gold2)}
+  .dchip.no{border-color:#e5484d;color:#ff9a9a;text-decoration:line-through}
+  .dchip:disabled{opacity:.3;cursor:default;text-decoration:line-through;background:#000}
+  .dmon{margin:8px 0}.dmon>b{display:block;font-size:14px;margin-bottom:5px}
+  .ctlsch .dchips,.ctlsch .dsum{grid-column:1/-1}.ctlsch .dsum{font-size:13.5px;color:var(--gold2);font-weight:700}
+  .ctlsch .dchips input{width:auto}
+  .pkm{grid-column:1/-1}
   .pfcoin .swt{flex:1;min-width:0}.pfcoin .swt small.pfbad{color:#ff8a8a}.pfcoin .ci{display:flex}
   .ctlsch{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;background:#0c0c0d;border:1.5px solid #3a3320;border-radius:12px;padding:10px 12px;margin:8px 0}
   .ctlsch>b{grid-column:1/-1}.ctlsch small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}.ctlsch input{width:100%}
@@ -569,7 +582,8 @@
     .burger{display:flex}
     .side{transform:translateX(-102%);transition:transform .25s ease;width:min(280px,82vw);box-shadow:10px 0 40px rgba(0,0,0,.6)}
     body.menu .side{transform:none}
-    body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.6)}
+    .side{z-index:48}
+    body.menu .scrim{display:block;position:fixed;inset:0;z-index:47;background:rgba(0,0,0,.6)}
     main{margin-left:0}
     .brand img{height:40px}
     .btn{padding:8px 13px;font-size:15px}
@@ -1107,21 +1121,22 @@
             <label for="c_dev_txn">Transaction fee (RM)</label><input type="number" id="c_dev_txn" inputmode="decimal" min="0" step="0.01">
             <label for="c_dev_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_dev_minCoins" inputmode="numeric" min="0" step="10">
             <label for="c_dev_maxCoins">Maximum coins to use</label><input type="number" id="c_dev_maxCoins" inputmode="numeric" min="0" step="10">
-            <p class="hint">Monthly fee: from the monthly price list.</p>
+            <p class="hint">Monthly fee: from the Development class dates.</p>
           </div></div>
           <div class="fkind" data-kind="bakat"><h4>BAKAT</h4><div class="ed ctled">
+            <label for="c_bakat_month">Monthly fee (RM)</label><input type="number" id="c_bakat_month" inputmode="decimal" min="0" step="0.01">
             <label for="c_bakat_reg">Registration fee (RM)</label><input type="number" id="c_bakat_reg" inputmode="decimal" min="0" step="0.01">
             <label for="c_bakat_txn">Transaction fee (RM)</label><input type="number" id="c_bakat_txn" inputmode="decimal" min="0" step="0.01">
             <label for="c_bakat_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_bakat_minCoins" inputmode="numeric" min="0" step="10">
             <label for="c_bakat_maxCoins">Maximum coins to use</label><input type="number" id="c_bakat_maxCoins" inputmode="numeric" min="0" step="10">
-            <p class="hint">Monthly fee: from the monthly price list.</p>
+            <p class="hint">The same price every month.</p>
           </div></div>
           <div class="fkind" data-kind="both"><h4>Basic + Development class</h4><div class="ed ctled">
             <label for="c_both_reg">Registration fee (RM)</label><input type="number" id="c_both_reg" inputmode="decimal" min="0" step="0.01">
             <label for="c_both_txn">Transaction fee (RM)</label><input type="number" id="c_both_txn" inputmode="decimal" min="0" step="0.01">
             <label for="c_both_minCoins">Minimum coins to use (steps of 10)</label><input type="number" id="c_both_minCoins" inputmode="numeric" min="0" step="10">
             <label for="c_both_maxCoins">Maximum coins to use</label><input type="number" id="c_both_maxCoins" inputmode="numeric" min="0" step="10">
-            <p class="hint">Monthly fee: Basic monthly fee + the Development price of that month.</p>
+            <p class="hint">Monthly fee: Basic monthly fee + the Development classes of that month.</p>
           </div></div>
         <div class="ed ctled">
           <label for="ctlRegEarly">Registration fee can be paid again (months before it ends)</label><input type="number" id="ctlRegEarly" min="0" max="12" step="1">
@@ -1130,11 +1145,11 @@
         </div>
         <div class="edbar"><button class="btn gold" id="ctlSaveStd" type="button">Save</button><span class="amsg" id="ctlMsgStd"></span></div>
         </div>
-        <button class="ah fold" type="button" data-fold="foldMon" aria-expanded="false">Development and BAKAT monthly prices</button>
+        <button class="ah fold" type="button" data-fold="foldMon" aria-expanded="false">Development class dates</button>
         <div id="foldMon" hidden>
         <div class="ed ctled">
-          <label for="ctlDeduct">Deduction for each informed absence (RM)</label><input type="number" id="ctlDeduct" inputmode="decimal" min="0" step="0.01">
-          <label class="tog"><input type="checkbox" id="ctlBakatSame"> BAKAT: same price as Development (afternoon)</label>
+          <label for="ctlDeduct">Price for one Development class (RM)</label><input type="number" id="ctlDeduct" inputmode="decimal" min="0" step="0.01">
+          <p class="hint">Tap a date to mark it as a class (4 at most in a month). A month with no date marked is not ready.</p>
         </div>
         <div class="tabs" id="ctlYears"></div>
         <div id="ctlMonths"></div>
@@ -1715,7 +1730,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.14';
+  var APP_VERSION = '13.15';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -3750,27 +3765,38 @@ const feeClassName = { basic: 'Basic class', dev: 'Development class', bakat: 'B
 const stdOf = function(f, cls){ return (f.std && f.std[cls]) || {}; };
 function schoolPrice(f, school, k){ const o = f.schools && f.schools[schoolKey(school)]; return (o && typeof o[k] === 'number') ? o[k] : (stdOf(f, 'basic')[k] || 0); }
 function regPriceOf(f, cls, school){ return cls === 'basic' ? schoolPrice(f, school, 'reg') : (stdOf(f, cls).reg || 0); }
-/* A month counts for a class only if there is a class for this student: a whole-month holiday never counts, a past month needs at least one attended class,
-   the current month counts until attendance shows only absences, and future months can be paid ahead. */
+/* Which months are charged. A whole-month holiday never is, and the month we are in always is.
+   Basic: a past month needs one attended class; a later month marked only absent is not charged.
+   BAKAT: every month, attended or not (past months need attendance to have been taken).
+   Development: a past month needs a class attended, or missed without telling. */
 const attRec = function(u, ym){ return (u.att && u.att.m && u.att.m[ym]) || {}; };
-function monthOn(u, ym, side){          // side: 'b' = Basic class, 'd' = Development or BAKAT
+function monthOn(u, ym, side, cls){          // side: 'b' = Basic class, 'd' = Development or BAKAT
   const r = attRec(u, ym), now = ymNow();
   if (r[side + 'h']) return false;
-  return ym < now ? !!r[side + 'p'] : (ym === now ? !!(r[side + 'p'] || !r[side + 'a']) : true);
+  if (ym === now) return true;
+  if (side === 'd') return ym > now || !!(r.dp || (cls === 'bakat' ? r.da : r.du));
+  return ym < now ? !!r.bp : !!(r.bp || !r.ba);
 }
-const wentIn = function(u, ym){ const r = attRec(u, ym); return !!((r.bp && !r.bh) || (r.dp && !r.dh)); };
-function isPaid(u, ym){          // a month that was jumped over when paying stays unpaid if the student turns out to have attended it
-  return !!u.monthUntil && monthEnd(ym) <= u.monthUntil && !((u.feeSkip || []).indexOf(ym) >= 0 && wentIn(u, ym));
+function chargeable(u, ym){
+  const cls = feeClassOf(u);
+  return ((cls === 'basic' || cls === 'both') && monthOn(u, ym, 'b')) || (cls !== 'basic' && monthOn(u, ym, 'd', cls));
 }
+function isPaid(u, ym){          // a month that was jumped over when paying stays unpaid if it turns out to be chargeable
+  return !!u.monthUntil && monthEnd(ym) <= u.monthUntil && !((u.feeSkip || []).indexOf(ym) >= 0 && chargeable(u, ym));
+}
+const devUnit = function(f){ return typeof f.deduct === 'number' && f.deduct > 0 ? f.deduct : 1500; };
+const devList = function(f, ym, side){ const m = f.months && f.months[ym], l = m && m[side]; return Array.isArray(l) ? l.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }) : []; };
 function monthParts(f, cls, u, ym){          // null = nothing to pay in this month; ready = every part has a price
-  const useB = (cls === 'basic' || cls === 'both') && monthOn(u, ym, 'b'), useD = cls !== 'basic' && monthOn(u, ym, 'd');
+  const useB = (cls === 'basic' || cls === 'both') && monthOn(u, ym, 'b'), useD = cls !== 'basic' && monthOn(u, ym, 'd', cls);
   if (!useB && !useD) return null;
-  const o = { ym: ym, basic: 0, dev: 0, deduct: 0, inf: 0, ready: true }, att = u.att || {};
+  const o = { ym: ym, basic: 0, dev: 0, deduct: 0, inf: 0, ready: true, dates: null }, att = u.att || {};
   if (useB) { o.basic = schoolPrice(f, u.school, 'month'); if (!(o.basic > 0)) o.ready = false; }
   if (useD) {
-    const m = (f.months && f.months[ym]) || {};
-    const p = cls === 'bakat' ? (f.bakatSame ? m.pm : m.bakat) : (att.s === 'A' ? m.pm : (att.s === 'M' ? m.am : undefined));
-    if (typeof p !== 'number') o.ready = false; else { o.dev = p; o.inf = attRec(u, ym).i || 0; o.deduct = Math.min(p, o.inf * (f.deduct || 0)); }
+    if (cls === 'bakat') { const p = stdOf(f, 'bakat').month; o.dev = p > 0 ? p : 6000; }
+    else {
+      const list = att.s ? devList(f, ym, att.s === 'A' ? 'pm' : 'am') : [], n = list.filter(function(x){ return x.on; }).length;
+      if (!n) o.ready = false; else { o.dates = list; o.dev = n * devUnit(f); }
+    }
   }
   return o;
 }
@@ -3781,15 +3807,20 @@ function payableMonths(f, cls, u){           // oldest first
     if (isPaid(u, ym)) continue;
     const p = monthParts(f, cls, u, ym);
     if (!p) continue;
-    if (!p.ready) { stop = ym; break; }
+    if (!p.ready) { if (ym < (f.from || '2027-01')) continue; stop = ym; break; }      // a month before the start month never blocks the later ones
     list.push(p);
   }
   return { list: list, stop: stop };
 }
-function packLen(list, cls, k){          // how many months a pack takes: it covers k.months months of the Basic class
+function packLen(list, cls, k){          // a pack covers exact months: how many payable months it takes to pay up to its last one (0 = not offered)
+  if (!Array.isArray(k.list) || !k.list.length) return 0;
   let n = 0;
-  for (let i = 0; i < list.length; i++) { if (list[i].basic > 0 && ++n === k.months) return i + 1; }
-  return 0;
+  for (let j = 0; j < k.list.length; j++) {
+    let at = -1; for (let i = 0; i < list.length; i++) if (list[i].ym === k.list[j] && list[i].basic > 0) at = i;
+    if (at < 0) return 0;
+    n = Math.max(n, at + 1);
+  }
+  return n;
 }
 function regFrom(f, u){           // the first day the registration fee can be paid again ('' = now)
   if (!u.regUntil) return '';
@@ -3798,7 +3829,16 @@ function regFrom(f, u){           // the first day the registration fee can be p
 }
 function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
   const cls = feeClassOf(u), std = stdOf(f, cls), wantM = o.kind !== 'reg', wantR = o.kind !== 'month';
-  const pay = payableMonths(f, cls, u), use = wantM ? pay.list.slice(0, o.n) : [];
+  const pay = payableMonths(f, cls, u), skip = o.skip || [], skipped = [];
+  let classes = 0;
+  const use = (wantM ? pay.list.slice(0, o.n) : []).map(function(m){
+    if (!m.dates) return m;
+    const on = m.dates.filter(function(x){ return x.on; }).map(function(x){ return x.d; });
+    let off = on.filter(function(d){ return skip.indexOf(d) >= 0; });
+    if (off.length >= on.length) off = off.slice(0, on.length - 1);      // at least one class in a month
+    off.forEach(function(d){ skipped.push(d); }); classes += on.length - off.length;
+    return Object.assign({}, m, { dev: (on.length - off.length) * devUnit(f) });
+  });
   const sum = function(k){ return use.reduce(function(a, m){ return a + m[k]; }, 0); };
   const regP = wantR ? regPriceOf(f, cls, u.school) : 0, basic = sum('basic'), dev = sum('dev'), deduct = sum('deduct'), inf = sum('inf');
   let discount = 0, promo = null;
@@ -3806,7 +3846,7 @@ function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
     const pr = (f.promos || []).filter(function(p){ return p.id === o.promoId; })[0], k = pr && pr.packs && pr.packs[o.pack];
     if (k && pr.start <= Date.now() && Date.now() <= pr.end && wantM && use.length === packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || wantR)) {
       promo = pr;
-      discount = Math.max(0, basic - k.price);
+      discount = Math.max(0, use.reduce(function(a, m){ return a + (k.list.indexOf(m.ym) >= 0 ? m.basic : 0); }, 0) - k.price);
       if (typeof k.reg === 'number') discount += Math.max(0, schoolPrice(f, u.school, 'reg') - k.reg);      // the Basic part only
       discount = Math.min(discount, basic + regP);
     }
@@ -3817,8 +3857,9 @@ function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
     coins = Math.floor(Math.min(o.bal, max > 0 ? max : Infinity, due) / 10) * 10;
     if (coins < min) { note = o.bal < min ? 'min' : 'low'; coins = 0; }
   }
-  return { cls: cls, sess: (u.att && u.att.s) || '', months: use.map(function(m){ return m.ym; }), parts: use, basic: basic, dev: dev, regPrice: regP, deduct: deduct, inf: inf, original: original, discount: discount, promo: promo, txn: txn, due: due, coins: coins, total: due - coins, minCoins: min, note: note };
+  return { classes: classes, skip: skipped.sort(), cls: cls, sess: (u.att && u.att.s) || '', months: use.map(function(m){ return m.ym; }), parts: use, basic: basic, dev: dev, regPrice: regP, deduct: deduct, inf: inf, original: original, discount: discount, promo: promo, txn: txn, due: due, coins: coins, total: due - coins, minCoins: min, note: note };
 }
+const dayShort = function(s){ return shortDay(s).slice(0, -5); };
 function feeLinesEl(d){                                      // the price list (used by the student, and by the admin for each request)
   const w = el('div', 'pfl');
   const row = function(a, b, cls, small){ const r = el('div', 'pr' + (cls ? ' ' + cls : '')), l = el('span', '', a); if (small) l.appendChild(el('small', '', small)); r.appendChild(l); r.appendChild(el('b', '', b)); w.appendChild(r); };
@@ -3831,7 +3872,8 @@ function feeLinesEl(d){                                      // the price list (
     if (d.kind !== 'reg') {
       const n = d.cls === 'both' ? monthsText(ms) : ms.length + (ms.length === 1 ? ' month' : ' months') + ' · ' + monthsText(ms);
       if (d.cls === 'basic' || (d.cls === 'both' && d.basic > 0)) row(d.cls === 'both' ? 'Basic class monthly fee' : 'Monthly fee', rm(d.basic), '', n);
-      if (d.cls !== 'basic' && !(d.cls === 'both' && d.dev === 0)) row(d.cls === 'bakat' ? 'BAKAT monthly fee' : 'Development monthly fee' + (d.sess === 'A' ? ' (Afternoon)' : ' (Morning)'), rm(d.dev), '', n);
+      if (d.cls !== 'basic' && !(d.cls === 'both' && d.dev === 0)) row(d.cls === 'bakat' ? 'BAKAT monthly fee' : 'Development monthly fee' + (d.sess === 'A' ? ' (Afternoon)' : ' (Morning)'), rm(d.dev), '', n + (d.classes > 0 ? ' · ' + d.classes + (d.classes === 1 ? ' class' : ' classes') : ''));
+      if (d.skip && d.skip.length) row('Not coming', '', '', d.skip.map(dayShort).join(', '));
     }
     if (d.kind !== 'month') row('Registration fee', rm(d.regPrice));
     if (d.deduct > 0) row('Informed absence', '-' + rm(d.deduct), 'disc', d.inf + (d.inf === 1 ? ' time' : ' times'));
@@ -3854,7 +3896,7 @@ async function feeDueSet(){
 }
 function feeOwed(u, set){
   const now = ymNow(), list = []; let ym = set.from; if (ym < addMonths(now, -24)) ym = addMonths(now, -24);
-  for (let i = 0; i < 30 && ym <= now; i++, ym = addMonths(ym, 1)) if (!isPaid(u, ym) && wentIn(u, ym)) list.push(ym);
+  for (let i = 0; i < 30 && ym <= now; i++, ym = addMonths(ym, 1)) if (!isPaid(u, ym) && chargeable(u, ym)) list.push(ym);
   return list;
 }
 function feeOwedText(list, set){
@@ -3876,7 +3918,7 @@ async function openPayFees(){
   } catch (e) { qchk(e); box.textContent = ''; box.appendChild(el('p', 'exnote pfbad', explain(e).text)); return; }
   if (!f) { box.textContent = ''; box.appendChild(el('p', 'exnote', 'The price is not set yet. Please ask your coach.')); return; }
   try { const s = await getDoc(doc(db, 'feeRequests', current.uid)); if (s.exists()) rq = s.data(); } catch (e) { qchk(e); }
-  pfy = { f: f, u: u, rq: rq, kind: '', n: 1, promoId: '', pack: 0, coins: true };
+  pfy = { f: f, u: u, rq: rq, kind: '', n: 1, promoId: '', pack: 0, coins: true, skip: [], more: false };
   paintPfy();
 }
 function paintPfy(){ if (!pfy) return; if (pfy.rq && pfy.rq.status === 'waiting') paintPfWait(false); else paintPfForm(); }
@@ -3907,11 +3949,24 @@ function paintPfWait(justSent){
   });
   bar.appendChild(done); bar.appendChild(cancel); box.appendChild(bar);
 }
+function paintDates(w, months){
+  months.forEach(function(m){
+    const d = el('div', 'dmon'); d.appendChild(el('b', '', monthLabel(m.ym))); const c = el('div', 'dchips');
+    const left = m.dates.filter(function(x){ return x.on && pfy.skip.indexOf(x.d) < 0; }).length;
+    m.dates.forEach(function(x){
+      const off = x.on && pfy.skip.indexOf(x.d) >= 0, b = el('button', 'dchip' + (x.on ? (off ? ' no' : ' on') : ''), dayShort(x.d)); b.type = 'button';
+      b.disabled = !x.on; if (x.on) b.setAttribute('aria-pressed', off ? 'false' : 'true'); else b.title = 'No class';
+      b.addEventListener('click', function(){ if (off) pfy.skip.splice(pfy.skip.indexOf(x.d), 1); else if (left > 1) pfy.skip.push(x.d); else return; paintPfForm(); });
+      c.appendChild(b);
+    });
+    d.appendChild(c); w.appendChild(d);
+  });
+}
 function paintPfForm(){
   const box = $('pfyBody'), f = pfy.f, u = pfy.u, now = Date.now(); box.textContent = '';
   const last = pfy.rq;
   if (last && last.status === 'rejected') box.appendChild(el('div', 'pftag bad', 'Your last request was not accepted.' + (last.reason ? ' Reason: ' + last.reason : '')));
-  if (last && last.status === 'confirmed') box.appendChild(el('div', 'pftag', 'Accepted'));
+  if (last && last.status === 'confirmed') box.appendChild(el('div', 'pftag', 'Your recent payment was accepted.'));
   const cls = feeClassOf(u), pay = payableMonths(f, cls, u), ready = pay.list.length;
   const regP = regPriceOf(f, cls, u.school), later = regFrom(f, u), canReg = !later && regP > 0, canMonth = ready > 0;
   box.appendChild(el('p', 'pfcls', feeClassName[cls]));
@@ -3940,27 +3995,41 @@ function paintPfForm(){
   pfy.n = Math.max(1, Math.min(pfy.n, ready || 1));
   if (wantM) {
     const f2 = el('div', 'f'); f2.appendChild(el('label', '', 'How many months?'));
-    const st = el('div', 'pfstep'), mk = function(t, d, label){ const b = el('button', 'btn ghost', t); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = !!sel || pfy.n + d < 1 || pfy.n + d > ready; b.addEventListener('click', function(){ pfy.n += d; paintPfForm(); }); return b; };
+    const st = el('div', 'pfstep'), mk = function(t, d, label){ const b = el('button', 'btn ghost', t); b.type = 'button'; b.setAttribute('aria-label', label); const past = d > 0 && pfy.n + d > ready; b.disabled = !!sel || pfy.n + d < 1 || (past && !pay.stop); b.addEventListener('click', function(){ if (past) pfy.more = true; else { pfy.more = false; pfy.n += d; } paintPfForm(); }); return b; };
     st.appendChild(mk('\u2212', -1, 'One month less')); st.appendChild(el('b', '', String(pfy.n))); st.appendChild(mk('+', 1, 'One month more')); f2.appendChild(st);
     f2.appendChild(el('p', 'pfpay', 'Paying ' + monthsText(pay.list.slice(0, pfy.n).map(function(m){ return m.ym; }))));
     box.appendChild(f2);
   }
-  if (pay.stop && (pfy.kind !== 'reg' || !ready)) box.appendChild(el('p', 'exnote', (cls !== 'basic' && cls !== 'bakat' && !(u.att && u.att.s)) ? 'Your Development session is not set yet. Please ask your coach.' : monthLabel(pay.stop) + ': not ready yet.'));
+  const noSess = (cls === 'dev' || cls === 'both') && !(u.att && u.att.s);
+  if (pay.stop && (!ready || (wantM && pfy.more && !sel))) box.appendChild(el('div', 'pfsoon', noSess ? 'Your Development session is not set yet. Please ask your coach.' : monthLabel(pay.stop) + ': price is not set yet.'));
+  if (wantM && !sel) {
+    const dm = pay.list.slice(0, pfy.n).filter(function(m){ return m.dates; });
+    if (dm.length) {
+      const w = el('div', 'f'); w.appendChild(el('label', '', 'Development class dates (tap a date you will not come)'));
+      paintDates(w, dm); box.appendChild(w);
+    }
+  }
   if (packs.length) {
     const pb = el('div', 'f'); pb.appendChild(el('label', '', 'Promotions' + (cls === 'both' ? ' (for the Basic class part)' : '')));
     let lastId = '', card = null;
     packs.forEach(function(x){
       if (x.pr.id !== lastId) { lastId = x.pr.id; card = el('div', 'pfpromo'); card.appendChild(el('b', '', x.pr.name)); card.appendChild(el('small', '', 'Until ' + fmtDT(x.pr.end))); pb.appendChild(card); }
       const on = sel && sel.pr.id === x.pr.id && sel.i === x.i, b = el('button', 'pfpack' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.appendChild(el('span', '', (x.pr.packs.length > 1 ? packName(x.i) + ' · ' : '') + x.k.months + (x.k.months === 1 ? ' month' : ' months') + (typeof x.k.reg === 'number' ? ' + registration ' + rm(x.k.reg) : '')));
-      b.appendChild(el('em', '', rm(x.k.price)));
+      const k = x.k, nm = el('span', '', packName(x.i) + ' · ' + k.list.length + (k.list.length === 1 ? ' month' : ' months') + (typeof k.reg === 'number' ? ' + registration' : ''));
+      nm.appendChild(el('small', '', monthsText(k.list))); b.appendChild(nm);
+      const was = k.list.length * schoolPrice(f, u.school, 'month') + (typeof k.reg === 'number' ? schoolPrice(f, u.school, 'reg') : 0), now2 = k.price + (k.reg || 0);
+      const em = el('em', was > now2 ? 'save' : ''); if (was > now2) em.appendChild(el('s', '', rm(was))); em.appendChild(el('b', '', rm(now2))); b.appendChild(em);
       b.addEventListener('click', function(){ if (on) pfy.promoId = ''; else { pfy.promoId = x.pr.id; pfy.pack = x.i; } paintPfForm(); });
       card.appendChild(b);
     });
     box.appendChild(pb);
   }
+  if (sel && wantM) {
+    const dm = pay.list.slice(0, pfy.n).filter(function(m){ return m.dates; });
+    if (dm.length) { const w = el('div', 'f'); w.appendChild(el('label', '', 'Development class dates (tap a date you will not come)')); paintDates(w, dm); box.appendChild(w); }
+  }
   if (!pfy.kind) { if (!later) box.appendChild(el('p', 'exnote pfbad', 'Nothing can be paid now. The price is not set yet, or your fees are already paid.')); return; }
-  const bal = effCoins(u), opt = { kind: pfy.kind, n: pfy.n, promoId: pfy.promoId, pack: pfy.pack, bal: bal };
+  const bal = effCoins(u), opt = { kind: pfy.kind, n: pfy.n, promoId: pfy.promoId, pack: pfy.pack, bal: bal, skip: pfy.skip };
   const c0 = quote(f, u, Object.assign({ coins: true }, opt)), usable = c0.coins > 0;
   const sw = el('label', 'pfsw pfcoin'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = pfy.coins && usable; cb.disabled = !usable;
   cb.addEventListener('change', function(){ pfy.coins = cb.checked; paintPfForm(); });
@@ -3970,13 +4039,15 @@ function paintPfForm(){
   else if (!usable) tx.appendChild(el('small', '', 'The amount to pay is too small to use coins.'));
   sw.appendChild(tx); sw.appendChild(cb); sw.appendChild(el('i', 'knob')); box.appendChild(sw);
   const c = quote(f, u, Object.assign({ coins: cb.checked }, opt));
-  const data = { kind: pfy.kind, cls: c.cls, sess: c.sess, months: c.months, basic: c.basic, dev: c.dev, regPrice: c.regPrice, deduct: c.deduct, inf: c.inf, original: c.original, discount: c.discount, promoName: c.promo ? String(c.promo.name).slice(0, 60) : '', coins: c.coins, txn: c.txn, total: c.total };
+  const data = { classes: c.classes, skip: c.skip, kind: pfy.kind, cls: c.cls, sess: c.sess, months: c.months, basic: c.basic, dev: c.dev, regPrice: c.regPrice, deduct: c.deduct, inf: c.inf, original: c.original, discount: c.discount, promoName: c.promo ? String(c.promo.name).slice(0, 60) : '', coins: c.coins, txn: c.txn, total: c.total };
   box.appendChild(feeLinesEl(data));
   if (c.coins > 0) box.appendChild(el('p', 'exnote', 'After your coach confirms, you will have ' + (bal - c.coins) + ' coins left.'));
   const go = el('button', 'btn gold full', 'Make payment'); go.type = 'button'; go.style.marginTop = '12px';
   go.addEventListener('click', async function(){
     go.disabled = true; go.textContent = 'Sending...';
     const req = Object.assign({ uid: current.uid, name: String(u.fullName || u.username || '').slice(0, 80), school: String(u.school || '').slice(0, 80), promoId: c.promo ? c.promo.id : '', pack: c.promo ? pfy.pack : 0, monthPrice: c.parts.length ? c.parts[0].basic + c.parts[0].dev : 0, status: 'waiting', createdAt: serverTimestamp() }, data);
+    if (!req.classes) delete req.classes;
+    if (!req.skip.length) delete req.skip;
     try { await setDoc(doc(db, 'feeRequests', current.uid), req); pfy.rq = Object.assign({}, req, { createdAt: Date.now() }); paintPfWait(true); }
     catch (e) { qchk(e); go.disabled = false; go.textContent = 'Make payment'; box.appendChild(el('p', 'exnote pfbad', explain(e).text)); }
   });
@@ -3992,19 +4063,19 @@ const STDF = ['month', 'reg', 'txn', 'minCoins', 'maxCoins'];
 // The new price list lives in its own record (site/fees2), so the main version keeps its old one (site/feePlans) while this is tested.
 async function loadFees2(){
   const snap = await getDoc(doc(db, 'site', 'fees2'));
-  if (snap.exists()) { const x = snap.data(); return { std: x.std || {}, schools: x.schools || {}, months: x.months || {}, deduct: typeof x.deduct === 'number' ? x.deduct : 1500, bakatSame: x.bakatSame !== false, regEarly: typeof x.regEarly === 'number' ? x.regEarly : 1, from: x.from || '2027-01', due: x.due || 12, promos: Array.isArray(x.promos) ? x.promos : [] }; }
+  if (snap.exists()) { const x = snap.data(); return { std: x.std || {}, schools: x.schools || {}, months: x.months || {}, deduct: typeof x.deduct === 'number' && x.deduct > 0 ? x.deduct : 1500, regEarly: typeof x.regEarly === 'number' ? x.regEarly : 1, from: x.from || '2027-01', due: x.due || 12, promos: Array.isArray(x.promos) ? x.promos : [] }; }
   const old = ctlPlans;                                           // first time: start from the prices already in use
   const basic = { month: old.month, reg: old.reg, txn: old.txn, minCoins: old.minCoins, maxCoins: old.maxCoins };
   const other = { reg: 0, txn: 0, minCoins: 1000, maxCoins: 0 };
-  return { std: { basic: basic, dev: Object.assign({}, other), bakat: Object.assign({}, other), both: Object.assign({}, other) }, schools: old.schools || {}, months: {}, deduct: 1500, bakatSame: true, regEarly: 1, from: '2027-01', due: 12, promos: [] };
+  return { std: { basic: basic, dev: Object.assign({}, other), bakat: Object.assign({}, other), both: Object.assign({}, other) }, schools: old.schools || {}, months: {}, deduct: 1500, regEarly: 1, from: '2027-01', due: 12, promos: [] };
 }
 async function saveFees2(d){
-  await setDoc(doc(db, 'site', 'fees2'), { std: d.std, schools: d.schools, months: d.months, deduct: d.deduct, bakatSame: d.bakatSame, regEarly: d.regEarly, from: d.from, due: d.due || 12, promos: d.promos, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, 'site', 'fees2'), { std: d.std, schools: d.schools, months: d.months, deduct: d.deduct, regEarly: d.regEarly, from: d.from, due: d.due || 12, promos: d.promos, updatedAt: serverTimestamp() });
   fees2 = d;
 }
 function fillStd(){
   $('ctlRegEarly').value = fees2.regEarly; $('ctlFrom').value = fees2.from; $('ctlDue').value = fees2.due || 12;
-  KINDS.forEach(function(k){ const o = fees2.std[k] || {}; STDF.forEach(function(f){ const i = $('c_' + k + '_' + f); if (!i) return; if (f === 'minCoins') i.value = o[f] || 1000; else if (f === 'maxCoins') i.value = o[f] || ''; else i.value = moneyOut(o[f]) || (f === 'txn' ? '0.00' : ''); }); });
+  KINDS.forEach(function(k){ const o = fees2.std[k] || {}; STDF.forEach(function(f){ const i = $('c_' + k + '_' + f); if (!i) return; if (f === 'month' && k === 'bakat') i.value = moneyOut(o[f]) || '60.00'; else if (f === 'minCoins') i.value = o[f] || 1000; else if (f === 'maxCoins') i.value = o[f] || ''; else i.value = moneyOut(o[f]) || (f === 'txn' ? '0.00' : ''); }); });
 }
 async function fillCtl(){
   if (!members.length) await loadAdmin(false);
@@ -4012,7 +4083,7 @@ async function fillCtl(){
   try { fees2 = await loadFees2(); }
   catch (e) { qchk(e); fees2 = null; $('ctlPromos').textContent = explain(e).text; loadCtlReqs(); return; }       // never show (and later save) empty prices if they could not be read
   fillStd();
-  $('ctlDeduct').value = moneyOut(fees2.deduct) || '0.00'; $('ctlBakatSame').checked = fees2.bakatSame;
+  $('ctlDeduct').value = moneyOut(fees2.deduct) || '15.00';
   ctlMon = JSON.parse(JSON.stringify(fees2.months)); const next = new Date(Date.now() + MYMS); next.setUTCMonth(next.getUTCMonth() + 1, 1); ctlYear = next.getUTCFullYear(); paintYears(); paintMonths();
   const names = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
   const box = $('ctlSchools'); box.textContent = '';
@@ -4069,42 +4140,63 @@ $('ctlSave').addEventListener('click', function(){
     d.schools = schools; return bad ? 'Check the training center prices.' : '';
   });
 });
-/* monthly prices: what is typed is kept while you change year; a month with no price is not saved (students see it as not ready) */
+/* Development class dates: every Saturday of a month, for the morning and the afternoon session. A tapped date has a class. */
+let ctlEdit = {};
+function saturdays(ym){ const p = ym.split('-'), y = +p[0], m = +p[1] - 1, out = []; for (let d = 1; d <= 31; d++) { const t = new Date(y, m, d); if (t.getMonth() !== m) break; if (t.getDay() === 6) out.push({ d: ym + '-' + pad2(d), on: false }); } return out; }
 function paintYears(){
   const box = $('ctlYears'); box.textContent = ''; const now = new Date(Date.now() + MYMS).getUTCFullYear();
   [now, now + 1].forEach(function(y){ const b = el('button', 'fc' + (y === ctlYear ? ' on' : ''), String(y)); b.type = 'button'; b.addEventListener('click', function(){ ctlYear = y; paintYears(); paintMonths(); }); box.appendChild(b); });
 }
+function venueOf(ym, side){ const m = ctlMon[ym] || (ctlMon[ym] = {}); if (!Array.isArray(m[side])) m[side] = saturdays(ym); return m[side]; }
 function paintMonths(){
-  const box = $('ctlMonths'), bakat = !$('ctlBakatSame').checked; box.textContent = '';
-  for (let n = 1; n <= 12; n++) {
-    const ym = ctlYear + '-' + pad2(n), o = ctlMon[ym] || {}, r = el('div', 'ctlsch'); r.setAttribute('data-ym', ym); r.appendChild(el('b', '', monthLabel(ym)));
-    const inputs = {};
-    const field = function(f, label){
-      const w = el('label', ''); w.appendChild(el('small', '', label)); const i = document.createElement('input'); i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = '0.01'; i.placeholder = 'Not set'; i.setAttribute('data-f', f);
-      i.value = typeof o[f] === 'number' ? (o[f] / 100).toFixed(2) : ''; inputs[f] = i;
-      i.addEventListener('input', function(){ put(f, i.value); if (f === 'am' && same.checked) { inputs.pm.value = i.value; put('pm', i.value); } });
-      w.appendChild(i); r.appendChild(w);
-    };
-    const put = function(f, v){ const m = ctlMon[ym] || (ctlMon[ym] = {}); if (String(v).trim() === '') delete m[f]; else m[f] = Math.round(parseFloat(v) * 100); };
-    const lab = el('label', 'tog'), same = document.createElement('input'); same.type = 'checkbox'; same.checked = !!o.same; lab.appendChild(same); lab.appendChild(document.createTextNode(' Afternoon same as Morning'));
-    field('am', 'Morning (RM)'); field('pm', 'Afternoon (RM)'); if (bakat) field('bakat', 'BAKAT (RM)');
-    inputs.pm.disabled = same.checked;
-    same.addEventListener('change', function(){ (ctlMon[ym] || (ctlMon[ym] = {})).same = same.checked; inputs.pm.disabled = same.checked; if (same.checked) { inputs.pm.value = inputs.am.value; put('pm', inputs.am.value); } });
-    r.appendChild(lab); box.appendChild(r);
-  }
+  const box = $('ctlMonths'); box.textContent = '';
+  for (let n = 1; n <= 12; n++) { const r = el('div', 'ctlsch'); paintMonth(r, ctlYear + '-' + pad2(n)); box.appendChild(r); }
 }
-$('ctlBakatSame').addEventListener('change', paintMonths);
+function paintMonth(r, ym){
+  r.textContent = ''; r.setAttribute('data-ym', ym); r.appendChild(el('b', '', monthLabel(ym)));
+  const m = ctlMon[ym] || (ctlMon[ym] = {}), unit = Math.round(parseFloat($('ctlDeduct').value) * 100) || 1500;
+  if (typeof m.same !== 'boolean') m.same = false;
+  const copyAm = function(){ if (m.same) m.pm = venueOf(ym, 'am').map(function(x){ return { d: x.d, on: x.on }; }); };
+  [['am', 'Morning'], ['pm', 'Afternoon']].forEach(function(v){
+    const list = venueOf(ym, v[0]), locked = v[0] === 'pm' && m.same, cnt = list.filter(function(x){ return x.on; }).length;
+    if (v[0] === 'pm') {
+      const lab = el('label', 'tog'), same = document.createElement('input'); same.type = 'checkbox'; same.checked = m.same; lab.appendChild(same); lab.appendChild(document.createTextNode(' Afternoon same as Morning'));
+      same.addEventListener('change', function(){ m.same = same.checked; copyAm(); paintMonth(r, ym); }); r.appendChild(lab);
+    }
+    r.appendChild(el('span', 'dsum', v[1] + ': ' + (cnt ? cnt + (cnt === 1 ? ' class · ' : ' classes · ') + rm(cnt * unit) + (cnt > 4 ? ' (4 at most)' : '') : 'Not set')));
+    const c = el('div', 'dchips');
+    list.forEach(function(x){
+      if (ctlEdit[ym] && !locked) {
+        const i = document.createElement('input'); i.type = 'date'; i.value = x.d; i.setAttribute('aria-label', v[1] + ' date');
+        i.addEventListener('change', function(){ if (i.value.slice(0, 7) !== ym) { i.value = x.d; return; } x.d = i.value; copyAm(); });
+        c.appendChild(i);
+      } else {
+        const b = el('button', 'dchip' + (x.on ? ' on' : ''), dayShort(x.d)); b.type = 'button'; b.disabled = locked; b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
+        b.addEventListener('click', function(){ x.on = !x.on; copyAm(); paintMonth(r, ym); }); c.appendChild(b);
+      }
+    });
+    r.appendChild(c);
+  });
+  const ed = el('button', 'btn ghost', ctlEdit[ym] ? 'Done editing' : 'Edit dates'); ed.type = 'button';
+  ed.addEventListener('click', function(){ ctlEdit[ym] = !ctlEdit[ym]; paintMonth(r, ym); }); r.appendChild(ed);
+}
+$('ctlDeduct').addEventListener('change', paintMonths);
 $('ctlSaveMon').addEventListener('click', function(){
   saveSection($('ctlSaveMon'), $('ctlMsgMon'), 'foldMon', function(d){
-    const v = moneyIn('ctlDeduct'); if (v !== null && isNaN(v)) return PRICE_ERR;
-    const months = {}; let bad = false;
-    Object.keys(ctlMon).forEach(function(ym){
+    const v = moneyIn('ctlDeduct'); if (v === null || isNaN(v) || v <= 0) return PRICE_ERR;
+    const months = {}; let err = '';
+    Object.keys(ctlMon).sort().forEach(function(ym){
       const m = ctlMon[ym], o = {};
-      ['am', 'pm', 'bakat'].forEach(function(f){ if (m[f] === undefined) return; if (!isFinite(m[f]) || m[f] < 0 || m[f] > 10000000) bad = true; else o[f] = m[f]; });
+      ['am', 'pm'].forEach(function(f){
+        if (!Array.isArray(m[f])) return;
+        const n = m[f].filter(function(x){ return x.on; }).length;
+        if (n > 4) err = err || monthLabel(ym) + ': only 4 classes can be marked.';
+        if (n) o[f] = m[f].map(function(x){ return { d: x.d, on: !!x.on }; });
+      });
       if (Object.keys(o).length) { if (m.same) o.same = true; months[ym] = o; }
     });
-    if (bad) return PRICE_ERR;
-    d.months = months; d.deduct = v || 0; d.bakatSame = $('ctlBakatSame').checked; return '';
+    if (err) return err;
+    d.months = months; d.deduct = v; return '';
   });
 });
 /* Basic class promotions, each with one or more packs */
@@ -4115,7 +4207,7 @@ function renderPromos(){
   if (!fees2.promos.length) { box.appendChild(el('div', 'empty', 'No promotions yet.')); return; }
   fees2.promos.slice().sort(function(a, b){ return b.start - a.start; }).forEach(function(x){
     const r = el('div', 'arow'), w = el('div', 'who'); w.appendChild(el('b', '', x.name));
-    (x.packs || []).forEach(function(k, i){ w.appendChild(el('span', '', (x.packs.length > 1 ? packName(i) + ': ' : '') + k.months + (k.months === 1 ? ' month ' : ' months ') + rm(k.price) + (typeof k.reg === 'number' ? ' + registration ' + rm(k.reg) : ''))); });
+    (x.packs || []).forEach(function(k, i){ w.appendChild(el('span', '', packName(i) + ': ' + (Array.isArray(k.list) ? monthsText(k.list) : 'choose the months again (Edit)') + ' · ' + rm(k.price) + (typeof k.reg === 'number' ? ' + registration ' + rm(k.reg) : ''))); });
     w.appendChild(el('span', '', promoState(x)));
     r.appendChild(w); const acts = el('div', 'acts');
     const ed = el('button', 'btn ghost', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function(){ openPromo(x); });
@@ -4134,8 +4226,17 @@ function paintPacks(){
   const box = $('prPacks'); box.textContent = '';
   prPacks.forEach(function(k, n){
     const r = el('div', 'ctlsch'); r.appendChild(el('b', '', packName(n)));
-    [['months', 'Number of months', '1', '1'], ['price', 'Price for these months (RM)', '0.01', '130.00'], ['reg', 'Registration fee (RM)', '0.01', 'Not included']].forEach(function(f){
-      const w = el('label', ''); w.appendChild(el('small', '', f[1])); const i = document.createElement('input'); i.type = 'number'; i.inputMode = f[0] === 'months' ? 'numeric' : 'decimal'; i.min = '0'; i.step = f[2]; i.placeholder = f[3]; i.value = k[f[0]]; i.setAttribute('data-pk', f[0]);
+    const mw = el('div', 'pkm'); mw.appendChild(el('small', '', 'Months in this pack'));
+    const mc = el('div', 'dchips'), first = ymNow(), all = [];
+    for (let i = 0; i < 14; i++) all.push(addMonths(first, i));
+    k.list.forEach(function(ym){ if (all.indexOf(ym) < 0) all.push(ym); });
+    all.sort().forEach(function(ym){
+      const on = k.list.indexOf(ym) >= 0, b = el('button', 'dchip' + (on ? ' on' : ''), monShort(ym) + ' ' + ym.slice(0, 4)); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function(){ if (on) k.list.splice(k.list.indexOf(ym), 1); else k.list.push(ym); k.list.sort(); paintPacks(); }); mc.appendChild(b);
+    });
+    mw.appendChild(mc); r.appendChild(mw);
+    [['price', 'Price for these months (RM)', '0.01', '130.00'], ['reg', 'Registration fee (RM)', '0.01', 'Not included']].forEach(function(f){
+      const w = el('label', ''); w.appendChild(el('small', '', f[1])); const i = document.createElement('input'); i.type = 'number'; i.inputMode = 'decimal'; i.min = '0'; i.step = f[2]; i.placeholder = f[3]; i.value = k[f[0]]; i.setAttribute('data-pk', f[0]);
       i.addEventListener('input', function(){ k[f[0]] = i.value; }); w.appendChild(i); r.appendChild(w);
     });
     if (prPacks.length > 1) { const x = el('button', 'btn ghost', 'Remove this pack'); x.type = 'button'; x.addEventListener('click', function(){ prPacks.splice(n, 1); paintPacks(); }); r.appendChild(x); }
@@ -4143,7 +4244,7 @@ function paintPacks(){
   });
   $('prPackAdd').hidden = prPacks.length >= 6;
 }
-$('prPackAdd').addEventListener('click', function(){ prPacks.push({ months: '', price: '', reg: '' }); paintPacks(); });
+$('prPackAdd').addEventListener('click', function(){ prPacks.push({ list: [], price: '', reg: '' }); paintPacks(); });
 function paintPrPic(){ const has = !!(prFile || (prEdit && prEdit.img && !prFile && !prEdit._noimg)); $('prPicTh').hidden = !has; $('prPicX').hidden = !has; if (prFile) $('prPicTh').src = URL.createObjectURL(prFile); else if (has) $('prPicTh').src = prEdit.img; }
 $('prPic').addEventListener('change', function(){ const f = $('prPic').files[0]; if (!f) return; prFile = f; if (prEdit) prEdit._noimg = false; paintPrPic(); });
 $('prPicX').addEventListener('click', function(){ prFile = null; $('prPic').value = ''; if (prEdit) prEdit._noimg = true; paintPrPic(); });
@@ -4151,7 +4252,7 @@ function openPromo(x){
   prEdit = x ? Object.assign({}, x) : {}; prFile = null; $('prPic').value = ''; $('prMsg').textContent = '';
   $('prTitle').textContent = x ? 'Edit promotion' : 'Add promotion';
   $('prName').value = x ? x.name : ''; $('prDesc').value = x ? (x.desc || '') : '';
-  prPacks = x && x.packs ? x.packs.map(function(k){ return { months: k.months, price: moneyOut(k.price), reg: typeof k.reg === 'number' ? (k.reg / 100).toFixed(2) : '' }; }) : [{ months: '', price: '', reg: '' }];
+  prPacks = x && x.packs ? x.packs.map(function(k){ return { list: (k.list || []).slice(), price: moneyOut(k.price), reg: typeof k.reg === 'number' ? (k.reg / 100).toFixed(2) : '' }; }) : [{ list: [], price: '', reg: '' }];
   const now = Date.now(); tnSet('prStart', x ? x.start : Math.floor(now / 300000) * 300000); tnSet('prEnd', x ? x.end : Math.ceil((now + 30 * 86400000) / 300000) * 300000);
   $('prPost').checked = x ? !!x.post : true; $('prColor').value = (x && x.color) || '#e02424'; $('prAnn').hidden = !$('prPost').checked;
   paintPacks(); paintPrPic(); window.MTUI.openModal('mPromo');
@@ -4173,8 +4274,8 @@ $('prSave').addEventListener('click', async function(){
   if (!name) { msg.textContent = 'Please type a name.'; return; }
   const packs = []; let bad = '';
   prPacks.forEach(function(k, n){
-    const months = Number(k.months), price = Math.round(parseFloat(k.price) * 100), o = { months: months, price: price };
-    if (!(months >= 1 && months <= 24 && Math.floor(months) === months)) bad = bad || packName(n) + ': type the number of months (1 to 24).';
+    const list = k.list.slice().sort(), months = list.length, price = Math.round(parseFloat(k.price) * 100), o = { list: list, months: months, price: price };
+    if (!(months >= 1 && months <= 24)) bad = bad || packName(n) + ': choose the months of this pack.';
     else if (!(price > 0 && price <= 10000000)) bad = bad || packName(n) + ': type the price in ringgit, for example 130.00.';
     if (String(k.reg).trim() !== '') { o.reg = Math.round(parseFloat(k.reg) * 100); if (!(o.reg >= 0 && o.reg <= 10000000)) bad = bad || packName(n) + ': check the registration fee.'; }
     packs.push(o);
@@ -4234,7 +4335,7 @@ async function checkReq(d, warn){
   try {
     const got = await Promise.all([getDoc(doc(db, 'users', d.id)), getDoc(doc(db, 'site', 'fees2')), loadClasses()]);
     if (!got[0].exists() || !got[1].exists()) return;
-    const q = quote(got[1].data(), got[0].data(), { kind: d.kind, n: (d.months || []).length, promoId: d.promoId, pack: d.pack || 0, coins: false, bal: 0 });
+    const q = quote(got[1].data(), got[0].data(), { kind: d.kind, n: (d.months || []).length, promoId: d.promoId, pack: d.pack || 0, coins: false, bal: 0, skip: d.skip || [] });
     const before = d.total + d.coins;
     if (q.due !== before || q.months.join() !== (d.months || []).join()) { warn.textContent = 'Prices or attendance changed after this request was sent (or a promotion ended). Now it would be ' + rm(q.due) + (q.months.length ? ' for ' + monthsText(q.months) : '') + ' before coins.'; warn.hidden = false; }
   } catch (e) { qchk(e); }

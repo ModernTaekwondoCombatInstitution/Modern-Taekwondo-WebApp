@@ -198,7 +198,8 @@ service cloud.firestore {
     function feeReqOk(uid) {
       let d = request.resource.data;
       return signedIn() && request.auth.uid == uid && isApproved()
-        && d.keys().hasOnly(['uid','name','school','kind','months','promoId','promoName','original','discount','coins','txn','total','regPrice','monthPrice','status','createdAt','cls','sess','basic','dev','deduct','inf','pack'])
+        && d.keys().hasOnly(['uid','name','school','kind','months','promoId','promoName','original','discount','coins','txn','total','regPrice','monthPrice','status','createdAt','cls','sess','basic','dev','deduct','inf','pack','classes','skip'])
+        && d.get('classes', 0) is int && d.get('skip', []) is list && d.get('skip', []).size() <= 100
         && (!('cls' in d) || d.cls in ['basic','dev','bakat','both'])
         && d.get('deduct', 0) is int && d.get('deduct', 0) >= 0
         && d.uid == uid && d.status == 'waiting' && d.kind in ['month','reg','both']
