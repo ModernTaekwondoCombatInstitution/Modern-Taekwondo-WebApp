@@ -1009,6 +1009,10 @@
       <div id="pfParent"></div>
       <div id="pfSide"><div id="pfWarn"></div><div class="plines" id="pfLines"></div></div>
       <div id="pfEvents"></div>
+      <div class="card" id="pfPush" hidden><h3 style="margin-top:0">Phone notifications</h3>
+        <div id="pushOn"><label class="sw" for="pushSw"><span>Notifications on this phone</span><input type="checkbox" id="pushSw"><i></i></label>
+        <button class="btn ghost" id="pushTest" type="button" style="margin-top:10px" hidden>Send a test notification</button></div>
+        <p class="exnote" id="pushMsg" style="margin:8px 0 0"></p></div>
       <div class="card instsec" id="pfInstall" hidden><h3 style="margin-top:0">Install the app</h3><button class="btn gold" id="pfInstallBtn" style="margin-top:12px">Install app</button></div>
       <div class="card" id="moreContact" hidden><h3 style="margin-top:0">Contact coach</h3><p>Message the coach on WhatsApp.</p><a class="btn gold" id="moreWa" target="_blank" rel="noopener" style="margin-top:12px">Open WhatsApp</a></div>
     </div>
@@ -1737,7 +1741,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.17';
+  var APP_VERSION = '13.18';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -3370,6 +3374,7 @@ async function loadProfile(force){
   const A = $('pfStudent'), B = $('pfParent'); A.textContent = ''; B.textContent = '';
   A.appendChild(card('Student', [['Name', p.fullName], ['Username', p.username], ['School / Training center', p.school], ['Belt', beltIcon(p)], ['Age', ageOf(p)], ['Club member', p.isMember ? 'Yes' : 'Not yet'], ['Class type', className(p.classId)], ['TM number', tmShow(p.tm)], ['IC number', p.ic]]));
   B.appendChild(card('Parent', [['Name', p.parentName], ['Phone', p.parentPhone]]));
+  paintPush(p);
   const W = $('pfWarn'); W.textContent = '';
   const rf = feeInfo(p, 'reg'), mf = feeInfo(p, 'month');
   const dset = await feeDueSet(), owed = feeOwed(p, dset);
@@ -3924,6 +3929,49 @@ function feeOwedText(list, set){
   return { late: late, text: late ? 'Your monthly fee for ' + monthsText(list) + ' is not paid. The deadline was ' + shortDay(day) + '. Please make the payment now.'
     : 'Please pay your monthly fee for ' + monthsText(list) + ' before ' + shortDay(day) + '.' };
 }
+
+/* ----- phone notifications (only in the installed app on a phone; admin only while we test) ----- */
+const PUSH_URL = 'https://mt-push.moderntaekwondo123.workers.dev';   // your Cloudflare Worker (notifications)
+const pushSay = function(t){ $('pushMsg').textContent = t; };
+const onPhone = function(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
+const installed = function(){ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+async function pushSub(){ const r = await navigator.serviceWorker.ready; return r.pushManager.getSubscription(); }
+async function paintPush(p){
+  const card = $('pfPush'); card.hidden = !(p && p.role === 'admin' && onPhone()); if (card.hidden) return;
+  const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  $('pushOn').hidden = !(installed() && can); pushSay('');
+  if (!installed()) { pushSay('Add this app to your Home screen and open it from there to get notifications.'); return; }
+  if (!can) { pushSay('This phone cannot receive notifications. Please update it.'); return; }
+  let on = false; try { on = Notification.permission === 'granted' && !!(await pushSub()); } catch (_) {}
+  $('pushSw').checked = on; $('pushTest').hidden = !on;
+  if (Notification.permission === 'denied') pushSay('Notifications are blocked. Allow them for this app in your phone settings.');
+}
+$('pushSw').addEventListener('change', async function(){
+  const sw = $('pushSw'); sw.disabled = true; pushSay('');
+  try {
+    if (sw.checked) {
+      if ((await Notification.requestPermission()) !== 'granted') throw new Error('denied');
+      const k = await (await fetch(PUSH_URL + '/key')).json(); if (!k.ok) throw new Error('setup');
+      const raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), key = Uint8Array.from(raw, function(c){ return c.charCodeAt(0); });
+      const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
+      await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    } else { const s = await pushSub(); if (s) await s.unsubscribe(); }
+    $('pushTest').hidden = !sw.checked;
+  } catch (e) {
+    sw.checked = false; $('pushTest').hidden = true;
+    pushSay(e.message === 'denied' ? 'Notifications are blocked. Allow them for this app in your phone settings.' : 'The notification server is not ready yet.');
+  }
+  sw.disabled = false;
+});
+$('pushTest').addEventListener('click', async function(){
+  const b = $('pushTest'); b.disabled = true; pushSay('Sending...');
+  try {
+    const s = await pushSub(); if (!s) throw new Error('off');
+    const r = await (await fetch(PUSH_URL + '/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: await auth.currentUser.getIdToken(), subscription: s.toJSON() }) })).json();
+    pushSay(r.ok ? 'Sent. It should show in a few seconds.' : 'Not sent (' + (r.error || r.status) + '). Please send me this message.');
+  } catch (e) { pushSay('Not sent. Check your internet and try again.'); }
+  b.disabled = false;
+});
 
 /* ----- student: Pay fees ----- */
 async function openPayFees(){

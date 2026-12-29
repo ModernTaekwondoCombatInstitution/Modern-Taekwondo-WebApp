@@ -1,7 +1,7 @@
 /* Modern Taekwondo: tiny service worker.
    Always asks the internet first, so a new version you upload shows up straight away.
    Only if the phone is offline does it use the last copy it saved. */
-const CACHE = 'mt-shell-v13-17';
+const CACHE = 'mt-shell-v13-18';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function(e){
@@ -13,4 +13,19 @@ self.addEventListener('fetch', function(e){
       return res;
     }).catch(function(){ return caches.match(r).then(function(m){ return m || caches.match('./index.html'); }); })
   );
+});
+
+/* phone notifications */
+self.addEventListener('push', function(e){
+  let m = {}; try { m = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'Modern Taekwondo', { body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.tag || undefined, data: { hash: m.hash || '' } }));
+});
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  const url = self.registration.scope + 'index.html' + ((e.notification.data && e.notification.data.hash) ? '#' + e.notification.data.hash : '');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+    const w = list.filter(function(c){ return c.url.indexOf(self.registration.scope) === 0 && c.url.indexOf('speed-kicks') < 0; })[0];
+    if (w) return w.focus();
+    return self.clients.openWindow(url);
+  }));
 });

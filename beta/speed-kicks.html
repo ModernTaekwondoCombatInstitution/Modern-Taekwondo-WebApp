@@ -904,8 +904,13 @@ class Fighter {
     if (!this.barG) return;
     this.barFill.setAttribute('width', Math.max(0.01, 59 * s).toFixed(1));
     const T = CONFIG.TEAM;
-    const col = s >= T.GREEN_AT ? '#35d07f' : (s >= T.RED_BELOW ? '#ffc83d' : '#ff4057');
-    this.barFill.setAttribute('fill', col);
+    // the colour drops at once, but climbs back only a little above the line, so it does not blink when stamina sits on it (colour only, the game rules are the same)
+    let z = this.zone === undefined ? 2 : this.zone;
+    if (s < T.RED_BELOW) z = 0;
+    else if (s < T.GREEN_AT) z = (z === 0 && s < T.RED_BELOW + 0.04) ? 0 : 1;
+    else z = (z < 2 && s < T.GREEN_AT + 0.06) ? 1 : 2;
+    this.zone = z;
+    this.barFill.setAttribute('fill', ['#ff4057', '#ffc83d', '#35d07f'][z]);
     this.barG.setAttribute('opacity', (s < T.RED_BELOW ? 0.6 + 0.4 * Math.abs(Math.sin(now / 130)) : 1).toFixed(2));
     if (this.tagTxt !== tag) {
       this.tagTxt = tag;
