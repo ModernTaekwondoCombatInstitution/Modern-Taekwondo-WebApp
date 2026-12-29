@@ -749,13 +749,13 @@ const autoWidth = rows => {
 
 /* ---- labels and colours used in Excel and Google Sheets ---- */
 const PALETTE = ['DDEBF7', 'EDEDED', 'D9F2F7', 'F3E9DC', 'E6F0DC', 'F0E1EC', 'DCE3F0', 'F5F0D8'];
-const CLASS_COLORS = { 'Basic': 'FFE699', 'M Dev': 'A9D08E', 'A Dev': 'F4A6A6' };
+const CLASS_COLORS = { 'Basic': '9FC5E8', 'M Dev': 'A9D08E', 'A Dev': 'F4A6A6' };
 const COMBO_COLOR = 'B4A7D6';
 const devCode = sc => sc && sc.session === 'A' ? 'A' : 'M';
 const schoolLabel = sc => isDev(sc) ? devCode(sc) + ' Dev' : isBasic(sc) ? 'Basic' : classNameOf(typeOf(sc));
 const shortLabel = sc => isDev(sc) ? 'Dev' : isBasic(sc) ? 'Basic' : classNameOf(typeOf(sc)).slice(0, 10);
 const schoolColor = sc => PALETTE[((sc && sc.ci) || 0) % PALETTE.length];
-const OTHER_COLORS = ['C9DAF8', 'D5A6BD', 'B6D7A8', 'FFD966', '9FC5E8', 'F9CB9C'];
+const OTHER_COLORS = ['C9DAF8', 'D5A6BD', 'B6D7A8', 'FFD966', 'A2C4C9', 'F9CB9C'];
 const labelColor = l => CLASS_COLORS[l] || (String(l).includes(' + ') || !l ? COMBO_COLOR : OTHER_COLORS[[...String(l)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % OTHER_COLORS.length]);
 function nextColorIdx() {
   const cnt = PALETTE.map(() => 0);

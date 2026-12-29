@@ -1737,7 +1737,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.16';
+  var APP_VERSION = '13.17';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -4260,7 +4260,7 @@ function renderPromos(){
 }
 let prEdit = null, prFile = null, prPacks = [];
 function paintPrSchools(chosen){
-  const names = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
+  const names = {}; members.filter(function(m){ return (m.status === 'approved' || m.status === 'record') && m.role !== 'admin'; }).forEach(function(m){ const c = feeClassOf(m); if (c === 'basic' || c === 'both') names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });          // promotions are for the Basic class, so only its schools are listed
   chosen.forEach(function(k){ if (!names[k]) names[k] = k; });
   const box = $('prSchools'); box.textContent = '';
   Object.keys(names).sort().forEach(function(k){
