@@ -1107,7 +1107,7 @@ function feeSummary() {
       if (x.holiday) { if (x.whole && isLive(st)) month(ym)[side + 'h'] = 1; return; }
       const v = x.marks && x.marks[st.id];
       if (v === true) month(ym)[side + 'p'] = 1;
-      else if (v === false) { const r = month(ym); r[side + 'a'] = 1; if (side === 'd') { if (x.inf && x.inf[st.id]) r.i = (r.i || 0) + 1; else r.du = 1; } }
+      else if (v === false) { const r = month(ym); r[side + 'a'] = 1; if (side === 'd') { if (x.inf && x.inf[st.id]) { r.i = (r.i || 0) + 1; (r.id || (r.id = [])).push(x.date); r.id.sort(); } else r.du = 1; } }
     });
   });
   return [...out.values()];

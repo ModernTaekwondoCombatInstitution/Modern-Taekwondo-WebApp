@@ -512,12 +512,18 @@
   .pfpack span{display:flex;flex-direction:column}.pfpack span small{color:var(--muted);font-size:12.5px}
   .pfpack em{display:flex;flex-direction:column;align-items:flex-end;font-family:Roboto,system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:17px}
   .pfpack em s{font-weight:400;font-size:13.5px;color:var(--muted)}.pfpack em.save b{color:#5fe07a}
-  .pfsoon{border:2px solid #ffb020;background:#3a2800;color:#ffe2a6;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700}
+  .pfsoon{border:2px solid #3d8bff;background:#0c2450;color:#cfe2ff;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700}
   .dchips{display:flex;flex-wrap:wrap;gap:6px}
   .dchip{font:inherit;font-size:14px;font-weight:600;min-width:66px;padding:7px 10px;border-radius:10px;border:1.5px solid #3a3320;background:#0c0c0d;color:var(--muted);cursor:pointer}
   .dchip.on{border-color:var(--gold);background:#2a2208;color:var(--gold2)}
   .dchip.no{border-color:#e5484d;color:#ff9a9a;text-decoration:line-through}
   .dchip:disabled{opacity:.3;cursor:default;text-decoration:line-through;background:#000}
+  .dchip.inf:disabled{opacity:.6;border-style:dashed;border-color:#e5484d;color:#ff9a9a;background:#1d0a0a}
+  .pftype{display:inline-block;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:800;color:#14120a;margin:0 0 6px}
+  #pfyBody .f>label.pfq{display:block;font-size:18px;font-weight:800;color:#fff;margin:6px 0 8px;line-height:1.3}
+  #pfyBody .pfstep .btn{width:36px;height:32px;font-size:18px}
+  .pfpack.off{opacity:.65;cursor:default}.pfpack span small.why{color:#8fbaff;font-weight:700}
+  .prsch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.prsch .tog{border:1.5px solid #3a3320;border-radius:999px;padding:7px 14px;margin:0;background:#0c0c0d;font-size:14.5px}.prsch .tog:has(input:checked){border-color:var(--gold);background:#2a2208}
   .dmon{margin:8px 0}.dmon>b{display:block;font-size:14px;margin-bottom:5px}
   .ctlsch .dchips,.ctlsch .dsum{grid-column:1/-1}.ctlsch .dsum{font-size:13.5px;color:var(--gold2);font-weight:700}
   .ctlsch .dchips input{width:auto}
@@ -1470,6 +1476,7 @@
     <h2 id="prTitle">Add promotion</h2>
     <div class="f"><label for="prName">Name</label><input type="text" id="prName" maxlength="60" placeholder="For example: January to March promotion"></div>
     <div class="hint">For the Basic class fee. Basic + Development students get it on their Basic part only.</div>
+    <div class="f"><label>Which schools?</label><label class="tog"><input type="checkbox" id="prAllSch"> All schools and training centers</label><div class="prsch" id="prSchools"></div></div>
     <div id="prPacks"></div>
     <div class="edbar"><button class="btn ghost" id="prPackAdd" type="button">Add pack</button></div>
     <div class="f"><label>Starts <em>(24-hour time)</em></label><div class="dtrow"><input type="date" id="prStartD"><select id="prStartH" aria-label="Hour"></select><span>:</span><select id="prStartM" aria-label="Minute"></select></div></div>
@@ -1477,7 +1484,7 @@
     <div class="f"><label for="prDesc">Description</label><textarea id="prDesc" rows="3" maxlength="300" placeholder="For example: Pay three months together and save."></textarea></div>
     <label class="tog"><input type="checkbox" id="prPost"> Post announcement</label>
     <div id="prAnn">
-      <div class="hint">Everyone sees this announcement, also students on the main app.</div>
+      <div class="hint">Students of the chosen schools see this announcement, also on the main app.</div>
       <div class="f"><label for="prColor">Colour of the top strip</label><input type="color" id="prColor" value="#e02424"></div>
       <div class="f"><label for="prPic">Poster picture (optional)</label><input type="file" id="prPic" accept="image/*"><img class="anpic" id="prPicTh" alt="" hidden><button class="btn ghost" id="prPicX" type="button" hidden style="margin-top:6px;padding:5px 14px;font-size:14px">Remove picture</button></div>
     </div>
@@ -1730,7 +1737,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.15';
+  var APP_VERSION = '13.16';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -3770,9 +3777,17 @@ function regPriceOf(f, cls, school){ return cls === 'basic' ? schoolPrice(f, sch
    BAKAT: every month, attended or not (past months need attendance to have been taken).
    Development: a past month needs a class attended, or missed without telling. */
 const attRec = function(u, ym){ return (u.att && u.att.m && u.att.m[ym]) || {}; };
+let feeCal = {};          // the Development class dates of the price list, for the months check
+const informedOn = function(u, ym){ return attRec(u, ym).id || []; };
+function allInformed(u, ym){          // the coach marked "informed" on every class date of this month
+  const s = u.att && u.att.s; if (!s) return false;
+  const on = devList({ months: feeCal }, ym, s === 'A' ? 'pm' : 'am').filter(function(x){ return x.on; }), inf = informedOn(u, ym);
+  return !!on.length && on.every(function(x){ return inf.indexOf(x.d) >= 0; });
+}
 function monthOn(u, ym, side, cls){          // side: 'b' = Basic class, 'd' = Development or BAKAT
   const r = attRec(u, ym), now = ymNow();
   if (r[side + 'h']) return false;
+  if (side === 'd' && cls !== 'bakat' && !r.dp && !r.du && allInformed(u, ym)) return false;
   if (ym === now) return true;
   if (side === 'd') return ym > now || !!(r.dp || (cls === 'bakat' ? r.da : r.du));
   return ym < now ? !!r.bp : !!(r.bp || !r.ba);
@@ -3795,12 +3810,14 @@ function monthParts(f, cls, u, ym){          // null = nothing to pay in this mo
     if (cls === 'bakat') { const p = stdOf(f, 'bakat').month; o.dev = p > 0 ? p : 6000; }
     else {
       const list = att.s ? devList(f, ym, att.s === 'A' ? 'pm' : 'am') : [], n = list.filter(function(x){ return x.on; }).length;
-      if (!n) o.ready = false; else { o.dates = list; o.dev = n * devUnit(f); }
+      const inf = informedOn(u, ym);
+      if (!n) o.ready = false; else { o.dates = list; o.dev = list.filter(function(x){ return x.on && inf.indexOf(x.d) < 0; }).length * devUnit(f); o.informed = inf; }
     }
   }
   return o;
 }
 function payableMonths(f, cls, u){           // oldest first
+  feeCal = f.months || {};
   const now = ymNow(), list = []; let from = f.from || '2027-01', stop = '';
   if (from < addMonths(now, -24)) from = addMonths(now, -24);
   for (let ym = from < now ? from : now, i = 0; i < 48 && ym <= addMonths(now, 11); ym = addMonths(ym, 1), i++) {
@@ -3827,16 +3844,18 @@ function regFrom(f, u){           // the first day the registration fee can be p
   const p = u.regUntil.split('-'), d = new Date(+p[0], +p[1] - 1 - (typeof f.regEarly === 'number' ? f.regEarly : 1), +p[2]);
   return ymd(new Date()) >= ymd(d) ? '' : ymd(d);
 }
+const promoForSchool = function(pr, u){ return !(pr.schools && pr.schools.length) || pr.schools.indexOf(schoolKey(u.school)) >= 0; };
 function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
   const cls = feeClassOf(u), std = stdOf(f, cls), wantM = o.kind !== 'reg', wantR = o.kind !== 'month';
   const pay = payableMonths(f, cls, u), skip = o.skip || [], skipped = [];
   let classes = 0;
   const use = (wantM ? pay.list.slice(0, o.n) : []).map(function(m){
     if (!m.dates) return m;
-    const on = m.dates.filter(function(x){ return x.on; }).map(function(x){ return x.d; });
+    const all = m.dates.filter(function(x){ return x.on; }).map(function(x){ return x.d; }), told = all.filter(function(d){ return (m.informed || []).indexOf(d) >= 0; });
+    const on = all.filter(function(d){ return told.indexOf(d) < 0; });
     let off = on.filter(function(d){ return skip.indexOf(d) >= 0; });
-    if (off.length >= on.length) off = off.slice(0, on.length - 1);      // at least one class in a month
-    off.forEach(function(d){ skipped.push(d); }); classes += on.length - off.length;
+    if (off.length >= on.length) off = off.slice(0, Math.max(0, on.length - 1));      // at least one class in a month
+    told.concat(off).forEach(function(d){ skipped.push(d); }); classes += on.length - off.length;
     return Object.assign({}, m, { dev: (on.length - off.length) * devUnit(f) });
   });
   const sum = function(k){ return use.reduce(function(a, m){ return a + m[k]; }, 0); };
@@ -3844,7 +3863,7 @@ function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
   let discount = 0, promo = null;
   if (o.promoId && (cls === 'basic' || cls === 'both')) {
     const pr = (f.promos || []).filter(function(p){ return p.id === o.promoId; })[0], k = pr && pr.packs && pr.packs[o.pack];
-    if (k && pr.start <= Date.now() && Date.now() <= pr.end && wantM && use.length === packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || wantR)) {
+    if (k && promoForSchool(pr, u) && pr.start <= Date.now() && Date.now() <= pr.end && wantM && use.length === packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || wantR)) {
       promo = pr;
       discount = Math.max(0, use.reduce(function(a, m){ return a + (k.list.indexOf(m.ym) >= 0 ? m.basic : 0); }, 0) - k.price);
       if (typeof k.reg === 'number') discount += Math.max(0, schoolPrice(f, u.school, 'reg') - k.reg);      // the Basic part only
@@ -3860,7 +3879,7 @@ function quote(f, u, o){          // o = { kind, n, promoId, pack, coins, bal }
   return { classes: classes, skip: skipped.sort(), cls: cls, sess: (u.att && u.att.s) || '', months: use.map(function(m){ return m.ym; }), parts: use, basic: basic, dev: dev, regPrice: regP, deduct: deduct, inf: inf, original: original, discount: discount, promo: promo, txn: txn, due: due, coins: coins, total: due - coins, minCoins: min, note: note };
 }
 const dayShort = function(s){ return shortDay(s).slice(0, -5); };
-function feeLinesEl(d){                                      // the price list (used by the student, and by the admin for each request)
+function feeLinesEl(d, noSkip){                                      // the price list (used by the student, and by the admin for each request)
   const w = el('div', 'pfl');
   const row = function(a, b, cls, small){ const r = el('div', 'pr' + (cls ? ' ' + cls : '')), l = el('span', '', a); if (small) l.appendChild(el('small', '', small)); r.appendChild(l); r.appendChild(el('b', '', b)); w.appendChild(r); };
   const ms = d.months || [];
@@ -3873,7 +3892,7 @@ function feeLinesEl(d){                                      // the price list (
       const n = d.cls === 'both' ? monthsText(ms) : ms.length + (ms.length === 1 ? ' month' : ' months') + ' · ' + monthsText(ms);
       if (d.cls === 'basic' || (d.cls === 'both' && d.basic > 0)) row(d.cls === 'both' ? 'Basic class monthly fee' : 'Monthly fee', rm(d.basic), '', n);
       if (d.cls !== 'basic' && !(d.cls === 'both' && d.dev === 0)) row(d.cls === 'bakat' ? 'BAKAT monthly fee' : 'Development monthly fee' + (d.sess === 'A' ? ' (Afternoon)' : ' (Morning)'), rm(d.dev), '', n + (d.classes > 0 ? ' · ' + d.classes + (d.classes === 1 ? ' class' : ' classes') : ''));
-      if (d.skip && d.skip.length) row('Not coming', '', '', d.skip.map(dayShort).join(', '));
+      if (!noSkip && d.skip && d.skip.length) row('Not coming', '', '', d.skip.map(dayShort).join(', '));
     }
     if (d.kind !== 'month') row('Registration fee', rm(d.regPrice));
     if (d.deduct > 0) row('Informed absence', '-' + rm(d.deduct), 'disc', d.inf + (d.inf === 1 ? ' time' : ' times'));
@@ -3892,9 +3911,10 @@ let dueSet = null, dueSetAt = 0;
 async function feeDueSet(){
   if (dueSet && Date.now() - dueSetAt < 600000) return dueSet;
   let x = {}; try { const s = await getDoc(doc(db, 'site', 'fees2')); if (s.exists()) x = s.data(); } catch (e) { qchk(e); }
-  dueSet = { from: x.from || '2027-01', due: x.due || 12 }; dueSetAt = Date.now(); return dueSet;
+  dueSet = { from: x.from || '2027-01', due: x.due || 12, months: x.months || {} }; dueSetAt = Date.now(); return dueSet;
 }
 function feeOwed(u, set){
+  feeCal = set.months || {};
   const now = ymNow(), list = []; let ym = set.from; if (ym < addMonths(now, -24)) ym = addMonths(now, -24);
   for (let i = 0; i < 30 && ym <= now; i++, ym = addMonths(ym, 1)) if (!isPaid(u, ym) && chargeable(u, ym)) list.push(ym);
   return list;
@@ -3950,18 +3970,36 @@ function paintPfWait(justSent){
   bar.appendChild(done); bar.appendChild(cancel); box.appendChild(bar);
 }
 function paintDates(w, months){
+  let anyTold = false;
   months.forEach(function(m){
     const d = el('div', 'dmon'); d.appendChild(el('b', '', monthLabel(m.ym))); const c = el('div', 'dchips');
-    const left = m.dates.filter(function(x){ return x.on && pfy.skip.indexOf(x.d) < 0; }).length;
+    const told = m.informed || [], free = function(x){ return x.on && told.indexOf(x.d) < 0; };
+    const left = m.dates.filter(function(x){ return free(x) && pfy.skip.indexOf(x.d) < 0; }).length;
     m.dates.forEach(function(x){
-      const off = x.on && pfy.skip.indexOf(x.d) >= 0, b = el('button', 'dchip' + (x.on ? (off ? ' no' : ' on') : ''), dayShort(x.d)); b.type = 'button';
-      b.disabled = !x.on; if (x.on) b.setAttribute('aria-pressed', off ? 'false' : 'true'); else b.title = 'No class';
+      const inf = x.on && told.indexOf(x.d) >= 0, off = free(x) && pfy.skip.indexOf(x.d) >= 0;
+      const b = el('button', 'dchip' + (inf ? ' inf' : (x.on ? (off ? ' no' : ' on') : '')), dayShort(x.d)); b.type = 'button';
+      b.disabled = !x.on || inf; if (inf) { anyTold = true; b.title = 'Informed'; } else if (x.on) b.setAttribute('aria-pressed', off ? 'false' : 'true'); else b.title = 'No class';
       b.addEventListener('click', function(){ if (off) pfy.skip.splice(pfy.skip.indexOf(x.d), 1); else if (left > 1) pfy.skip.push(x.d); else return; paintPfForm(); });
       c.appendChild(b);
     });
     d.appendChild(c); w.appendChild(d);
   });
+  if (anyTold) w.appendChild(el('p', 'exnote', 'Red dashed dates: you already informed the coach. They are not charged.'));
 }
+function packWhy(f, u, pay, k, canReg){          // why a pack cannot be taken now ('' = it can)
+  if (typeof k.reg === 'number' && !canReg) return 'Your registration fee is still active.';
+  if (packLen(pay.list, feeClassOf(u), k)) return '';
+  for (let j = 0; j < k.list.length; j++) {
+    const ym = k.list[j];
+    if (pay.list.some(function(m){ return m.ym === ym && m.basic > 0; })) continue;
+    if (isPaid(u, ym)) return monthLabel(ym) + ' is already paid.';
+    if (!monthOn(u, ym, 'b')) return 'No Basic fee for ' + monthLabel(ym) + ' (absent or holiday).';
+    if (pay.stop && ym >= pay.stop) return 'Price for ' + monthLabel(pay.stop) + ' is not set yet.';
+    return monthLabel(ym) + ' cannot be paid now.';
+  }
+  return 'Not available now.';
+}
+const TYPE_TAG = { basic: '#9FC5E8', dev: '#A9D08E', devA: '#F4A6A6', both: '#B4A7D6', bakat: '#F9CB9C' };          // as in the attendance sheet, except Basic (yellow is the app's own colour)
 function paintPfForm(){
   const box = $('pfyBody'), f = pfy.f, u = pfy.u, now = Date.now(); box.textContent = '';
   const last = pfy.rq;
@@ -3969,20 +4007,38 @@ function paintPfForm(){
   if (last && last.status === 'confirmed') box.appendChild(el('div', 'pftag', 'Your recent payment was accepted.'));
   const cls = feeClassOf(u), pay = payableMonths(f, cls, u), ready = pay.list.length;
   const regP = regPriceOf(f, cls, u.school), later = regFrom(f, u), canReg = !later && regP > 0, canMonth = ready > 0;
-  box.appendChild(el('p', 'pfcls', feeClassName[cls]));
-  // promotions (Basic class part only)
+  const tag = el('span', 'pftype', feeClassName[cls]); tag.style.background = TYPE_TAG[cls === 'dev' && u.att && u.att.s === 'A' ? 'devA' : cls]; box.appendChild(tag);
+  // promotions (Basic class part only), only the ones for this student's school
   const packs = [];
   if (cls === 'basic' || cls === 'both') (f.promos || []).forEach(function(pr){
-    if (!(pr.start <= now && now <= pr.end)) return;
-    (pr.packs || []).forEach(function(k, i){ if (packLen(pay.list, cls, k) && (typeof k.reg !== 'number' || canReg)) packs.push({ pr: pr, k: k, i: i }); });
+    if (!(pr.start <= now && now <= pr.end) || !promoForSchool(pr, u)) return;
+    (pr.packs || []).forEach(function(k, i){
+      if (!Array.isArray(k.list) || !k.list.length || k.list.every(function(ym){ return isPaid(u, ym) && !!u.monthUntil; })) return;
+      packs.push({ pr: pr, k: k, i: i, why: packWhy(f, u, pay, k, canReg) });
+    });
   });
-  let sel = packs.filter(function(x){ return x.pr.id === pfy.promoId && x.i === pfy.pack; })[0] || null;
+  let sel = packs.filter(function(x){ return !x.why && x.pr.id === pfy.promoId && x.i === pfy.pack; })[0] || null;
   if (!sel) pfy.promoId = '';
+  if (packs.length) {
+    const pb = el('div', 'f'); pb.appendChild(el('label', 'pfq', 'Promotions' + (cls === 'both' ? ' (for the Basic class part)' : '')));
+    let lastId = '', card = null;
+    packs.forEach(function(x){
+      if (x.pr.id !== lastId) { lastId = x.pr.id; card = el('div', 'pfpromo'); card.appendChild(el('b', '', x.pr.name)); card.appendChild(el('small', '', 'Until ' + fmtDT(x.pr.end))); pb.appendChild(card); }
+      const on = sel && sel.pr.id === x.pr.id && sel.i === x.i, b = el('button', 'pfpack' + (on ? ' on' : '') + (x.why ? ' off' : '')); b.type = 'button'; b.disabled = !!x.why; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const k = x.k, nm = el('span', '', packName(x.i) + ' · ' + k.list.length + (k.list.length === 1 ? ' month' : ' months') + (typeof k.reg === 'number' ? ' + registration' : ''));
+      nm.appendChild(el('small', '', monthsText(k.list))); if (x.why) nm.appendChild(el('small', 'why', x.why)); b.appendChild(nm);
+      const was = k.list.length * schoolPrice(f, u.school, 'month') + (typeof k.reg === 'number' ? schoolPrice(f, u.school, 'reg') : 0), now2 = k.price + (k.reg || 0);
+      const em = el('em', was > now2 ? 'save' : ''); if (was > now2) em.appendChild(el('s', '', rm(was))); em.appendChild(el('b', '', rm(now2))); b.appendChild(em);
+      b.addEventListener('click', function(){ if (on) pfy.promoId = ''; else { pfy.promoId = x.pr.id; pfy.pack = x.i; } paintPfForm(); });
+      card.appendChild(b);
+    });
+    box.appendChild(pb);
+  }
   // what to pay: three circles
   const ok = { reg: canReg, month: canMonth, both: canReg && canMonth };
   if (sel) { pfy.n = packLen(pay.list, cls, sel.k); if (typeof sel.k.reg === 'number') pfy.kind = 'both'; else if (pfy.kind === 'reg' || !pfy.kind) pfy.kind = 'month'; }
   if (!ok[pfy.kind]) pfy.kind = ok.month ? 'month' : (ok.reg ? 'reg' : '');
-  const f1 = el('div', 'f'); f1.appendChild(el('label', '', 'What do you want to pay?'));
+  const f1 = el('div', 'f'); f1.appendChild(el('label', 'pfq', 'What do you want to pay?'));
   [['reg', 'Registration fee only'], ['month', 'Monthly fee only'], ['both', 'Registration fee + monthly fee']].forEach(function(o){
     const l = el('label', 'pfrad'), r = document.createElement('input'); r.type = 'radio'; r.name = 'pfkind'; r.value = o[0]; r.checked = pfy.kind === o[0];
     r.disabled = !ok[o[0]] || (sel && (typeof sel.k.reg === 'number' ? o[0] !== 'both' : o[0] === 'reg'));
@@ -3994,7 +4050,7 @@ function paintPfForm(){
   const wantM = pfy.kind === 'month' || pfy.kind === 'both';
   pfy.n = Math.max(1, Math.min(pfy.n, ready || 1));
   if (wantM) {
-    const f2 = el('div', 'f'); f2.appendChild(el('label', '', 'How many months?'));
+    const f2 = el('div', 'f'); f2.appendChild(el('label', 'pfq', 'How many months would you like to pay?'));
     const st = el('div', 'pfstep'), mk = function(t, d, label){ const b = el('button', 'btn ghost', t); b.type = 'button'; b.setAttribute('aria-label', label); const past = d > 0 && pfy.n + d > ready; b.disabled = !!sel || pfy.n + d < 1 || (past && !pay.stop); b.addEventListener('click', function(){ if (past) pfy.more = true; else { pfy.more = false; pfy.n += d; } paintPfForm(); }); return b; };
     st.appendChild(mk('\u2212', -1, 'One month less')); st.appendChild(el('b', '', String(pfy.n))); st.appendChild(mk('+', 1, 'One month more')); f2.appendChild(st);
     f2.appendChild(el('p', 'pfpay', 'Paying ' + monthsText(pay.list.slice(0, pfy.n).map(function(m){ return m.ym; }))));
@@ -4002,34 +4058,15 @@ function paintPfForm(){
   }
   const noSess = (cls === 'dev' || cls === 'both') && !(u.att && u.att.s);
   if (pay.stop && (!ready || (wantM && pfy.more && !sel))) box.appendChild(el('div', 'pfsoon', noSess ? 'Your Development session is not set yet. Please ask your coach.' : monthLabel(pay.stop) + ': price is not set yet.'));
-  if (wantM && !sel) {
-    const dm = pay.list.slice(0, pfy.n).filter(function(m){ return m.dates; });
-    if (dm.length) {
-      const w = el('div', 'f'); w.appendChild(el('label', '', 'Development class dates (tap a date you will not come)'));
-      paintDates(w, dm); box.appendChild(w);
-    }
-  }
-  if (packs.length) {
-    const pb = el('div', 'f'); pb.appendChild(el('label', '', 'Promotions' + (cls === 'both' ? ' (for the Basic class part)' : '')));
-    let lastId = '', card = null;
-    packs.forEach(function(x){
-      if (x.pr.id !== lastId) { lastId = x.pr.id; card = el('div', 'pfpromo'); card.appendChild(el('b', '', x.pr.name)); card.appendChild(el('small', '', 'Until ' + fmtDT(x.pr.end))); pb.appendChild(card); }
-      const on = sel && sel.pr.id === x.pr.id && sel.i === x.i, b = el('button', 'pfpack' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      const k = x.k, nm = el('span', '', packName(x.i) + ' · ' + k.list.length + (k.list.length === 1 ? ' month' : ' months') + (typeof k.reg === 'number' ? ' + registration' : ''));
-      nm.appendChild(el('small', '', monthsText(k.list))); b.appendChild(nm);
-      const was = k.list.length * schoolPrice(f, u.school, 'month') + (typeof k.reg === 'number' ? schoolPrice(f, u.school, 'reg') : 0), now2 = k.price + (k.reg || 0);
-      const em = el('em', was > now2 ? 'save' : ''); if (was > now2) em.appendChild(el('s', '', rm(was))); em.appendChild(el('b', '', rm(now2))); b.appendChild(em);
-      b.addEventListener('click', function(){ if (on) pfy.promoId = ''; else { pfy.promoId = x.pr.id; pfy.pack = x.i; } paintPfForm(); });
-      card.appendChild(b);
-    });
-    box.appendChild(pb);
-  }
-  if (sel && wantM) {
-    const dm = pay.list.slice(0, pfy.n).filter(function(m){ return m.dates; });
-    if (dm.length) { const w = el('div', 'f'); w.appendChild(el('label', '', 'Development class dates (tap a date you will not come)')); paintDates(w, dm); box.appendChild(w); }
+  const dm = wantM ? pay.list.slice(0, pfy.n).filter(function(m){ return m.dates; }) : [];
+  if (dm.length) {
+    const w = el('div', 'f'); w.appendChild(el('label', 'pfq', 'Choose the dates you will not attend the Development class'));
+    paintDates(w, dm); box.appendChild(w);
   }
   if (!pfy.kind) { if (!later) box.appendChild(el('p', 'exnote pfbad', 'Nothing can be paid now. The price is not set yet, or your fees are already paid.')); return; }
   const bal = effCoins(u), opt = { kind: pfy.kind, n: pfy.n, promoId: pfy.promoId, pack: pfy.pack, bal: bal, skip: pfy.skip };
+  const gone = quote(f, u, opt).skip;
+  if (gone.length) box.appendChild(el('p', 'pfpay', 'Not coming: ' + gone.map(dayShort).join(', ')));
   const c0 = quote(f, u, Object.assign({ coins: true }, opt)), usable = c0.coins > 0;
   const sw = el('label', 'pfsw pfcoin'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = pfy.coins && usable; cb.disabled = !usable;
   cb.addEventListener('change', function(){ pfy.coins = cb.checked; paintPfForm(); });
@@ -4040,7 +4077,7 @@ function paintPfForm(){
   sw.appendChild(tx); sw.appendChild(cb); sw.appendChild(el('i', 'knob')); box.appendChild(sw);
   const c = quote(f, u, Object.assign({ coins: cb.checked }, opt));
   const data = { classes: c.classes, skip: c.skip, kind: pfy.kind, cls: c.cls, sess: c.sess, months: c.months, basic: c.basic, dev: c.dev, regPrice: c.regPrice, deduct: c.deduct, inf: c.inf, original: c.original, discount: c.discount, promoName: c.promo ? String(c.promo.name).slice(0, 60) : '', coins: c.coins, txn: c.txn, total: c.total };
-  box.appendChild(feeLinesEl(data));
+  box.appendChild(feeLinesEl(data, true));
   if (c.coins > 0) box.appendChild(el('p', 'exnote', 'After your coach confirms, you will have ' + (bal - c.coins) + ' coins left.'));
   const go = el('button', 'btn gold full', 'Make payment'); go.type = 'button'; go.style.marginTop = '12px';
   go.addEventListener('click', async function(){
@@ -4208,6 +4245,7 @@ function renderPromos(){
   fees2.promos.slice().sort(function(a, b){ return b.start - a.start; }).forEach(function(x){
     const r = el('div', 'arow'), w = el('div', 'who'); w.appendChild(el('b', '', x.name));
     (x.packs || []).forEach(function(k, i){ w.appendChild(el('span', '', packName(i) + ': ' + (Array.isArray(k.list) ? monthsText(k.list) : 'choose the months again (Edit)') + ' · ' + rm(k.price) + (typeof k.reg === 'number' ? ' + registration ' + rm(k.reg) : ''))); });
+    w.appendChild(el('span', '', x.schools && x.schools.length ? 'For: ' + x.schools.map(function(k){ const m = members.filter(function(y){ return schoolKey(y.school) === k; })[0]; return m ? m.school.trim() : k; }).join(', ') : 'All schools'));
     w.appendChild(el('span', '', promoState(x)));
     r.appendChild(w); const acts = el('div', 'acts');
     const ed = el('button', 'btn ghost', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function(){ openPromo(x); });
@@ -4221,6 +4259,17 @@ function renderPromos(){
   });
 }
 let prEdit = null, prFile = null, prPacks = [];
+function paintPrSchools(chosen){
+  const names = {}; members.filter(function(m){ return m.status === 'approved' || m.status === 'record'; }).forEach(function(m){ names[schoolKey(m.school)] = (m.school || '').trim() || 'No school'; });
+  chosen.forEach(function(k){ if (!names[k]) names[k] = k; });
+  const box = $('prSchools'); box.textContent = '';
+  Object.keys(names).sort().forEach(function(k){
+    const l = el('label', 'tog'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = k; cb.checked = chosen.indexOf(k) >= 0;
+    l.appendChild(cb); l.appendChild(document.createTextNode(' ' + names[k])); box.appendChild(l);
+  });
+  $('prAllSch').checked = !chosen.length; box.hidden = !chosen.length;
+}
+$('prAllSch').addEventListener('change', function(){ $('prSchools').hidden = $('prAllSch').checked; });
 (function(){ ['prStartH', 'prEndH'].forEach(function(id){ for (let h = 0; h < 24; h++) { const o = document.createElement('option'); o.value = pad2(h); o.textContent = o.value; $(id).appendChild(o); } }); ['prStartM', 'prEndM'].forEach(function(id){ for (let i = 0; i < 12; i++) { const o = document.createElement('option'); o.value = pad2(i * 5); o.textContent = o.value; $(id).appendChild(o); } }); })();
 function paintPacks(){
   const box = $('prPacks'); box.textContent = '';
@@ -4255,7 +4304,7 @@ function openPromo(x){
   prPacks = x && x.packs ? x.packs.map(function(k){ return { list: (k.list || []).slice(), price: moneyOut(k.price), reg: typeof k.reg === 'number' ? (k.reg / 100).toFixed(2) : '' }; }) : [{ list: [], price: '', reg: '' }];
   const now = Date.now(); tnSet('prStart', x ? x.start : Math.floor(now / 300000) * 300000); tnSet('prEnd', x ? x.end : Math.ceil((now + 30 * 86400000) / 300000) * 300000);
   $('prPost').checked = x ? !!x.post : true; $('prColor').value = (x && x.color) || '#e02424'; $('prAnn').hidden = !$('prPost').checked;
-  paintPacks(); paintPrPic(); window.MTUI.openModal('mPromo');
+  paintPrSchools((x && x.schools) || []); paintPacks(); paintPrPic(); window.MTUI.openModal('mPromo');
 }
 $('ctlPromoAdd').addEventListener('click', function(){ if (fees2) openPromo(null); });
 const promoText = function(x){ return x.desc || ''; };
@@ -4265,7 +4314,7 @@ async function syncPromoAnn(x){
   x.annId = 'promo-' + x.id;
   const ref = doc(db, 'announcements', x.annId); let created = serverTimestamp();
   try { const o = await getDoc(ref); if (o.exists() && o.data().createdAt) created = o.data().createdAt; } catch (_) {}
-  const data = { title: x.name, text: promoText(x), audience: 'all', color: x.color || '#e02424', kind: 'fee', promoId: x.id, start: x.start, end: x.end, expiresAt: new Date(x.end), createdAt: created };
+  const data = { title: x.name, text: promoText(x), audience: x.schools && x.schools.length ? x.schools : 'all', color: x.color || '#e02424', kind: 'fee', promoId: x.id, start: x.start, end: x.end, expiresAt: new Date(x.end), createdAt: created };
   if (x.img) data.img = x.img;
   await setDoc(ref, data); annCache.t = 0;
 }
@@ -4281,11 +4330,13 @@ $('prSave').addEventListener('click', async function(){
     packs.push(o);
   });
   if (bad) { msg.textContent = bad; return; }
+  const schools = $('prAllSch').checked ? [] : Array.prototype.map.call($('prSchools').querySelectorAll('input:checked'), function(c){ return c.value; });
+  if (!$('prAllSch').checked && !schools.length) { msg.textContent = 'Tick at least one school or training center.'; return; }
   if (!start || !end || end <= start) { msg.textContent = 'The end must be after the start.'; return; }
   if (end < Date.now()) { msg.textContent = 'The end has already passed.'; return; }
   const b = $('prSave'); b.disabled = true; msg.textContent = 'Saving...';
   try {
-    const x = { id: prEdit.id || 'p' + Date.now().toString(36), name: name, packs: packs, start: start, end: end, desc: $('prDesc').value.trim().slice(0, 300), post: $('prPost').checked, annId: prEdit.annId || '', color: $('prColor').value, img: (!prEdit._noimg && prEdit.img) || '' };
+    const x = { id: prEdit.id || 'p' + Date.now().toString(36), name: name, schools: schools, packs: packs, start: start, end: end, desc: $('prDesc').value.trim().slice(0, 300), post: $('prPost').checked, annId: prEdit.annId || '', color: $('prColor').value, img: (!prEdit._noimg && prEdit.img) || '' };
     if (x.post && prFile) { msg.textContent = 'Uploading picture...'; x.img = await uploadPhoto(prFile); msg.textContent = 'Saving...'; }
     if (!x.img) delete x.img;
     await syncPromoAnn(x);
