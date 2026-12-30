@@ -606,7 +606,7 @@
     .btn.ghost{padding:8px 11px}
     .arrow{display:none}
   }
-  @media (max-width:440px){.brand b{display:none}.hero{gap:12px}.hero img{height:86px}.hero .hi{letter-spacing:.24em}.hero h1 .l2{letter-spacing:.12em}}
+  @media (max-width:440px){.brand b{font-size:0;line-height:1.2}.brand b .betatag{margin-left:0;font-size:10px}.hero{gap:12px}.hero img{height:86px}.hero .hi{letter-spacing:.24em}.hero h1 .l2{letter-spacing:.12em}}
 
   /* ===== v11 ===== */
   .trow .tsearch{flex:1 1 240px;max-width:380px;margin:0 auto}
@@ -1009,12 +1009,13 @@
       <div id="pfParent"></div>
       <div id="pfSide"><div id="pfWarn"></div><div class="plines" id="pfLines"></div></div>
       <div id="pfEvents"></div>
-      <div class="card" id="pfPush" hidden><h3 style="margin-top:0">Phone notifications</h3>
-        <div id="pushOn"><label class="sw" for="pushSw"><span>Notifications on this phone</span><input type="checkbox" id="pushSw"><i></i></label>
-        <button class="btn ghost" id="pushTest" type="button" style="margin-top:10px" hidden>Send a test notification</button></div>
-        <p class="exnote" id="pushMsg" style="margin:8px 0 0"></p></div>
       <div class="card instsec" id="pfInstall" hidden><h3 style="margin-top:0">Install the app</h3><button class="btn gold" id="pfInstallBtn" style="margin-top:12px">Install app</button></div>
       <div class="card" id="moreContact" hidden><h3 style="margin-top:0">Contact coach</h3><p>Message the coach on WhatsApp.</p><a class="btn gold" id="moreWa" target="_blank" rel="noopener" style="margin-top:12px">Open WhatsApp</a></div>
+      <div class="card" id="pfPush" hidden><h3 style="margin-top:0">Settings</h3>
+        <div id="pushOn"><label class="sw" for="pushSw"><span>Phone notifications</span><input type="checkbox" id="pushSw"><i></i></label>
+        <button class="btn ghost" id="pushTest" type="button" style="margin-top:10px" hidden>Send a test notification</button></div>
+        <button class="btn ghost" id="pushRemind" type="button" style="margin-top:10px" hidden>Test fee reminder</button>
+        <p class="exnote" id="pushMsg" style="margin:8px 0 0"></p></div>
     </div>
   </section>
 
@@ -1085,6 +1086,7 @@
         <select id="anUntil"><option value="none">No end date</option><option value="1">1 day</option><option value="7">1 week</option><option value="30">1 month</option><option value="custom">Custom date</option></select>
         <div class="dtrow" id="anCustom" hidden style="margin-top:8px"><input type="date" id="anDate" class="datein"><select id="anH" aria-label="Hour"></select><span>:</span><select id="anM" aria-label="Minute"></select></div>
         <div class="hint" id="anUntilTxt" style="margin:6px 0 0"></div>
+        <label class="tog"><input type="checkbox" id="anImportant"> Important (also send to phones)</label>
         <div class="edbar"><button class="btn gold" id="anSend">Send announcement</button><span class="amsg" id="anMsg"></span></div>
       </div>
       <h3 class="ah">Sent announcements</h3>
@@ -1741,7 +1743,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.19';
+  var APP_VERSION = '13.20';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -2203,7 +2205,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser, onAuthStateChanged,
          setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, addDoc, deleteDoc, deleteField, query, orderBy, where, limit, collection, serverTimestamp, runTransaction, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, addDoc, deleteDoc, deleteField, query, orderBy, where, limit, collection, serverTimestamp, runTransaction, getCountFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD5PPHVQJTSwpgp3n7Pzg1ho-QvkWynedE",
@@ -2308,7 +2310,7 @@ async function login(username, pass, remember){
   } finally { busy = false; }
 }
 
-async function logout(){ await pushLeave(); await signOut(auth); applyUser(null); }
+async function logout(){ await pushLeave(); liveStop(); await signOut(auth); applyUser(null); }
 
 function authDone(){ document.body.classList.remove('authwait'); $('authLoad').hidden = true; }
 /* Coins: 1 coin = 1 sen. The day and the year change at midnight in Malaysia (UTC+8). Coins of last year expire on 1 January. */
@@ -2358,6 +2360,7 @@ function applyUser(user, p){
   document.body.classList.toggle('in', !!user);
   if (user) { $('meName').textContent = (p.fullName || p.username || '').split(' ')[0]; paintBalance(p); expireCoins(); }
   profAt = 0; srvAt = 0; annCache.t = 0;
+  liveStart();
   if (admin) { loadAlerts(); loadAdmin(); } else { alerts = []; members = []; reqs = []; memAt = 0; try { sessionStorage.removeItem(MEM_KEY); } catch (_) {} paintAlertBadge(); }
   if (!user) { members = []; reqs = []; memAt = 0; try { sessionStorage.removeItem(MEM_KEY); } catch (_) {} }
   $('np').hidden = true;
@@ -2757,6 +2760,7 @@ async function loadAdmin(force){
     memAt = Date.now();
     await purgeOld();
     $('admMsg').textContent = ''; renderAdmin();
+    pushUnpaid();
   } catch (e) { qchk(e); $('admMsg').textContent = explain(e).text; }
 }
 $('admRefresh').addEventListener('click', function(){ loadAdmin(true); });         // Refresh always loads the full, fresh database
@@ -3342,7 +3346,15 @@ $('anSend').addEventListener('click', async function(){
     if (img) data.img = img;
     if (classAud.length) data.classes = classAud;
     if (until) data.expiresAt = until;
-    await addDoc(collection(db, 'announcements'), data);
+    const important = $('anImportant').checked; if (important) data.important = true;
+    const made = await addDoc(collection(db, 'announcements'), data);
+    if (important) {
+      $('anImportant').checked = false;
+      pushAnnounce(made.id, function(m){
+        if (m.status !== 'approved') return false;
+        return audience === 'all' || audience.indexOf(schoolKey(m.school)) >= 0 || (!!m.classId && classAud.indexOf(m.classId) >= 0);
+      });
+    }
     $('anTitle').value = ''; $('anText').value = ''; $('anUntil').value = 'none'; anFile = null; anImg = ''; $('anPic').value = ''; paintAnPic(); paintUntil(); msg.textContent = 'Sent.'; loadAnAdm();
   } catch (e) { msg.textContent = explain(e).text; }
   b.disabled = false;
@@ -3977,6 +3989,37 @@ async function pushStart(){                   // on opening the app: keep the li
     window.MTUI.toast('Notifications are on.');
   } catch (e) { if (e && e.message === 'setup') window.MTUI.toast('Could not turn on notifications. Please try in My profile.'); }
 }
+async function pushAnnounce(id, want){      // Important announcements and new promotions, sent in small groups
+  try {
+    if (!members.length) await loadAdmin(false);
+    await loadClasses();
+    const uids = members.filter(function(m){ return m.role !== 'admin' && want(m); }).map(function(m){ return m.uid; });
+    if (!uids.length) return;
+    let from = 0;
+    for (let i = 0; i < 100; i++) { const r = await pushCall('/announce', { id: id, uids: uids, from: from }); if (!r.ok) throw new Error('push'); if (!r.next) return; from = r.next; }
+  } catch (_) { window.MTUI.toast('Saved, but the phone notifications could not be sent.'); }
+}
+/* Who has not paid: worked out from the admin's member list and given to the Worker for the 5th and 12th.
+   This month counts only when the student has attended it (BAKAT is charged either way). */
+function owesNow(m, set){
+  const now = ymNow(), cls = feeClassOf(m), r = attRec(m, now);
+  return feeOwed(m, set).some(function(ym){
+    if (ym !== now || cls === 'bakat') return true;
+    return ((cls === 'basic' || cls === 'both') && !!r.bp) || (cls !== 'basic' && !!(r.dp || r.du));
+  });
+}
+let unpaidSent = '';
+async function pushUnpaid(){
+  try {
+    if (!current || current.profile.role !== 'admin' || !members.length) return;
+    await loadClasses(); dueSetAt = 0;
+    const set = await feeDueSet();
+    const uids = members.filter(function(m){ return m.status === 'approved' && m.role !== 'admin' && owesNow(m, set); }).map(function(m){ return m.uid; }).sort();
+    const mark = current.uid + ymd(new Date()) + uids.join();
+    if (mark === unpaidSent) return;
+    if ((await pushCall('/unpaid', { uids: uids })).ok) unpaidSent = mark;
+  } catch (_) {}
+}
 function pushGo(){                            // a tapped notification opens the right page once the member is known
   if (!current || !pushWant) return;
   const to = pushWant; pushWant = ''; window.MTUI.go(to);
@@ -3995,6 +4038,7 @@ async function paintPush(p){
   if (!can) { pushSay('This phone cannot receive notifications. Please update it.'); return; }
   let on = false; try { on = Notification.permission === 'granted' && !!(await pushSub()); } catch (_) {}
   $('pushSw').checked = on; $('pushTest').hidden = !on;
+  $('pushRemind').hidden = !(on && p.role === 'admin');
   if (Notification.permission === 'denied') pushSay('Notifications are blocked. Allow them for this app in your phone settings.');
 }
 $('pushSw').addEventListener('change', async function(){
@@ -4003,11 +4047,21 @@ $('pushSw').addEventListener('change', async function(){
     if (sw.checked) await pushTurnOn();
     else { const s = await pushSub(); if (s) { pushTell('/off', { endpoint: s.endpoint }); await s.unsubscribe(); } }
     $('pushTest').hidden = !sw.checked;
+    $('pushRemind').hidden = !(sw.checked && current.profile.role === 'admin');
   } catch (e) {
-    sw.checked = false; $('pushTest').hidden = true;
+    sw.checked = false; $('pushTest').hidden = true; $('pushRemind').hidden = true;
     pushSay(e.message === 'denied' ? 'Notifications are blocked. Allow them for this app in your phone settings.' : 'The notification server is not ready yet.');
   }
   sw.disabled = false;
+});
+$('pushRemind').addEventListener('click', async function(){
+  const b = $('pushRemind'); b.disabled = true; pushSay('Checking who has not paid...');
+  try {
+    await loadAdmin(true); unpaidSent = ''; await pushUnpaid();
+    const r = await pushCall('/remindtest', { day: 5 });
+    pushSay(r.ok ? 'Sent to your phone only. Students not paid: ' + r.unpaid + '. Their phones with notifications on: ' + r.phones + '.' : 'Not sent (' + (r.error || 'no phone saved yet, wait 1 minute') + ').');
+  } catch (e) { pushSay('Not sent. Check your internet and try again.'); }
+  b.disabled = false;
 });
 $('pushTest').addEventListener('click', async function(){
   const b = $('pushTest'); b.disabled = true; pushSay('Sending...');
@@ -4407,10 +4461,12 @@ async function syncPromoAnn(x){
   if (!x.post) { if (x.annId) { try { await deleteDoc(doc(db, 'announcements', x.annId)); } catch (_) {} x.annId = ''; annCache.t = 0; } return; }
   x.annId = 'promo-' + x.id;
   const ref = doc(db, 'announcements', x.annId); let created = serverTimestamp();
-  try { const o = await getDoc(ref); if (o.exists() && o.data().createdAt) created = o.data().createdAt; } catch (_) {}
+  let isNew = false;
+  try { const o = await getDoc(ref); isNew = !o.exists(); if (o.exists() && o.data().createdAt) created = o.data().createdAt; } catch (_) {}
   const data = { title: x.name, text: promoText(x), audience: x.schools && x.schools.length ? x.schools : 'all', color: x.color || '#e02424', kind: 'fee', promoId: x.id, start: x.start, end: x.end, expiresAt: new Date(x.end), createdAt: created };
   if (x.img) data.img = x.img;
   await setDoc(ref, data); annCache.t = 0;
+  if (isNew) pushAnnounce(x.annId, function(m){ const c = feeClassOf(m); return m.status === 'approved' && (c === 'basic' || c === 'both') && promoForSchool(x, m); });
 }
 $('prSave').addEventListener('click', async function(){
   const msg = $('prMsg'), name = $('prName').value.trim().slice(0, 60), start = tnGet('prStart'), end = tnGet('prEnd');
@@ -4546,6 +4602,7 @@ window.MTAttSrc = {
       await updateDoc(doc(db, 'users', m.uid), { att: att }); m.att = att; n++;
     }
     if (n) memSave();
+    pushUnpaid();
     return { n: n, same: same };
   },
   ready: function(){ return loadClasses(); },
@@ -5561,7 +5618,7 @@ $('gmReset').addEventListener('click', async function(){
 });
 
 /* ---------------- notifications (the bell). Everything is written automatically. ---------------- */
-let notifs = [], notifBusy = false, srvAt = 0, srvList = [];
+let notifs = [], notifBusy = false, notifAgain = false, srvAt = 0, srvList = [];
 const seenKey = () => 'mt_seen_' + (current ? current.uid : '');
 function getSeen(){ try { const v = localStorage.getItem(seenKey()); return v === null ? null : new Set(JSON.parse(v)); } catch (_) { return new Set(); } }
 function saveSeen(s){ try { localStorage.setItem(seenKey(), JSON.stringify(Array.from(s).slice(-400))); } catch (_) {} }
@@ -5579,12 +5636,71 @@ function feeNotes(p, now, list){          // fee messages are worked out from th
     else if (d < 0 && d > -60) list.push({ key: 'fee-' + f[0] + '-' + u + '-off', text: 'Your ' + f[1] + ' is now inactive (it ended on ' + fmtYMD(u) + '). Please make the payment.', route: 'profile', time: new Date(u + 'T23:59:59').getTime() + 1000 });
   });
 }
+/* ----- live bell: listens while the app is open, so nothing needs a refresh. Only changed records are read.
+   If a listener stops (for example the free daily limit), the bell goes back to reading now and then. ----- */
+let live = {}, liveStops = [], seenReady = null, seenSent = '';
+function liveStop(){ liveStops.forEach(function(f){ try { f(); } catch (_) {} }); liveStops = []; live = {}; seenReady = null; seenSent = ''; }
+function liveStart(){
+  liveStop();
+  if (!current) return;
+  const uid = current.uid, admin = current.profile.role === 'admin';
+  const listen = function(name, ref, take){
+    try {
+      liveStops.push(onSnapshot(ref, function(snap){
+        if (!current || current.uid !== uid) return;
+        take(snap); liveChanged();
+      }, function(e){ qchk(e); delete live[name]; srvAt = 0; }));
+    } catch (_) {}
+  };
+  const rows = function(snap){ return snap.docs.map(function(d){ const x = d.data(); x.id = d.id; return x; }); };
+  seenReady = new Promise(function(done){
+    setTimeout(done, 5000);
+    try {                                            // what this account has already seen, on any device
+      liveStops.push(onSnapshot(doc(db, 'seen', uid), function(s){
+        if (!current || current.uid !== uid) return;
+        const far = s.exists() ? (s.data().keys || []) : [];
+        if (far.length) { const mine = getSeen() || new Set(); far.forEach(function(k){ mine.add(k); }); saveSeen(mine); paintBell(); }
+        done();
+      }, function(){ done(); }));
+    } catch (_) { done(); }
+  });
+  listen('notifs', query(collection(db, 'notifs'), where('uid', '==', uid)), function(snap){ live.notifs = rows(snap); });
+  if (!admin) listen('ann', query(collection(db, 'announcements'), orderBy('createdAt', 'desc'), limit(30)), function(snap){ live.ann = rows(snap); annCache.list = live.ann; annCache.t = Date.now(); });
+  else {
+    listen('req', query(collection(db, 'feeRequests'), where('status', '==', 'waiting')), function(snap){
+      const next = rows(snap), was = live.req;
+      live.req = next;
+      const key = function(a){ return a.map(function(x){ return x.id + tsMs(x.createdAt); }).join(); };
+      if (was && key(was) !== key(next) && RT.name === 'admin' && RT.sub === 'fees' && feeMode === 'ctl') loadCtlReqs();      // Fees control is open: show it at once
+    });
+    listen('pend', query(collection(db, 'users'), where('status', '==', 'pending')), function(snap){ live.pend = rows(snap).map(function(x){ x.uid = x.id; x.createdAt = tsMs(x.createdAt); return x; }); });
+    listen('prq', collection(db, 'requests'), function(snap){ live.prq = rows(snap).map(function(x){ x.uid = x.id; x.createdAt = tsMs(x.createdAt); return x; }); });
+    listen('alerts', collection(db, 'alerts'), function(snap){ live.alerts = rows(snap).filter(function(a){ return a.status === 'open'; }); });
+  }
+}
+let liveTimer = 0;
+function liveChanged(){ clearTimeout(liveTimer); liveTimer = setTimeout(function(){ refreshNotifs(false); }, 250); }
+function markSeen(){                               // saved on the account, so the red dot clears on the other devices too
+  const s = getSeen() || new Set(); notifs.forEach(function(n){ s.add(n.key); }); saveSeen(s); paintBell();
+  if (!current) return;
+  const keys = Array.from(s).slice(-200), mark = current.uid + notifs.map(function(n){ return n.key; }).join();
+  if (mark === seenSent || !keys.length) return;
+  seenSent = mark;
+  setDoc(doc(db, 'seen', current.uid), { keys: keys, at: Date.now() }).catch(function(){ seenSent = ''; });
+}
+
 async function refreshNotifs(force){            // messages and announcements are read at most once a minute (or every 3 minutes when nobody asked); the rest is worked out here
   if (!current) { notifs = []; paintBell(); return; }
-  if (notifBusy) return;
+  if (notifBusy) { notifAgain = true; return; }
   notifBusy = true;
   const uid = current.uid, p = current.profile, now = Date.now(), list = [];
-  if (now - srvAt > (force ? 60000 : 180000)) {
+  const isLiveNow = !!live.notifs && (p.role === 'admin' ? !!live.req : !!live.ann);
+  if (isLiveNow) {
+    const sl = live.notifs.map(function(x){ return { key: 'n-' + x.id, text: x.text, route: x.route || 'profile', time: tsMs(x.createdAt) || now }; });
+    if (p.role === 'admin') live.req.forEach(function(x){ sl.push({ key: 'fee-' + x.id + '-' + tsMs(x.createdAt), text: 'Fee payment waiting: ' + (x.name || 'Student'), route: 'admin/fees/ctl', time: tsMs(x.createdAt) || now }); });
+    else live.ann.filter(annVisible).forEach(function(a){ sl.push({ key: 'ann-' + a.id, text: 'New announcement: ' + (a.title || 'Announcement'), route: 'announcements', time: tsMs(a.createdAt) || now }); });
+    srvList = sl; srvAt = now;
+  } else if (now - srvAt > (force ? 60000 : 180000)) {
     const sl = [];
     try {
       const snap = await getDocs(query(collection(db, 'notifs'), where('uid', '==', uid)));
@@ -5598,15 +5714,18 @@ async function refreshNotifs(force){            // messages and announcements ar
   if (coinWarnOn()) list.push({ key: 'coins-expire-' + myYear(), text: 'Your coins expire on 31 December. Use them before then.', route: 'profile', time: now });
   if (p.role !== 'admin') { feeNotes(p, now, list); const dset = await feeDueSet(), owed = feeOwed(p, dset); if (owed.length) { const t = feeOwedText(owed, dset); list.push({ key: 'fee-owed-' + owed[owed.length - 1] + (t.late ? '-late' : ''), text: t.text, route: 'profile', time: now }); } }
   else {
-    members.filter(function(m){ return m.status === 'pending'; }).forEach(function(m){ list.push({ key: 'req-' + m.uid, text: 'New sign-up request: ' + (m.fullName || m.username), route: 'admin/members', time: tsMs(m.createdAt) || now }); });
-    reqs.forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/members', time: r.createdAt || now }); });
-    alerts.forEach(function(a){ list.push({ key: 'alert-' + a.id, text: 'Password reset locked: ' + (a.fullName || a.username), route: 'admin/security', time: tsMs(a.createdAt) || now }); });
+    (live.pend || members.filter(function(m){ return m.status === 'pending'; })).forEach(function(m){ list.push({ key: 'req-' + m.uid, text: 'New sign-up request: ' + (m.fullName || m.username), route: 'admin/members', time: tsMs(m.createdAt) || now }); });
+    (live.prq || reqs).forEach(function(r){ list.push({ key: 'prq-' + r.uid + '-' + (r.createdAt || 0), text: 'Profile change request: ' + (r.fullName || r.username), route: 'admin/members', time: r.createdAt || now }); });
+    (live.alerts || alerts).forEach(function(a){ list.push({ key: 'alert-' + a.id, text: 'Password reset locked: ' + (a.fullName || a.username), route: 'admin/security', time: tsMs(a.createdAt) || now }); });
   }
+  if (seenReady) await seenReady;
   notifBusy = false;
+  if (notifAgain) { notifAgain = false; liveChanged(); }
   if (!current || current.uid !== uid) return;
   notifs = list.filter(function(n){ return n.time > now - 30 * DAY; }).sort(function(a, b){ return b.time - a.time; }).slice(0, 30);
   if (getSeen() === null) saveSeen(new Set(notifs.filter(function(n){ return n.time < now - 3 * DAY; }).map(function(n){ return n.key; })));      // first time on this phone: old news is not "new"
   paintBell();
+  if (!$('np').hidden) { renderPanel(new Set(getSeen() || [])); markSeen(); }
 }
 function paintBell(){
   const seen = (current && getSeen()) || new Set(), n = current ? notifs.filter(function(x){ return !seen.has(x.key); }).length : 0;
@@ -5626,9 +5745,9 @@ $('bell').addEventListener('click', async function(e){
   e.stopPropagation();
   if (!$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); return; }
   const before = getSeen() || new Set(), snap = new Set(Array.from(before));
-  const show = function(){ renderPanel(snap); const s = getSeen() || new Set(); notifs.forEach(function(n){ s.add(n.key); }); saveSeen(s); paintBell(); };
+  const show = function(){ renderPanel(snap); markSeen(); };
   $('np').hidden = false; $('bell').setAttribute('aria-expanded', 'true'); show();
-  await refreshNotifs(true); if (!$('np').hidden) show();
+  await refreshNotifs(true); if (!$('np').hidden) renderPanel(snap), markSeen();
 });
 document.addEventListener('click', function(e){ if (!$('np').hidden && !$('np').contains(e.target)) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); } });
 window.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('np').hidden) { $('np').hidden = true; $('bell').setAttribute('aria-expanded', 'false'); } });

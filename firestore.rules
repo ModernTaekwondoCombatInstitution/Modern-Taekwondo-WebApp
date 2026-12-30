@@ -176,6 +176,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // which bell messages this account has already seen (so the red dot clears on all its devices)
+    match /seen/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['keys','at'])
+        && request.resource.data.keys is list && request.resource.data.keys.size() <= 200;
+    }
+
     // security alerts (wrong reset numbers): admin only. The reset helper writes them with its own key.
     match /alerts/{id} {
       allow read, write: if isAdmin();
