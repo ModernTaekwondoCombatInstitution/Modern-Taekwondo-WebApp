@@ -1741,7 +1741,7 @@
     else { new MutationObserver(function(){ if (!document.body.classList.contains('authwait')) hide(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     setTimeout(hide, 12000);
   })();
-  var APP_VERSION = '13.18';
+  var APP_VERSION = '13.19';
   var IS_BETA = /\/beta(\/|\/index\.html)?$/.test(location.pathname);
   window.MT_BETA = IS_BETA; window.MT_VERSION = APP_VERSION;
   $('betaTag').hidden = !IS_BETA;
@@ -2308,7 +2308,7 @@ async function login(username, pass, remember){
   } finally { busy = false; }
 }
 
-async function logout(){ await signOut(auth); applyUser(null); }
+async function logout(){ await pushLeave(); await signOut(auth); applyUser(null); }
 
 function authDone(){ document.body.classList.remove('authwait'); $('authLoad').hidden = true; }
 /* Coins: 1 coin = 1 sen. The day and the year change at midnight in Malaysia (UTC+8). Coins of last year expire on 1 January. */
@@ -2364,6 +2364,7 @@ function applyUser(user, p){
   refreshNotifs(true);
   if (window.MTUI) window.MTUI.refresh();
   if (user) betaRoute(p);
+  if (user) { pushGo(); pushStart(); }
 }
 
 onAuthStateChanged(auth, async (user) => {         // keeps members signed in after a page refresh
@@ -3930,15 +3931,65 @@ function feeOwedText(list, set){
     : 'Please pay your monthly fee for ' + monthsText(list) + ' before ' + shortDay(day) + '.' };
 }
 
-/* ----- phone notifications (only in the installed app on a phone; admin only while we test) ----- */
+/* ----- phone notifications (approved members, only in the installed app on a phone) ----- */
 const PUSH_URL = 'https://mt-push.moderntaekwondo123.workers.dev';   // your Cloudflare Worker (notifications)
 const pushSay = function(t){ $('pushMsg').textContent = t; };
 const onPhone = function(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
 const installed = function(){ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
 async function pushSub(){ const r = await navigator.serviceWorker.ready; return r.pushManager.getSubscription(); }
+const canPush = function(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; };
+async function pushCall(path, body){          // every call carries the login, so the Worker knows who is asking
+  const data = Object.assign({ idToken: await auth.currentUser.getIdToken() }, body);
+  return (await fetch(PUSH_URL + path, { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify(data) })).json();
+}
+function pushTell(path, body){ pushCall(path, body).catch(function(){}); }      // never holds up or breaks a payment
+async function pushTurnOn(){
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('denied');
+  const k = await (await fetch(PUSH_URL + '/key')).json(); if (!k.ok) throw new Error('setup');
+  const raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), key = Uint8Array.from(raw, function(c){ return c.charCodeAt(0); });
+  const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
+  const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const res = await pushCall('/on', { subscription: s.toJSON() });
+  if (!res.ok) { await s.unsubscribe(); throw new Error('setup'); }
+}
+async function pushLeave(){                   // signing out: this phone stops getting this account's messages
+  try {
+    if (!current || !onPhone() || !canPush()) return;
+    const s = await Promise.race([pushSub(), new Promise(function(res){ setTimeout(res, 1500); })]);
+    if (s) await Promise.race([pushCall('/off', { endpoint: s.endpoint }), new Promise(function(res){ setTimeout(res, 4000); })]);
+  } catch (_) {}
+}
+async function pushStart(){                   // on opening the app: keep the list up to date, or ask once
+  try {
+    if (!current || !onPhone() || !installed() || !canPush()) return;
+    const uid = current.uid;
+    if (Notification.permission === 'granted') { const s = await pushSub(); if (s) await pushCall('/on', { subscription: s.toJSON() }); return; }
+    const mark = 'mt_push_asked_' + uid;
+    if (Notification.permission !== 'default' || localStorage.getItem(mark)) return;
+    await new Promise(function(res){ setTimeout(res, 2500); });
+    if (!current || current.uid !== uid || pend || document.querySelector('.modal.on')) return;
+    localStorage.setItem(mark, '1');
+    const asked = sure('Turn on notifications?', 'Get a message on this phone about your payments. You can change this in My profile.', 'Turn on');
+    $('cfNo').textContent = 'Not now';
+    const yes = await asked; $('cfNo').textContent = 'Cancel';
+    if (!yes) return;
+    await pushTurnOn();
+    window.MTUI.toast('Notifications are on.');
+  } catch (e) { if (e && e.message === 'setup') window.MTUI.toast('Could not turn on notifications. Please try in My profile.'); }
+}
+function pushGo(){                            // a tapped notification opens the right page once the member is known
+  if (!current || !pushWant) return;
+  const to = pushWant; pushWant = ''; window.MTUI.go(to);
+}
+let pushWant = '';
+try { const u = new URL(location.href); pushWant = u.searchParams.get('go') || ''; if (pushWant) { u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (_) {}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
+  if (!e.data || e.data.type !== 'mt-go') return;
+  pushWant = String(e.data.to || ''); profAt = 0; srvAt = 0; pushGo(); if (current) refreshNotifs(true);
+});
 async function paintPush(p){
-  const card = $('pfPush'); card.hidden = !(p && p.role === 'admin' && onPhone()); if (card.hidden) return;
-  const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const card = $('pfPush'); card.hidden = !(p && p.status === 'approved' && onPhone()); if (card.hidden) return;
+  const can = canPush();
   $('pushOn').hidden = !(installed() && can); pushSay('');
   if (!installed()) { pushSay('Add this app to your Home screen and open it from there to get notifications.'); return; }
   if (!can) { pushSay('This phone cannot receive notifications. Please update it.'); return; }
@@ -3949,13 +4000,8 @@ async function paintPush(p){
 $('pushSw').addEventListener('change', async function(){
   const sw = $('pushSw'); sw.disabled = true; pushSay('');
   try {
-    if (sw.checked) {
-      if ((await Notification.requestPermission()) !== 'granted') throw new Error('denied');
-      const k = await (await fetch(PUSH_URL + '/key')).json(); if (!k.ok) throw new Error('setup');
-      const raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), key = Uint8Array.from(raw, function(c){ return c.charCodeAt(0); });
-      const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
-      await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    } else { const s = await pushSub(); if (s) await s.unsubscribe(); }
+    if (sw.checked) await pushTurnOn();
+    else { const s = await pushSub(); if (s) { pushTell('/off', { endpoint: s.endpoint }); await s.unsubscribe(); } }
     $('pushTest').hidden = !sw.checked;
   } catch (e) {
     sw.checked = false; $('pushTest').hidden = true;
@@ -4133,7 +4179,7 @@ function paintPfForm(){
     const req = Object.assign({ uid: current.uid, name: String(u.fullName || u.username || '').slice(0, 80), school: String(u.school || '').slice(0, 80), promoId: c.promo ? c.promo.id : '', pack: c.promo ? pfy.pack : 0, monthPrice: c.parts.length ? c.parts[0].basic + c.parts[0].dev : 0, status: 'waiting', createdAt: serverTimestamp() }, data);
     if (!req.classes) delete req.classes;
     if (!req.skip.length) delete req.skip;
-    try { await setDoc(doc(db, 'feeRequests', current.uid), req); pfy.rq = Object.assign({}, req, { createdAt: Date.now() }); paintPfWait(true); }
+    try { await setDoc(doc(db, 'feeRequests', current.uid), req); pfy.rq = Object.assign({}, req, { createdAt: Date.now() }); paintPfWait(true); pushTell('/request'); }
     catch (e) { qchk(e); go.disabled = false; go.textContent = 'Make payment'; box.appendChild(el('p', 'exnote pfbad', explain(e).text)); }
   });
   box.appendChild(go);
@@ -4423,7 +4469,7 @@ async function loadCtlReqs(){
         $('rsTitle').textContent = 'Decline this request'; $('rsOk').textContent = 'Decline';
         if (why === null) return;
         no.disabled = ok.disabled = true;
-        try { await updateDoc(doc(db, 'feeRequests', d.id), { status: 'rejected', reason: why.trim().slice(0, 200), resolvedAt: Date.now(), by: current.profile.fullName || 'Admin' }); notify(d.id, 'Your fee payment was not accepted.' + (why.trim() ? ' Reason: ' + why.trim() : ''), 'profile'); loadCtlReqs(); }
+        try { await updateDoc(doc(db, 'feeRequests', d.id), { status: 'rejected', reason: why.trim().slice(0, 200), resolvedAt: Date.now(), by: current.profile.fullName || 'Admin' }); pushTell('/result', { uid: d.id }); notify(d.id, 'Your fee payment was not accepted.' + (why.trim() ? ' Reason: ' + why.trim() : ''), 'profile'); loadCtlReqs(); }
         catch (e) { qchk(e); no.disabled = ok.disabled = false; tell(explain(e).text); }
       });
       bar.appendChild(ok); bar.appendChild(no); c.appendChild(bar); box.appendChild(c);
@@ -4458,6 +4504,7 @@ async function feeConfirm(d){
     if (Object.keys(up).length) tx.update(uref, up);
     tx.update(rref, { status: 'confirmed', resolvedAt: at, by: by });
   });
+  pushTell('/result', { uid: d.id });
   memAt = 0; profAt = 0; try { const us = await getDoc(uref), m = members.filter(function(x){ return x.uid === d.id; })[0]; if (m && us.exists()) { const x = us.data(); ['coins', 'monthUntil', 'monthActive', 'regUntil', 'regActive', 'feeSkip'].forEach(function(k){ if (x[k] !== undefined) m[k] = x[k]; }); memSave(); } } catch (_) {}
   notify(d.id, 'Your fee payment was confirmed (' + feeKindText(d.kind) + ').' + (d.coins > 0 ? ' ' + d.coins + ' coins were deducted.' : ''), 'profile');
 }

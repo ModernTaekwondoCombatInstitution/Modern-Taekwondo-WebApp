@@ -1,7 +1,7 @@
 /* Modern Taekwondo: tiny service worker.
    Always asks the internet first, so a new version you upload shows up straight away.
    Only if the phone is offline does it use the last copy it saved. */
-const CACHE = 'mt-shell-v13-18';
+const CACHE = 'mt-shell-v13-19';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function(e){
@@ -22,10 +22,11 @@ self.addEventListener('push', function(e){
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
-  const url = self.registration.scope + 'index.html' + ((e.notification.data && e.notification.data.hash) ? '#' + e.notification.data.hash : '');
+  const to = (e.notification.data && e.notification.data.hash) || '';
+  const url = self.registration.scope + 'index.html' + (to ? '?go=' + encodeURIComponent(to) : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
     const w = list.filter(function(c){ return c.url.indexOf(self.registration.scope) === 0 && c.url.indexOf('speed-kicks') < 0; })[0];
-    if (w) return w.focus();
+    if (w) { w.postMessage({ type: 'mt-go', to: to }); return w.focus(); }
     return self.clients.openWindow(url);
   }));
 });
